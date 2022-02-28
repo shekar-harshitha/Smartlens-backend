@@ -1,22 +1,25 @@
 kind: Deployment
 apiVersion: apps/v1
 metadata:
-  name: iqsmartlens-psql-deployment
+  name: smartlens-backend-deployment
 spec:
   replicas: 1
   selector:
     matchLabels:
-      component: iqsmartlens-psql-pod
+      component: smartlens-backend-pod
   template:
     metadata:
       labels:
-        component: iqsmartlens-psql-pod
+        component: smartlens-backend-pod
     spec:
       containers:
-      - name: iqsmartlens-psql-container
+      - name: smartlens-backend-container
         image: <ACCOUNT>.dkr.ecr.<REGION>.amazonaws.com/<REPO>:<TAG>
         ports:
           - containerPort: 8080
+        env:
+            - name: POSTGRES_HOST
+              value: postgresql.<ENV>.svc.cluster.local
         resources:
           limits:
             memory: "8Gi"
@@ -28,12 +31,12 @@ spec:
 kind: Service
 apiVersion: v1
 metadata:
-  name: iqsmartlens-psql-service
+  name: smartlens-backend
 spec:
   type: LoadBalancer
   ports:
-    - name: iqsmartlens-psql-backend
+    - name: TCP
       port: 8080
       targetPort: 8080
   selector:
-    component: iqsmartlens-psql-pod
+    component: smartlens-backend-pod
