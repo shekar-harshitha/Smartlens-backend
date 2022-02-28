@@ -11,6 +11,8 @@ COPY app/ ${HOME}
 
 RUN npm install
 
+RUN npm install -g ts-node
+
 EXPOSE 8080
 
 ENTRYPOINT ["npm", "run", "start:app" ]
