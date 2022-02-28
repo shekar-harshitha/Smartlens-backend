@@ -11,7 +11,10 @@ COPY app/ ${HOME}
 
 RUN npm install
 
-RUN npm install -g ts-node
+RUN cd server && npm install
+
+RUN cd ..
+# RUN npm install -g ts-node
 
 EXPOSE 8080
 
