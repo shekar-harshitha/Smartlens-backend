@@ -12,15 +12,15 @@ import { StateDTO } from './state.dto';
  */
 export class RegionDTO extends BaseDTO {
 
-            @IsNotEmpty()
+    @IsNotEmpty()
     @MaxLength(100)
-            @ApiModelProperty({description: 'name field'})
-        name: string;
+    @ApiModelProperty({description: 'name field'})
+    name: string;
 
 
-         @ApiModelProperty({ type: StateDTO, isArray: true,description: 'states relationship'})
-        states: StateDTO[];
+    @ApiModelProperty({ type: StateDTO, isArray: true, description: 'states relationship'})
+    states: StateDTO[];
 
-        // jhipster-needle-entity-add-field - JHipster will add fields here, do not remove
+    // jhipster-needle-entity-add-field - JHipster will add fields here, do not remove
 
-    }
+}

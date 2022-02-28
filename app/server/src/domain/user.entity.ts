@@ -1,7 +1,9 @@
 import { Authority } from './authority.entity';
-import { Entity, Column, ManyToMany, JoinTable } from 'typeorm';
+import { Entity, Column, ManyToMany, JoinTable, ManyToOne } from 'typeorm';
 import { BaseEntity } from './base/base.entity';
 import { Exclude } from 'class-transformer';
+
+import { Client } from './client.entity';
 
 @Entity('nhi_user')
 export class User extends BaseEntity {
@@ -21,6 +23,9 @@ export class User extends BaseEntity {
     @ManyToMany(() => Authority)
     @JoinTable()
     authorities?: any[];
+
+    @ManyToOne(type => Client)
+    client: Client;
 
     @Column({
         type: 'varchar',

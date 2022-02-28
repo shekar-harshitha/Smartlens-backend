@@ -3,6 +3,8 @@ import { IsString, IsEmail } from 'class-validator';
 import { BaseDTO } from './base.dto';
 import { Exclude } from 'class-transformer';
 
+import { ClientDTO } from './client.dto';
+
 /**
  * An User DTO object.
  */
@@ -34,6 +36,9 @@ export class UserDTO extends BaseDTO {
         required: false,
     })
     authorities?: any[];
+
+    @ApiModelProperty({ type: ClientDTO, description: 'client relationship'})
+    client: ClientDTO;
 
     @Exclude()
     @ApiModelProperty({ example: 'myuser', description: 'User password' })

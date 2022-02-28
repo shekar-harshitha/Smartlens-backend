@@ -12,7 +12,7 @@ import { BaseEntity } from './base/base.entity';
 export class Taxonomy extends BaseEntity  {
 
 
-    @Column({type: 'long' ,name: "npi" })
+    @Column({type: 'bigint' ,name: "npi" })
     npi: number;
 
     @Column({name: "taxonomy_new", nullable: true})

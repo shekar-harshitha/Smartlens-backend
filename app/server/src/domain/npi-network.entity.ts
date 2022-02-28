@@ -11,7 +11,7 @@ import { BaseEntity } from './base/base.entity';
 @Entity('npi_network')
 export class NpiNetwork extends BaseEntity  {
 
-    @Column({type: 'long' ,name: "fk_provider_id", nullable: true})
+    @Column({type: 'bigint' ,name: "fk_provider_id", nullable: true})
     fkProviderId: number;
 
     @Column({name: "episode_description", nullable: true})

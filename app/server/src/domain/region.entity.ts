@@ -12,10 +12,8 @@ import { State } from './state.entity';
 @Entity('region')
 export class Region extends BaseEntity  {
 
-
     @Column({name: "name", length: 100 })
     name: string;
-
 
     @OneToMany(type => State, other => other.region)
     states: State[];

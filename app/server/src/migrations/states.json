@@ -1,0 +1,77 @@
+[
+    {
+      "region": "Northeast",
+      "states":[
+        {"name": "Maine"},
+        {"name": "Massachusetts"},
+        {"name": "Rhode Island"},
+        {"name": "Connecticut"},
+        {"name": "New Hampshire"},
+        {"name": "Vermont"},
+        {"name": "New York"},
+        {"name": "Pennsylvania"},
+        {"name": "New Jersey"},
+        {"name": "Delaware"},
+        {"name": "Maryland"}
+      ]
+    },
+    {
+      "region": "Southeast",
+      "states":[
+        {"name": "West Virginia"},
+        {"name": "Virginia"},
+        {"name": "Kentucky"},
+        {"name": "Tennessee"},
+        {"name": "North Carolina"},
+        {"name": "South Carolina"},
+        {"name": "Georgia"},
+        {"name": "Alabama"},
+        {"name": "Mississippi"},
+        {"name": "Arkansas"},
+        {"name": "Louisiana"},
+        {"name": "Florida"}
+      ]
+    },
+    {
+      "region": "Midwest",
+      "states":[
+        {"name": "Ohio"},
+        {"name": "Indiana"},
+        {"name": "Michigan"},
+        {"name": "Illinois"},
+        {"name": "Missouri"},
+        {"name": "Wisconsin"},
+        {"name": "Minnesota"},
+        {"name": "Iowa"},
+        {"name": "Kansas"},
+        {"name": "Nebraska"},
+        {"name": "South Dakota"},
+        {"name": "North Dakota"}
+      ]
+    },
+    {
+      "region": "Southwest",
+      "states":[
+        {"name": "Texas"},
+        {"name": "Oklahoma"},
+        {"name": "New Mexico"},
+        {"name": "Arizona"}
+      ]
+    },
+    {
+      "region": "West",
+      "states":[
+        {"name": "Washington"},
+        {"name": "Colorado"},
+        {"name": "Wyoming"},
+        {"name": "Montana"},
+        {"name": "Idaho"},
+        {"name": "Oregon"},
+        {"name": "Utah"},
+        {"name": "Nevada"},
+        {"name": "California"},
+        {"name": "Alaska"},
+        {"name": "Hawaii"}
+      ]
+    }
+]
