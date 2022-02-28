@@ -1,25 +1,21 @@
-FROM node:14-alpine
+# FROM node:lts-alpine
+FROM node:latest
 
-# Create app directory
-
-WORKDIR /usr/node-app
-
+ENV NODE_OPTIONS=--openssl-legacy-provider
 ENV NODE_SERVER_PORT=8081
+ENV IQ_USER iquartic
+ENV IQ_UID 1000
+ENV HOME /home/${IQ_USER}
 
-COPY . .
+WORKDIR ${HOME}
 
-# install server deps
-
-WORKDIR server
-
-RUN npm install
-
-# install client deps
-
-WORKDIR ..
+COPY app/ ${HOME}
 
 RUN npm install
 
 EXPOSE 8081
 
 ENTRYPOINT ["npm", "run", "start:app" ]
+
+
+
