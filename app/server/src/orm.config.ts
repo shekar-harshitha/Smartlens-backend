@@ -1,5 +1,4 @@
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
-import os;
 
 function ormConfig(): TypeOrmModuleOptions {
     const commonConf = {
@@ -27,11 +26,11 @@ function ormConfig(): TypeOrmModuleOptions {
         ormconfig = {
             name: 'default',
             type: 'postgres',
-            database: os.environ["POSTGRES_DB"],
-            host: os.environ["POSTGRES_HOST"],
+            database: process.env.POSTGRES_DB,
+            host: process.env.POSTGRES_HOST,
             port: 5432,
-            username: os.environ["POSTGRES_USER"],
-            password: os.environ["POSTGRES_PASSWORD"],
+            username: process.env.POSTGRES_USER,
+            password: process.env.POSTGRES_PASSWORD,
             logging: true,
             synchronize:true, //create tables
             entities: commonConf.ENTITIES,
@@ -45,11 +44,11 @@ function ormConfig(): TypeOrmModuleOptions {
         ormconfig = {
             name: 'default',
             type: 'postgres',
-            database: os.environ["POSTGRES_DB"],
-            host: os.environ["POSTGRES_HOST"],
+            database: process.env.POSTGRES_DB,
+            host: process.env.POSTGRES_HOST,
             port: 5432,
-            username: os.environ["POSTGRES_USER"],
-            password: os.environ["POSTGRES_PASSWORD"],
+            username: process.env.POSTGRES_USER,
+            password: process.env.POSTGRES_PASSWORD,
             logging: false,
             synchronize: commonConf.SYNCRONIZE,
             entities: commonConf.ENTITIES,
