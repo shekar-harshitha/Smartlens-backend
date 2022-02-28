@@ -7,13 +7,13 @@ spec:
   selector:
     matchLabels:
       component: smartlens-backend-pod
+  strategy:
+    type: Recreate
   template:
     metadata:
       labels:
         component: smartlens-backend-pod
     spec:
-      strategy:
-        type: Recreate
       containers:
       - name: smartlens-backend-container
         image: <ACCOUNT>.dkr.ecr.<REGION>.amazonaws.com/<REPO>:<TAG>
