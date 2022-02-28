@@ -1,6 +1,5 @@
 FROM node:14-alpine
 
-ENV NODE_OPTIONS=--openssl-legacy-provider
 ENV NODE_SERVER_PORT=8080
 ENV IQ_USER iquartic
 ENV IQ_UID 1000
