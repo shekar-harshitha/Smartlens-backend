@@ -1,0 +1,51 @@
+{
+  "generator-jhipster": {
+    "skipClient": true,
+    "blueprints": [
+      {
+        "name": "generator-jhipster-nodejs",
+        "version": "2.0.0"
+      }
+    ],
+    "otherModules": [
+      {
+        "name": "generator-jhipster-nodejs",
+        "version": "2.0.0"
+      }
+    ],
+    "applicationType": "microservice",
+    "baseName": "iQSmartLens",
+    "jhipsterVersion": "7.0.1",
+    "skipUserManagement": true,
+    "skipServer": false,
+    "skipCheckLengthOfIdentifier": false,
+    "skipFakeData": false,
+    "jhiPrefix": "jhi",
+    "entitySuffix": "",
+    "dtoSuffix": "DTO",
+    "testFrameworks": [],
+    "pages": [],
+    "creationTimestamp": 1645808766968,
+    "serverPort": "8081",
+    "packageName": "com.jhipster.node",
+    "databaseType": "sql",
+    "devDatabaseType": "sqlite",
+    "prodDatabaseType": "postgresql",
+    "authenticationType": "jwt",
+    "enableTranslation": false,
+    "nativeLanguage": "en",
+    "packageFolder": "com/jhipster/node",
+    "jwtSecretKey": "NDJjNTk0OTlmYzRlNGI3NGYxYmJmMzY2ZTFlNTg1NjE3Mjg1MTk4NDYwYzQ3YmViZGQyZTFhZmQxYmMzMWQxMGRjNDFkMjdiMWI3ZjkyMDYyNWY0MTliYjFiNzM2MzY0NDU0YTVkYThkYzY4YzA1NjRlZTM1YzM1YzUxZGZiMmU=",
+    "serviceDiscoveryType": false,
+    "websocket": false,
+    "searchEngine": false,
+    "messageBroker": false,
+    "cacheProvider": "ehcache",
+    "buildTool": "maven",
+    "enableHibernateCache": true,
+    "reactive": false,
+    "languages": ["en", "fr"],
+    "entities": ["Client", "State", "Region", "Specialty", "Taxonomy", "NpiNetwork", "Profile", "Plan"],
+    "lastLiquibaseTimestamp": 1646068811000
+  }
+}
