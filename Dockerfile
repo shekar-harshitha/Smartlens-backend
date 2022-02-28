@@ -1,5 +1,4 @@
-# FROM node:lts-alpine
-FROM node:latest
+FROM node:14-alpine
 
 ENV NODE_OPTIONS=--openssl-legacy-provider
 ENV NODE_SERVER_PORT=8080
