@@ -5,11 +5,7 @@ pipeline {
         IMAGE_TAG   = "${env.BUILD_NUMBER}"
     }
     stages {
-        stage('Configuration') {
-            steps {
-				//echo "Creating .env file with Jenkins environment variables"
-            }
-        }
+
         stage('Build') {
             steps {
                 sh 'ECR=$(aws ecr get-login --no-include-email --region $AWS_REGION) && $ECR'
