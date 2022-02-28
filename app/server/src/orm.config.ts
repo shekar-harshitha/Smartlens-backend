@@ -1,4 +1,5 @@
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
+import os;
 
 function ormConfig(): TypeOrmModuleOptions {
     const commonConf = {
@@ -26,11 +27,11 @@ function ormConfig(): TypeOrmModuleOptions {
         ormconfig = {
             name: 'default',
             type: 'postgres',
-            database: 'smartlens',
-            host: 'localhost',
+            database: os.environ["POSTGRES_DB"],
+            host: os.environ["POSTGRES_HOST"],
             port: 5432,
-            username: 'postgres',
-            password: 'smartlens',
+            username: os.environ["POSTGRES_USER"],
+            password: os.environ["POSTGRES_PASSWORD"],
             logging: true,
             synchronize:true, //create tables
             entities: commonConf.ENTITIES,
@@ -44,11 +45,11 @@ function ormConfig(): TypeOrmModuleOptions {
         ormconfig = {
             name: 'default',
             type: 'postgres',
-            database: 'smartlens',
-            host: 'localhost',
+            database: os.environ["POSTGRES_DB"],
+            host: os.environ["POSTGRES_HOST"],
             port: 5432,
-            username: 'smartlens',
-            password: 'smartlens',
+            username: os.environ["POSTGRES_USER"],
+            password: os.environ["POSTGRES_PASSWORD"],
             logging: false,
             synchronize: commonConf.SYNCRONIZE,
             entities: commonConf.ENTITIES,
