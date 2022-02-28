@@ -1,0 +1,12 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name: smartlens-backend
+spec:
+  type: LoadBalancer
+  ports:
+    - name: tcp
+      port: 8080
+      targetPort: 8080
+  selector:
+    component: smartlens-backend-pod

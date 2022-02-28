@@ -21,7 +21,9 @@ pipeline {
 				sh "sed -i 's@<REPO>@$ECR_REPO@g' kubernetes_scripts/deployment.yaml"
 				sh "sed -i 's@<TAG>@$IMAGE_TAG@g' kubernetes_scripts/deployment.yaml"
                 sh "sed -i 's@<ENV>@$ENV@g' kubernetes_scripts/deployment.yaml"
-				sh 'kubectl apply -f kubernetes_scripts/ -n $ENV'
+				sh 'kubectl apply -f kubernetes_scripts/deployment.yaml -n $ENV'
+                sleep time: 45, unit: 'SECONDS'
+                sh 'kubectl apply -f kubernetes_scripts/deployment.yaml -n $ENV'
             }
         }        
     }
