@@ -39,7 +39,7 @@ export class ProfileDTO extends BaseDTO {
             @ApiModelProperty({description: 'contractId field', required: false})
         contractId: string;
 
-            @IsNotEmpty()
+
     @MaxLength(100)
             @ApiModelProperty({description: 'contractName field'})
         contractName: string;

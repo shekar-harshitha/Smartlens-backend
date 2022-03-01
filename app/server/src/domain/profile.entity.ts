@@ -40,7 +40,7 @@ export class Profile extends BaseEntity  {
     contractId: string;
 
 
-    @Column({name: "contract_name", length: 100 })
+    @Column({name: "contract_name", length: 100, nullable: true })
     contractName: string;
 
 
