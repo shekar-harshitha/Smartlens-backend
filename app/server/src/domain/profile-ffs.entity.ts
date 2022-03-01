@@ -12,7 +12,7 @@ import { BaseEntity } from './base/base.entity';
 export class ProfileFfs extends BaseEntity  {
 
 
-    @Column({type: 'long' ,name: "provider_npi" })
+    @Column({type: 'bigint' ,name: "provider_npi" })
     providerNpi: number;
 
 
