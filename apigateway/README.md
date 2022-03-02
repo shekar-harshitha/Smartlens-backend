@@ -1,0 +1,1 @@
+    docker run -p 80:8080 -e SWAGGER_JSON=/app/OpenAPI3-demo5.json -v OpenAPI3-uat4.json:/app/OpenAPI3-demo5.json swaggerapi/swagger-ui
