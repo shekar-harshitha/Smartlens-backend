@@ -18,6 +18,15 @@
   "paths": {
     "/api/authentication": {
       "post": {
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -198,6 +207,7 @@
             }
           },
           "requestParameters": {
+            "integration.request.header.Authorization": "method.request.header.Authorization"
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
