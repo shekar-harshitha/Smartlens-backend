@@ -4,6 +4,7 @@ import { FindManyOptions, FindOneOptions } from 'typeorm';
 import { ProfileDTO }  from '../service/dto/profile.dto';
 import { ProfileMapper }  from '../service/mapper/profile.mapper';
 import { ProfileRepository } from '../repository/profile.repository';
+import { getConnection } from 'typeorm';
 
 const relationshipNames = [];
 
@@ -18,6 +19,11 @@ export class ProfileService {
         const options = { relations: relationshipNames };
         const result = await this.profileRepository.findOne(id, options);
         return ProfileMapper.fromEntityToDTO(result);
+      }
+
+      async findByClient(clientName: string): Promise<ProfileDTO[]> {
+        const resultList = await this.profileRepository.findByClient(clientName);
+        return resultList;
       }
 
       async findByFields(options: FindOneOptions<ProfileDTO>): Promise<ProfileDTO | undefined> {

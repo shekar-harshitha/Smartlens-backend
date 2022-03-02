@@ -38,6 +38,17 @@ export class ProfileController {
     return results;
   }
 
+  @Get('/client')
+  @Roles(RoleType.ADMIN)
+  @ApiResponse({
+    status: 200,
+    description: 'The found records',
+    type: ProfileDTO,
+  })
+  async findByClient(@Req() req: Request): Promise<ProfileDTO[]> {
+    return await this.profileService.findByClient(req.query.contractName);
+  }
+
   @Get('/:id')
   @Roles(RoleType.USER)
   @ApiResponse({
