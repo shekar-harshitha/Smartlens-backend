@@ -295,7 +295,18 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "Link": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Total-Count": {
+                "schema": {
+                  "type": "string"
+                }
               }
+              
             },
             "content": {
               "application/json": {
@@ -489,11 +500,6 @@
                 "schema": {
                   "type": "string"
                 }
-              },
-              "Authorization": {
-                "schema": {
-                  "type": "string"
-                }
               }
             },
             "content": {
@@ -512,7 +518,7 @@
               "responseParameters": {
                 "method.response.header.Access-Control-Max-Age": "'7200'",
                 "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,POST,GET'",
-                "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token'",
+                "method.response.header.Access-Control-Allow-Headers": "'Link,X-Total-Count,Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token'",
                 "method.response.header.Access-Control-Allow-Origin": "'*'"
               }
             }
