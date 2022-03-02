@@ -4,11 +4,10 @@ import { NpiNetworkController } from '../web/rest/npi-network.controller';
 import { NpiNetworkRepository } from '../repository/npi-network.repository';
 import { NpiNetworkService } from '../service/npi-network.service';
 
-
 @Module({
-  imports: [TypeOrmModule.forFeature([NpiNetworkRepository])],
-  controllers: [NpiNetworkController],
-  providers: [NpiNetworkService],
-  exports: [NpiNetworkService],
+    imports: [TypeOrmModule.forFeature([NpiNetworkRepository])],
+    controllers: [NpiNetworkController],
+    providers: [NpiNetworkService],
+    exports: [NpiNetworkService],
 })
 export class NpiNetworkModule {}

@@ -1,12 +1,11 @@
 import { Injectable, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { FindManyOptions, FindOneOptions } from 'typeorm';
-import { TaxonomyDTO }  from '../service/dto/taxonomy.dto';
-import { TaxonomyMapper }  from '../service/mapper/taxonomy.mapper';
+import { TaxonomyDTO } from '../service/dto/taxonomy.dto';
+import { TaxonomyMapper } from '../service/mapper/taxonomy.mapper';
 import { TaxonomyRepository } from '../repository/taxonomy.repository';
 
 const relationshipNames = [];
-
 
 @Injectable()
 export class TaxonomyService {
@@ -14,18 +13,18 @@ export class TaxonomyService {
 
     constructor(@InjectRepository(TaxonomyRepository) private taxonomyRepository: TaxonomyRepository) {}
 
-      async findById(id: number): Promise<TaxonomyDTO | undefined> {
+    async findById(id: number): Promise<TaxonomyDTO | undefined> {
         const options = { relations: relationshipNames };
         const result = await this.taxonomyRepository.findOne(id, options);
         return TaxonomyMapper.fromEntityToDTO(result);
-      }
+    }
 
-      async findByFields(options: FindOneOptions<TaxonomyDTO>): Promise<TaxonomyDTO | undefined> {
+    async findByFields(options: FindOneOptions<TaxonomyDTO>): Promise<TaxonomyDTO | undefined> {
         const result = await this.taxonomyRepository.findOne(options);
         return TaxonomyMapper.fromEntityToDTO(result);
-      }
+    }
 
-      async findAndCount(options: FindManyOptions<TaxonomyDTO>): Promise<[TaxonomyDTO[], number]> {
+    async findAndCount(options: FindManyOptions<TaxonomyDTO>): Promise<[TaxonomyDTO[], number]> {
         options.relations = relationshipNames;
         const resultList = await this.taxonomyRepository.findAndCount(options);
         const taxonomyDTO: TaxonomyDTO[] = [];
@@ -34,9 +33,9 @@ export class TaxonomyService {
             resultList[0] = taxonomyDTO;
         }
         return resultList;
-      }
+    }
 
-      async save(taxonomyDTO: TaxonomyDTO, creator?: string): Promise<TaxonomyDTO | undefined> {
+    async save(taxonomyDTO: TaxonomyDTO, creator?: string): Promise<TaxonomyDTO | undefined> {
         const entity = TaxonomyMapper.fromDTOtoEntity(taxonomyDTO);
         if (creator) {
             if (!entity.createdBy) {
@@ -46,24 +45,23 @@ export class TaxonomyService {
         }
         const result = await this.taxonomyRepository.save(entity);
         return TaxonomyMapper.fromEntityToDTO(result);
-      }
+    }
 
-      async update(taxonomyDTO: TaxonomyDTO, updater?: string): Promise<TaxonomyDTO | undefined> {
+    async update(taxonomyDTO: TaxonomyDTO, updater?: string): Promise<TaxonomyDTO | undefined> {
         const entity = TaxonomyMapper.fromDTOtoEntity(taxonomyDTO);
         if (updater) {
             entity.lastModifiedBy = updater;
         }
         const result = await this.taxonomyRepository.save(entity);
         return TaxonomyMapper.fromEntityToDTO(result);
-      }
+    }
 
-      async deleteById(id: number): Promise<void | undefined> {
+    async deleteById(id: number): Promise<void | undefined> {
         await this.taxonomyRepository.delete(id);
         const entityFind = await this.findById(id);
         if (entityFind) {
-          throw new HttpException('Error, entity not deleted!', HttpStatus.NOT_FOUND);
+            throw new HttpException('Error, entity not deleted!', HttpStatus.NOT_FOUND);
         }
         return;
-      }
-
+    }
 }

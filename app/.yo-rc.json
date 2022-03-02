@@ -45,7 +45,7 @@
     "enableHibernateCache": true,
     "reactive": false,
     "languages": ["en", "fr"],
-    "entities": ["Client", "State", "Region", "Specialty", "Taxonomy", "NpiNetwork", "Profile", "Plan"],
-    "lastLiquibaseTimestamp": 1646068811000
+    "entities": ["Client", "State", "Region", "Specialty", "Taxonomy", "NpiNetwork", "Profile", "Plan", "ProfileFfs"],
+    "lastLiquibaseTimestamp": 1646146202000
   }
 }

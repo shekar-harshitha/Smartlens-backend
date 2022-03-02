@@ -1,13 +1,11 @@
 import { Injectable, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { FindManyOptions, FindOneOptions, Like } from 'typeorm';
-import { ProfileDTO }  from '../service/dto/profile.dto';
-import { ProfileMapper }  from '../service/mapper/profile.mapper';
+import { ProfileDTO } from '../service/dto/profile.dto';
+import { ProfileMapper } from '../service/mapper/profile.mapper';
 import { ProfileRepository } from '../repository/profile.repository';
-import { getConnection } from 'typeorm';
 
 const relationshipNames = [];
-
 
 @Injectable()
 export class ProfileService {
@@ -15,23 +13,23 @@ export class ProfileService {
 
     constructor(@InjectRepository(ProfileRepository) private profileRepository: ProfileRepository) {}
 
-      async findById(id: number): Promise<ProfileDTO | undefined> {
+    async findById(id: number): Promise<ProfileDTO | undefined> {
         const options = { relations: relationshipNames };
         const result = await this.profileRepository.findOne(id, options);
         return ProfileMapper.fromEntityToDTO(result);
-      }
+    }
 
-      async findByClient(clientName: string): Promise<ProfileDTO[]> {
+    async findByClient(clientName: string): Promise<ProfileDTO[]> {
         const resultList = await this.profileRepository.findByClient(clientName);
         return resultList;
-      }
+    }
 
-      async findByFields(options: FindOneOptions<ProfileDTO>): Promise<ProfileDTO | undefined> {
+    async findByFields(options: FindOneOptions<ProfileDTO>): Promise<ProfileDTO | undefined> {
         const result = await this.profileRepository.findOne(options);
         return ProfileMapper.fromEntityToDTO(result);
-      }
+    }
 
-      async findAndCount(options: FindManyOptions<ProfileDTO>): Promise<[ProfileDTO[], number]> {
+    async findAndCount(options: FindManyOptions<ProfileDTO>): Promise<[ProfileDTO[], number]> {
         options.relations = relationshipNames;
         const resultList = await this.profileRepository.findAndCount(options);
         const profileDTO: ProfileDTO[] = [];
@@ -40,11 +38,11 @@ export class ProfileService {
             resultList[0] = profileDTO;
         }
         return resultList;
-      }
+    }
 
-      async findByContractName(options: FindManyOptions<ProfileDTO>, contractName): Promise<[ProfileDTO[], number]> {
+    async findByContractName(options: FindManyOptions<ProfileDTO>, contractName): Promise<[ProfileDTO[], number]> {
         options.relations = relationshipNames;
-        options.where = contractName ? { name: Like(`%${contractName}%`) } : {}
+        options.where = contractName ? { name: Like(`%${contractName}%`) } : {};
         const resultList = await this.profileRepository.findAndCount(options);
         const profileDTO: ProfileDTO[] = [];
         if (resultList && resultList[0]) {
@@ -52,9 +50,9 @@ export class ProfileService {
             resultList[0] = profileDTO;
         }
         return resultList;
-      }
+    }
 
-      async save(profileDTO: ProfileDTO, creator?: string): Promise<ProfileDTO | undefined> {
+    async save(profileDTO: ProfileDTO, creator?: string): Promise<ProfileDTO | undefined> {
         const entity = ProfileMapper.fromDTOtoEntity(profileDTO);
         if (creator) {
             if (!entity.createdBy) {
@@ -64,24 +62,23 @@ export class ProfileService {
         }
         const result = await this.profileRepository.save(entity);
         return ProfileMapper.fromEntityToDTO(result);
-      }
+    }
 
-      async update(profileDTO: ProfileDTO, updater?: string): Promise<ProfileDTO | undefined> {
+    async update(profileDTO: ProfileDTO, updater?: string): Promise<ProfileDTO | undefined> {
         const entity = ProfileMapper.fromDTOtoEntity(profileDTO);
         if (updater) {
             entity.lastModifiedBy = updater;
         }
         const result = await this.profileRepository.save(entity);
         return ProfileMapper.fromEntityToDTO(result);
-      }
+    }
 
-      async deleteById(id: number): Promise<void | undefined> {
+    async deleteById(id: number): Promise<void | undefined> {
         await this.profileRepository.delete(id);
         const entityFind = await this.findById(id);
         if (entityFind) {
-          throw new HttpException('Error, entity not deleted!', HttpStatus.NOT_FOUND);
+            throw new HttpException('Error, entity not deleted!', HttpStatus.NOT_FOUND);
         }
         return;
-      }
-
+    }
 }

@@ -32,7 +32,7 @@ function ormConfig(): TypeOrmModuleOptions {
             username: process.env.POSTGRES_USER,
             password: process.env.POSTGRES_PASSWORD,
             logging: true,
-            synchronize:true, //create tables
+            synchronize: true, // create tables
             entities: commonConf.ENTITIES,
             migrations: commonConf.MIGRATIONS,
             cli: commonConf.CLI,

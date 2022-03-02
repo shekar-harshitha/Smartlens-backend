@@ -37,7 +37,7 @@ export class UserDTO extends BaseDTO {
     })
     authorities?: any[];
 
-    @ApiModelProperty({ type: ClientDTO, description: 'client relationship'})
+    @ApiModelProperty({ type: ClientDTO, description: 'client relationship' })
     client: ClientDTO;
 
     @Exclude()

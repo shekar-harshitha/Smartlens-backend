@@ -6,7 +6,6 @@ import { URL } from 'url';
 const applicationName = config.get('jhipster.clientApp.name');
 const enableTranslation = true;
 
-
 export class HeaderUtil {
     static createAlert(res: Response, message: string, param: string): any {
         res.set('X-' + applicationName + '-alert', message);

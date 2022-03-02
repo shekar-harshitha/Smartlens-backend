@@ -26,7 +26,7 @@ export class User extends BaseEntity {
 
     @ManyToOne(type => Client)
     client: Client;
-
+    
     @Column({
         type: 'varchar',
     })

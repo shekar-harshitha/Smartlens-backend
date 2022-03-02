@@ -13,36 +13,36 @@ export class SeedUsersRoles1570200490072 implements MigrationInterface {
     defaultClient: Client = {
         name: 'iQuartic',
         plans: [],
-        users: []
+        users: [],
     };
 
     // eslint-disable-next-line
   public async up(queryRunner: QueryRunner): Promise<any> {
-        
+
         const regionRepository = getRepository('region');
         const stateRepository = getRepository('state');
+        // eslint-disable-next-line
         const states = require('./states.json');
 
-        for (var regionStates of states) {
-            console.log(regionState);
-            var region: Region = { name: regionStates.region, states: [] };
-            var savedRegion = await regionRepository.save(region);
-            for (var regionState of regionStates.states) {
-                var newState: State = { name: regionState.name, region: savedRegion};
+        for (const regionStates of states) {
+            const region: Region = { name: regionStates.region, states: [] };
+            const savedRegion = await regionRepository.save(region);
+            for (const regionState of regionStates.states) {
+                const newState: State = { name: regionState.name, region: savedRegion };
                 await stateRepository.save(newState);
             }
         }
 
         const clientRepository = getRepository('client');
         const client = await clientRepository.save(this.defaultClient);
-    
+
         const authorityRepository = getRepository('nhi_authority');
 
         const adminRole = await authorityRepository.save(this.role1);
         const userRole = await authorityRepository.save(this.role2);
 
         const userRepository = getRepository('nhi_user');
-        var user1: User = {
+        const user1: User = {
             login: 'system',
             password: 'systemIQ',
             firstName: 'System',
@@ -53,10 +53,10 @@ export class SeedUsersRoles1570200490072 implements MigrationInterface {
             langKey: 'en',
             createdBy: 'system',
             lastModifiedBy: 'system',
-            client: client
+            client,
         };
-    
-        var user2: User = {
+
+        const user2: User = {
             login: 'anonymoususer',
             password: 'anonymoususerIQ',
             firstName: 'Anonymous',
@@ -67,10 +67,10 @@ export class SeedUsersRoles1570200490072 implements MigrationInterface {
             langKey: 'en',
             createdBy: 'system',
             lastModifiedBy: 'system',
-            client: client
+            client,
         };
-    
-        var user3: User = {
+
+        const user3: User = {
             login: 'admin',
             password: 'adminIQ',
             firstName: 'Administrator',
@@ -81,10 +81,10 @@ export class SeedUsersRoles1570200490072 implements MigrationInterface {
             langKey: 'en',
             createdBy: 'system',
             lastModifiedBy: 'system',
-            client: client
+            client,
         };
-    
-        var user4: User = {
+
+        const user4: User = {
             login: 'user',
             password: 'userIQ',
             firstName: 'User',
@@ -95,7 +95,7 @@ export class SeedUsersRoles1570200490072 implements MigrationInterface {
             langKey: 'en',
             createdBy: 'system',
             lastModifiedBy: 'system',
-            client: client
+            client,
         };
         user1.authorities = [adminRole, userRole];
         user3.authorities = [adminRole, userRole];
