@@ -152,7 +152,7 @@
         "x-amazon-apigateway-integration": {
           "connectionId": "k6k99v",
           "httpMethod": "POST",
-          "uri": "http://devv-iquartic-nlb-681aec4051eabb7b.elb.us-east-1.amazonaws.com:8080/api/authentication",
+          "uri": "http://demo5-iquartic-nlb-7c35365a68614ced.elb.us-east-1.amazonaws.com:8080/api/authentication",
           "responses": {
             "200": {
               "statusCode": "200",
