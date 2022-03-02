@@ -21,7 +21,7 @@ export class UserJWTController {
     })
     async authorize(@Req() req: Request, @Body() user: UserLoginDTO, @Res() res: Response): Promise<any> {
         const jwt = await this.authService.login(user);
-        res.setHeader('Authorization', 'Bearer ' + jwt.id_token);
+        res.setHeader('Authorization', 'Bearer ' + jwt.accessToken);
         return res.json(jwt);
     }
 }

@@ -36,9 +36,11 @@ export class AuthService {
 
         const payload: Payload = { id: user.id, username: user.login, authorities: user.authorities };
 
-        /* eslint-disable */
+    /* eslint-disable */
     return {
-      id_token: this.jwtService.sign(payload)
+        accessToken: this.jwtService.sign(payload),
+        username: user.login, 
+        authorities: user.authorities
     };
   }
 
