@@ -70,6 +70,16 @@ export class ProfileController {
         return await this.profileService.findByClient(req.query.contractName);
     }
 
+    @Get('/scores')
+    @Roles(RoleType.ADMIN)
+    @ApiResponse({
+      status: 200,
+      description: 'Current & Suspect RAFs',
+    })
+    async findRafScores(@Req() req: Request): Promise<any> {
+      return await this.profileService.findRafScores(req.query.contractName)
+    }
+    
     @Get('/:id')
     @Roles(RoleType.USER)
     @ApiResponse({
