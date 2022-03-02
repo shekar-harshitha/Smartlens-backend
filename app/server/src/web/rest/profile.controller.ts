@@ -60,6 +60,25 @@ export class ProfileController {
     return await this.profileService.findById(id);
   }
 
+  @Get('/contract/name')
+  @Roles(RoleType.USER)
+  @ApiResponse({
+    status: 200,
+    description: 'The found records',
+    type: ProfileDTO,
+  })
+  async searchProfilesByName(@Req() req: Request): Promise<ProfileDTO  []>  {
+    const pageRequest: PageRequest = new PageRequest(req.query.page, req.query.size, req.query.sort);
+    const [results, count]  = await this.profileService.findByContractName({
+      skip: +pageRequest.page * pageRequest.size,
+      take: +pageRequest.size,
+      order: pageRequest.sort.asOrder(),
+    },req.query.contractName);
+    
+    HeaderUtil.addPaginationHeaders(req.res, new Page(results, count, pageRequest));
+    return results;
+  }
+
   @PostMethod('/')
   @Roles(RoleType.ADMIN)
   @ApiOperation({ title: 'Create profile' })

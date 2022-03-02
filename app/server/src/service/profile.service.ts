@@ -1,6 +1,6 @@
 import { Injectable, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { FindManyOptions, FindOneOptions } from 'typeorm';
+import { FindManyOptions, FindOneOptions, Like } from 'typeorm';
 import { ProfileDTO }  from '../service/dto/profile.dto';
 import { ProfileMapper }  from '../service/mapper/profile.mapper';
 import { ProfileRepository } from '../repository/profile.repository';
@@ -33,6 +33,18 @@ export class ProfileService {
 
       async findAndCount(options: FindManyOptions<ProfileDTO>): Promise<[ProfileDTO[], number]> {
         options.relations = relationshipNames;
+        const resultList = await this.profileRepository.findAndCount(options);
+        const profileDTO: ProfileDTO[] = [];
+        if (resultList && resultList[0]) {
+            resultList[0].forEach(profile => profileDTO.push(ProfileMapper.fromEntityToDTO(profile)));
+            resultList[0] = profileDTO;
+        }
+        return resultList;
+      }
+
+      async findByContractName(options: FindManyOptions<ProfileDTO>, contractName): Promise<[ProfileDTO[], number]> {
+        options.relations = relationshipNames;
+        options.where = contractName ? { name: Like(`%${contractName}%`) } : {}
         const resultList = await this.profileRepository.findAndCount(options);
         const profileDTO: ProfileDTO[] = [];
         if (resultList && resultList[0]) {
