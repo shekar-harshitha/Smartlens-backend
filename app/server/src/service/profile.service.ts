@@ -47,7 +47,7 @@ export class ProfileService {
 
     async findByContractName(options: FindManyOptions<ProfileDTO>, contractName): Promise<[ProfileDTO[], number]> {
         options.relations = relationshipNames;
-        options.where = contractName ? { name: Like(`%${contractName}%`) } : {};
+        options.where = contractName ? { contract_name: Like(`%${contractName.toUpperCase()}%`) } : {};
         const resultList = await this.profileRepository.findAndCount(options);
         const profileDTO: ProfileDTO[] = [];
         if (resultList && resultList[0]) {

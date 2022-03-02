@@ -22,9 +22,9 @@ import { Request } from '../../client/request';
 import { LoggingInterceptor } from '../../client/interceptors/logging.interceptor';
 
 @Controller('api/profiles')
-//@UseGuards(AuthGuard, RolesGuard)
+@UseGuards(AuthGuard, RolesGuard)
 @UseInterceptors(LoggingInterceptor, ClassSerializerInterceptor)
-//@ApiBearerAuth()
+@ApiBearerAuth()
 @ApiUseTags('profiles')
 export class ProfileController {
     logger = new Logger('ProfileController');
