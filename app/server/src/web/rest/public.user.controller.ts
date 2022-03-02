@@ -1,14 +1,24 @@
-import { Controller, ClassSerializerInterceptor, Get, Logger, Req, UseInterceptors } from '@nestjs/common';
+import { 
+    Controller, 
+    ClassSerializerInterceptor, 
+    Get, 
+    Logger, 
+    Req, 
+    UseInterceptors,
+    UseGuards, } from '@nestjs/common';
 import { LoggingInterceptor } from '../../client/interceptors/logging.interceptor';
 import { PageRequest, Page } from '../../domain/base/pagination.entity';
 import { UserDTO } from '../../service/dto/user.dto';
 import { Request } from 'express';
 import { HeaderUtil } from '../../client/header-util';
-import { ApiUseTags, ApiResponse, ApiOperation } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiUseTags, ApiResponse, ApiOperation } from '@nestjs/swagger';
+import { AuthGuard, Roles, RolesGuard, RoleType } from '../../security';
 import { AuthService } from '../../service/auth.service';
 
 @Controller('api')
+@UseGuards(AuthGuard, RolesGuard)
 @UseInterceptors(LoggingInterceptor, ClassSerializerInterceptor)
+@ApiBearerAuth()
 @ApiUseTags('public-user-controller')
 export class PublicUserController {
     logger = new Logger('PublicUserController');
@@ -16,6 +26,7 @@ export class PublicUserController {
     constructor(private readonly authService: AuthService) {}
 
     @Get('/users')
+    @Roles(RoleType.ADMIN)
     @ApiOperation({ title: 'Get the list of users' })
     @ApiResponse({
         status: 200,
@@ -35,6 +46,7 @@ export class PublicUserController {
     }
 
     @Get('/authorities')
+    @Roles(RoleType.ADMIN)
     @ApiOperation({ title: 'Get the list of user roles' })
     @ApiResponse({
         status: 200,
