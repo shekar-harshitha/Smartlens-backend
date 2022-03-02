@@ -32,7 +32,7 @@ export class ClientController {
     constructor(private readonly clientService: ClientService) {}
 
     @Get('/')
-    @Roles(RoleType.USER)
+    @Roles(RoleType.ADMIN)
     @ApiResponse({
         status: 200,
         description: 'List all records',
