@@ -29,6 +29,11 @@ export class ProfileService {
         return resultList;
     }
 
+    async findRafScores(clientName: string): Promise<any> {
+        const result = await this.profileRepository.findRafScores(clientName);
+        return result;
+    }
+
     async findByFields(options: FindOneOptions<ProfileDTO>): Promise<ProfileDTO | undefined> {
         const result = await this.profileRepository.findOne(options);
         return ProfileMapper.fromEntityToDTO(result);
