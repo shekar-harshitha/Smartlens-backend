@@ -49,6 +49,25 @@ export class StateController {
     return await this.stateService.findById(id);
   }
 
+  @Get('/name')
+  @Roles(RoleType.USER)
+  @ApiResponse({
+    status: 200,
+    description: 'The found records',
+    type: StateDTO,
+  })
+  async searchStatesByName(@Req() req: Request): Promise<StateDTO  []>  {
+    const pageRequest: PageRequest = new PageRequest(req.query.page, req.query.size, req.query.sort);
+    const [results, count]  = await this.stateService.findByName({
+      skip: +pageRequest.page * pageRequest.size,
+      take: +pageRequest.size,
+      order: pageRequest.sort.asOrder(),
+    },req.query.state);
+    
+    HeaderUtil.addPaginationHeaders(req.res, new Page(results, count, pageRequest));
+    return results;
+  }
+  
   @PostMethod('/')
   @Roles(RoleType.ADMIN)
   @ApiOperation({ title: 'Create state' })

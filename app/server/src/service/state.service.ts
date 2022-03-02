@@ -1,6 +1,6 @@
 import { Injectable, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { FindManyOptions, FindOneOptions } from 'typeorm';
+import { FindManyOptions, FindOneOptions, Like } from 'typeorm';
 import { StateDTO }  from '../service/dto/state.dto';
 import { StateMapper }  from '../service/mapper/state.mapper';
 import { StateRepository } from '../repository/state.repository';
@@ -28,6 +28,18 @@ export class StateService {
 
       async findAndCount(options: FindManyOptions<StateDTO>): Promise<[StateDTO[], number]> {
         options.relations = relationshipNames;
+        const resultList = await this.stateRepository.findAndCount(options);
+        const stateDTO: StateDTO[] = [];
+        if (resultList && resultList[0]) {
+            resultList[0].forEach(state => stateDTO.push(StateMapper.fromEntityToDTO(state)));
+            resultList[0] = stateDTO;
+        }
+        return resultList;
+      }
+
+      async findByName(options: FindManyOptions<StateDTO>, stateName): Promise<[StateDTO[], number]> {
+        options.relations = relationshipNames;
+        options.where = stateName ? { name: Like(`%${stateName}%`) } : {}
         const resultList = await this.stateRepository.findAndCount(options);
         const stateDTO: StateDTO[] = [];
         if (resultList && resultList[0]) {
