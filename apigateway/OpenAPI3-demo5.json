@@ -198,7 +198,6 @@
             }
           },
           "requestParameters": {
-            "integration.request.header.Authorization": "method.request.header.Authorization"
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
