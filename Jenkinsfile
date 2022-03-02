@@ -34,7 +34,7 @@ pipeline {
                 script {
                     if (env.ENV == 'demo5') {
                         echo 'demo5'
-                        sh "aws apigateway --region us-east-1 put-rest-api --rest-api-id f39wynq2ub --mode overwrite --body 'file://./devops/apigateway/OpenAPI3-demo5.json'"
+                        sh "aws apigateway --region us-east-1 put-rest-api --rest-api-id f39wynq2ub --mode overwrite --body 'file://./apigateway/OpenAPI3-demo5.json'"
                         sh "aws apigateway --region us-east-1 create-deployment --rest-api-id f39wynq2ub --stage-name demo5"
                     } else {
                         echo 'uat not found '
