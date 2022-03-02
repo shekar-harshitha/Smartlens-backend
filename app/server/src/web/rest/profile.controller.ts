@@ -55,7 +55,7 @@ export class ProfileController {
         status: 200,
         description: 'List all records',
     })
-    async getDistinctContracts(@Req() req: Request): Promise<[]> {
+    async getDistinctContracts(@Req() req: Request): Promise<any[]> {
       return await this.profileService.getDistinctContracts();
     }
     
