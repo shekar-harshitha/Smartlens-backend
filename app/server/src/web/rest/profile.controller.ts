@@ -22,9 +22,9 @@ import { Request } from '../../client/request';
 import { LoggingInterceptor } from '../../client/interceptors/logging.interceptor';
 
 @Controller('api/profiles')
-@UseGuards(AuthGuard, RolesGuard)
+//@UseGuards(AuthGuard, RolesGuard)
 @UseInterceptors(LoggingInterceptor, ClassSerializerInterceptor)
-@ApiBearerAuth()
+//@ApiBearerAuth()
 @ApiUseTags('profiles')
 export class ProfileController {
     logger = new Logger('ProfileController');
@@ -49,6 +49,16 @@ export class ProfileController {
         return results;
     }
 
+    @Get('/contracts')
+    @Roles(RoleType.ADMIN)
+    @ApiResponse({
+        status: 200,
+        description: 'List all records',
+    })
+    async getDistinctContracts(@Req() req: Request): Promise<[]> {
+      return await this.profileService.getDistinctContracts();
+    }
+    
     @Get('/client')
     @Roles(RoleType.ADMIN)
     @ApiResponse({

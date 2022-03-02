@@ -19,6 +19,11 @@ export class ProfileService {
         return ProfileMapper.fromEntityToDTO(result);
     }
 
+    async getDistinctContracts(): Promise<[]> {
+      const resultList = await this.profileRepository.findDistinctContracts();
+      return resultList;
+    }
+
     async findByClient(clientName: string): Promise<ProfileDTO[]> {
         const resultList = await this.profileRepository.findByClient(clientName);
         return resultList;

@@ -9,4 +9,11 @@ export class ProfileRepository extends Repository<Profile> {
             .distinctOn(['profile.contract_name'])
             .getMany();
     }
+
+    findDistinctContracts() {
+        return this.createQueryBuilder('profile')
+            .select("profile.contract_id, profile.contract_name")
+            .distinctOn(['profile.contract_name'])
+            .getRawOne();
+    }
 }
