@@ -13,7 +13,7 @@ async function bootstrap(): Promise<void> {
     loadCloudConfig();
     registerAsEurekaService();
 
-    const appOptions = { cors: true };
+    const appOptions = { cors: false }; // TODO: Set true in  production
     const app = await NestFactory.create(AppModule, appOptions);
     app.useGlobalPipes(
         new ValidationPipe({
