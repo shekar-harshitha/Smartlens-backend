@@ -97,7 +97,7 @@ export class ProfileRepository extends Repository<Profile> {
     getClientRiskOfAuditTableData(clientName: string) {
         return this.query(
             `
-            SELECT Zscores.id as id,
+            SELECT Zscores.id as provider_id,
                 Zscores.provider_name as provider_name,
                 Zscores.avg_hcc_score as avg_hcc_score,
                 Zscores.provider_specialty as provider_specialty,
@@ -123,7 +123,7 @@ export class ProfileRepository extends Repository<Profile> {
     getClientPotentialRevenueTableData(clientName: string) {
         return this.query(
             `
-            SELECT Zscores.id as id,
+            SELECT Zscores.id as provider_id,
                 Zscores.provider_name as provider_name,
                 Zscores.avg_hcc_score as avg_hcc_score,
                 Zscores.provider_specialty as provider_specialty,
@@ -139,7 +139,7 @@ export class ProfileRepository extends Repository<Profile> {
                     (select AVG(mean_table.avg_hcc) as glavg, stddev_pop(mean_table.avg_hcc) as glstddevpop, var_pop(mean_table.avg_hcc) as glvarpop, stddev_samp(mean_table.avg_hcc) as glstddevsamp, var_samp(mean_table.avg_hcc) as glvarsamp from 
                     (select AVG(avg_hcc_score) as avg_hcc, provider_npi from profile group by provider_npi)as mean_table) as global_calcs
                 ) test
-            )Zscores order by avg_hcc_score asc 
+            )Zscores order by avg_hcc_score desc
             LIMIT (SELECT (count(*) * 0.25) AS current_raf_score from profile where contract_name like $1);
             `,
             [`%${clientName.toUpperCase()}%`]
