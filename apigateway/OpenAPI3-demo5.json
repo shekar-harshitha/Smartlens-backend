@@ -1304,16 +1304,16 @@
       "get": {
         "parameters": [
           {
-            "name": "Authorization",
-            "in": "header",
+            "name": "contractName",
+            "in": "query",
+            "required": true,
             "schema": {
               "type": "string"
             }
           },
           {
-            "name": "contractName",
-            "in": "query",
-            "required": true,
+            "name": "Authorization",
+            "in": "header",
             "schema": {
               "type": "string"
             }
