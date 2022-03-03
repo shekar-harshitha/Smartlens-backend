@@ -40,7 +40,8 @@ export class AuthService {
     return {
         accessToken: this.jwtService.sign(payload),
         username: user.login, 
-        authorities: user.authorities
+        authorities: user.authorities,
+        clientId: user.client.id
     };
   }
 
