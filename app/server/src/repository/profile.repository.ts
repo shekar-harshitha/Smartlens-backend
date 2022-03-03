@@ -25,7 +25,6 @@ export class ProfileRepository extends Repository<Profile> {
     }
 
     findRafScores(clientName: string) {
-        console.log(clientName);
         return this.query(
             `select dash.*, 
             dash.current_raf_score - dash.suspected_raf_score as aud_raf_diff,

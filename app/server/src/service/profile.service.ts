@@ -30,7 +30,7 @@ export class ProfileService {
     }
 
     async findRafScores(clientName: string): Promise<any> {
-        console.log(clientName)
+        this.logger.log('Serice Log', JSON.stringify(clientName));
         const result = await this.profileRepository.findRafScores(clientName);
         return result;
     }

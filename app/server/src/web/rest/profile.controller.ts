@@ -77,7 +77,7 @@ export class ProfileController {
       description: 'Current & Suspect RAFs',
     })
     async findRafScores(@Req() req: Request): Promise<any> {
-        console.log(req.query.contractName);
+        this.logger.log('This is the Client', JSON.stringify(req.query.contractName));
       return await this.profileService.findRafScores(req.query.contractName)
     }
 
