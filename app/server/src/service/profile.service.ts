@@ -30,6 +30,7 @@ export class ProfileService {
     }
 
     async findRafScores(clientName: string): Promise<any> {
+        console.log(clientName)
         const result = await this.profileRepository.findRafScores(clientName);
         return result;
     }
@@ -37,6 +38,11 @@ export class ProfileService {
     async findContractRaf(clientName: string, contractId: string): Promise<any> {
         const result = await this.profileRepository.findContractRaf(clientName, contractId);
         return result;
+    }
+
+    async findAvgHccScores(clientName: string): Promise<any[]> {
+        const resultList = await this.profileRepository.findAvgHccScores(clientName);
+        return resultList;
     }
 
     async findByFields(options: FindOneOptions<ProfileDTO>): Promise<ProfileDTO | undefined> {
