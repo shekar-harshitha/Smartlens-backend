@@ -24,7 +24,6 @@ export class UserMapper {
         const userDTO = new UserDTO();
 
         const fields = Object.getOwnPropertyNames(user);
-
         fields.forEach(field => {
             userDTO[field] = user[field];
         });

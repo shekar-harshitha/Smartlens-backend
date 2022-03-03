@@ -22,6 +22,14 @@ export class UserService {
         return UserMapper.fromEntityToDTO(this.flatAuthorities(result));
     }
 
+    async findByFieldsJoinClient(options: FindOneOptions<UserDTO>): Promise<UserDTO | undefined> {
+        options.relations = ['authorities', 'client'];
+        const result = await this.userRepository.findOne(options);
+        console.log("result");
+        console.log(result);
+        return UserMapper.fromEntityToDTO(this.flatAuthorities(result));
+    }
+
     async find(options: FindManyOptions<UserDTO>): Promise<UserDTO | undefined> {
         const result = await this.userRepository.findOne(options);
         return UserMapper.fromEntityToDTO(this.flatAuthorities(result));

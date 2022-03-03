@@ -32,8 +32,8 @@ export class AuthService {
             throw new HttpException('Your account is not been activated!', HttpStatus.BAD_REQUEST);
         }
 
-        const user = await this.findUserWithAuthById(userFind.id);
-
+        let user = await this.findUserWithAuthClientById(userFind.id);
+        
         const payload: Payload = { id: user.id, username: user.login, clientId: user.client.id, authorities: user.authorities };
 
         /* eslint-disable */
@@ -53,6 +53,11 @@ export class AuthService {
     async findUserWithAuthById(userId: number): Promise<UserDTO | undefined> {
         const userDTO: UserDTO = await this.userService.findByFields({ where: { id: userId } });
         return userDTO;
+    }
+
+    async findUserWithAuthClientById(userId: number): Promise<UserDTO | undefined> {
+        const user: UserDTO = await this.userService.findByFieldsJoinClient({ where: { id: userId } });
+        return user
     }
 
     async getAccount(userId: number): Promise<UserDTO | undefined> {
