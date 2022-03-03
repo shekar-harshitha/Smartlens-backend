@@ -34,7 +34,7 @@ export class AuthService {
 
         const user = await this.findUserWithAuthById(userFind.id);
 
-        const payload: Payload = { id: user.id, username: user.login, authorities: user.authorities };
+        const payload: Payload = { id: user.id, username: user.login, clientId: user.client.id, authorities: user.authorities };
 
         /* eslint-disable */
     return {
