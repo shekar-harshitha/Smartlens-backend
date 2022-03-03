@@ -111,7 +111,7 @@ export class ProfileRepository extends Repository<Profile> {
                     (select AVG(mean_table.avg_hcc) as hcc_mean, stddev_pop(mean_table.avg_hcc) as stddevpop, var_pop(mean_table.avg_hcc) as varpop, stddev_samp(mean_table.avg_hcc) as stddevsamp, var_samp(mean_table.avg_hcc) as varsamp  from 
                         (select AVG(avg_hcc_score) as avg_hcc, provider_npi from profile where contract_name like $1  group by provider_npi) mean_table ) clients_calcs,
                     (select AVG(mean_table.avg_hcc) as glavg, stddev_pop(mean_table.avg_hcc) as glstddevpop, var_pop(mean_table.avg_hcc) as glvarpop, stddev_samp(mean_table.avg_hcc) as glstddevsamp, var_samp(mean_table.avg_hcc) as glvarsamp from 
-                    (select AVG(avg_hcc_score) as avg_hcc, provider_npi from profile group by provider_npi)as mean_table) as global_calcs
+                    (select AVG(avg_hcc_score) as avg_hcc, provider_npi from profile)as mean_table) as global_calcs
                 ) test
             )Zscores order by avg_hcc_score desc
             LIMIT (SELECT (count(*) * 0.25) AS current_raf_score from profile where contract_name like $1);
@@ -137,7 +137,7 @@ export class ProfileRepository extends Repository<Profile> {
                     (select AVG(mean_table.avg_hcc) as hcc_mean, stddev_pop(mean_table.avg_hcc) as stddevpop, var_pop(mean_table.avg_hcc) as varpop, stddev_samp(mean_table.avg_hcc) as stddevsamp, var_samp(mean_table.avg_hcc) as varsamp  from 
                         (select AVG(avg_hcc_score) as avg_hcc, provider_npi from profile where contract_name like $1  group by provider_npi) mean_table ) clients_calcs,
                     (select AVG(mean_table.avg_hcc) as glavg, stddev_pop(mean_table.avg_hcc) as glstddevpop, var_pop(mean_table.avg_hcc) as glvarpop, stddev_samp(mean_table.avg_hcc) as glstddevsamp, var_samp(mean_table.avg_hcc) as glvarsamp from 
-                    (select AVG(avg_hcc_score) as avg_hcc, provider_npi from profile group by provider_npi)as mean_table) as global_calcs
+                    (select AVG(avg_hcc_score) as avg_hcc, provider_npi from profile)as mean_table) as global_calcs
                 ) test
             )Zscores order by avg_hcc_score asc
             LIMIT (SELECT (count(*) * 0.25) AS current_raf_score from profile where contract_name like $1);
