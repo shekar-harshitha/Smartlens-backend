@@ -49,7 +49,8 @@ export class ProfileRepository extends Repository<Profile> {
             ,
              (SELECT AVG(avg_hcc_score) as suspected_raf_score from profile) sus
             ,
-            (Select SUM(pat.total_pat) sum_patients from (SELECT SUM(total_patients) as total_pat FROM profile where contract_name like $1 GROUP BY contract_name) pat) totpat
+            (Select sum(avg_enrollment) as sum_patients from (Select county, ROUND(AVG(enrollment)) AS avg_enrollment from plan_enrollment where contract_id in 
+            (SELECT DISTINCT contract_id FROM profile where contract_name like $1) GROUP BY county)avgenr ) totpat
             ,
             (SELECT COUNT(provider_npi) AS provider_count from profile where contract_name like $1) prov
             ,
@@ -84,7 +85,8 @@ export class ProfileRepository extends Repository<Profile> {
             ,
              (SELECT AVG(avg_hcc_score) as suspected_raf_score from profile) sus
             ,
-            (SELECT SUM(total_patients) as sum_patients FROM profile where contract_name like $1 and contract_id = $2 GROUP BY contract_name) totpat
+            (Select sum(avg_enrollment) as sum_patients from (Select county, ROUND(AVG(enrollment)) AS avg_enrollment from plan_enrollment where contract_id = 
+            (SELECT DISTINCT contract_id FROM profile where contract_name like $1 and contract_id = $2) GROUP BY county)avgenr ) totpat
             ,
             (SELECT COUNT(provider_npi) AS provider_count from profile where contract_name like $1 and contract_id = $2) prov
             ,
