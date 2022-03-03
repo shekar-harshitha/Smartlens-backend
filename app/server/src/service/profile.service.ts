@@ -30,8 +30,17 @@ export class ProfileService {
     }
 
     async findRafScores(clientName: string): Promise<any> {
-        this.logger.log('Serice Log', JSON.stringify(clientName));
         const result = await this.profileRepository.findRafScores(clientName);
+        return result;
+    }
+
+    async getClientRiskOfAuditTableData(clientName: string): Promise<any> {
+        const result = await this.profileRepository.getClientRiskOfAuditTableData(clientName);
+        return result;
+    }
+
+    async getClientPotentialRevenueTableData(clientName: string): Promise<any> {
+        const result = await this.profileRepository.getClientPotentialRevenueTableData(clientName);
         return result;
     }
 

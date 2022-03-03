@@ -96,10 +96,29 @@ export class ProfileController {
     @ApiResponse({
         status: 200,
         description: 'The found records',
-        type: ProfileDTO,
     })
     async findAvgHccScores(@Req() req: Request): Promise<any[]>{
       return await this.profileService.findAvgHccScores(req.query.contractName)
+    }
+
+    @Get('/client/riskofaudit')
+    @Roles(RoleType.USER)
+    @ApiResponse({
+        status: 200,
+        description: 'The found records',
+    })
+    async getClientRiskOfAuditTableData(@Req() req: Request): Promise<any[]>{
+      return await this.profileService.getClientRiskOfAuditTableData(req.query.contractName)
+    }
+
+    @Get('/client/potentialrevenue')
+    @Roles(RoleType.USER)
+    @ApiResponse({
+        status: 200,
+        description: 'The found records',
+    })
+    async getClientPotentialRevenueTableData(@Req() req: Request): Promise<any[]>{
+      return await this.profileService.getClientPotentialRevenueTableData(req.query.contractName)
     }
     
     @Get('/:id')
