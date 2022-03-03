@@ -17,7 +17,15 @@ export class ProfileRepository extends Repository<Profile> {
             .getRawMany();
     }
 
+    findAvgHccScores(clientName) {
+        return this.query(
+            'SELECT AVG_HCC_SCORE FROM profile where contract_name like $1 ORDER BY avg_hcc_score desc'
+            , [`%${clientName.toUpperCase()}%`]
+        )
+    }
+
     findRafScores(clientName: string) {
+        console.log(clientName);
         return this.query(
             `select dash.*, 
             dash.current_raf_score - dash.suspected_raf_score as aud_raf_diff,

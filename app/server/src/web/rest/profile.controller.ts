@@ -77,6 +77,7 @@ export class ProfileController {
       description: 'Current & Suspect RAFs',
     })
     async findRafScores(@Req() req: Request): Promise<any> {
+        console.log(req.query.contractName);
       return await this.profileService.findRafScores(req.query.contractName)
     }
 
@@ -88,6 +89,17 @@ export class ProfileController {
     })
     async findContractRaf(@Req() req: Request): Promise<any> {
       return await this.profileService.findContractRaf(req.query.contractName, req.query.contractId)
+    }
+
+    @Get('/avghcc')
+    @Roles(RoleType.USER)
+    @ApiResponse({
+        status: 200,
+        description: 'The found records',
+        type: ProfileDTO,
+    })
+    async findAvgHccScores(@Req() req: Request): Promise<any[]>{
+      return await this.profileService.findAvgHccScores(req.query.contractName)
     }
     
     @Get('/:id')
