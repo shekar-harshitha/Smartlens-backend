@@ -25,8 +25,6 @@ export class UserService {
     async findByFieldsJoinClient(options: FindOneOptions<UserDTO>): Promise<UserDTO | undefined> {
         options.relations = ['authorities', 'client'];
         const result = await this.userRepository.findOne(options);
-        console.log("result");
-        console.log(result);
         return UserMapper.fromEntityToDTO(this.flatAuthorities(result));
     }
 
