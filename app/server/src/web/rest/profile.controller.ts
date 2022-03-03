@@ -50,7 +50,7 @@ export class ProfileController {
     }
 
     @Get('/contracts')
-    @Roles(RoleType.ADMIN)
+    @Roles(RoleType.USER)
     @ApiResponse({
         status: 200,
         description: 'List all records',
@@ -60,7 +60,7 @@ export class ProfileController {
     }
     
     @Get('/client')
-    @Roles(RoleType.ADMIN)
+    @Roles(RoleType.USER)
     @ApiResponse({
         status: 200,
         description: 'The found records',
