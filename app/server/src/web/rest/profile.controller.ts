@@ -79,6 +79,16 @@ export class ProfileController {
     async findRafScores(@Req() req: Request): Promise<any> {
       return await this.profileService.findRafScores(req.query.contractName)
     }
+
+    @Get('/scores/contracts')
+    @Roles(RoleType.ADMIN)
+    @ApiResponse({
+      status: 200,
+      description: 'Current & Suspect RAFs',
+    })
+    async findContractRaf(@Req() req: Request): Promise<any> {
+      return await this.profileService.findContractRaf(req.query.contractName, req.query.contractId)
+    }
     
     @Get('/:id')
     @Roles(RoleType.USER)

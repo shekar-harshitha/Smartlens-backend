@@ -34,6 +34,11 @@ export class ProfileService {
         return result;
     }
 
+    async findContractRaf(clientName: string, contractId: string): Promise<any> {
+        const result = await this.profileRepository.findContractRaf(clientName, contractId);
+        return result;
+    }
+
     async findByFields(options: FindOneOptions<ProfileDTO>): Promise<ProfileDTO | undefined> {
         const result = await this.profileRepository.findOne(options);
         return ProfileMapper.fromEntityToDTO(result);
