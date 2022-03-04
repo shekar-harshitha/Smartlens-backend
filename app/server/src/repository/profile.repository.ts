@@ -103,13 +103,13 @@ export class ProfileRepository extends Repository<Profile> {
                 Zscores.provider_name as provider_name,
                 Zscores.avg_hcc_score as avg_hcc_score,
                 Zscores.provider_specialty as provider_specialty,
-                Zscores.region as region,
+                Zscores.provider_state as provider_state,
                 Zscores.netZScore as netZScore,
                 Zscores.globZScore as globZScore
             FROM(
-                select test.id, test.hcc_score as avg_hcc_score, test.provider_name, test.region, test.provider_specialty, ((test.hcc_score - test.hcc_mean)/test.stddevsamp) as netZScore, ((test.hcc_score - test.glavg)/test.glstddevsamp) as globZScore from (
+                select test.id, test.hcc_score as avg_hcc_score, test.provider_name, test.provider_state, test.provider_specialty, ((test.hcc_score - test.hcc_mean)/test.stddevsamp) as netZScore, ((test.hcc_score - test.glavg)/test.glstddevsamp) as globZScore from (
                     select clients_calcs.*, global_calcs.*, pr.*  from 
-                    (select id as id, avg_hcc_score as hcc_score, provider_name, provider_state as region, provider_specialty as provider_specialty from profile where contract_name like $1 order by hcc_score desc) pr,
+                    (select id as id, avg_hcc_score as hcc_score, provider_name, provider_state as provider_state, provider_specialty as provider_specialty from profile where contract_name like $1 order by hcc_score desc) pr,
                     (select AVG(mean_table.avg_hcc) as hcc_mean, stddev_pop(mean_table.avg_hcc) as stddevpop, var_pop(mean_table.avg_hcc) as varpop, stddev_samp(mean_table.avg_hcc) as stddevsamp, var_samp(mean_table.avg_hcc) as varsamp  from 
                         (select AVG(avg_hcc_score) as avg_hcc, provider_npi from profile where contract_name like $1  group by provider_npi) mean_table ) clients_calcs,
                     (select AVG(mean_table.avg_hcc) as glavg, stddev_pop(mean_table.avg_hcc) as glstddevpop, var_pop(mean_table.avg_hcc) as glvarpop, stddev_samp(mean_table.avg_hcc) as glstddevsamp, var_samp(mean_table.avg_hcc) as glvarsamp from 
@@ -129,13 +129,13 @@ export class ProfileRepository extends Repository<Profile> {
                 Zscores.provider_name as provider_name,
                 Zscores.avg_hcc_score as avg_hcc_score,
                 Zscores.provider_specialty as provider_specialty,
-                Zscores.region as region,
+                Zscores.provider_state as provider_state,
                 Zscores.netZScore as netZScore,
                 Zscores.globZScore as globZScore
             FROM(
-                select test.id, test.hcc_score as avg_hcc_score, test.provider_name, test.region, test.provider_specialty, ((test.hcc_score - test.hcc_mean)/test.stddevsamp) as netZScore, ((test.hcc_score - test.glavg)/test.glstddevsamp) as globZScore from (
+                select test.id, test.hcc_score as avg_hcc_score, test.provider_name, test.provider_state, test.provider_specialty, ((test.hcc_score - test.hcc_mean)/test.stddevsamp) as netZScore, ((test.hcc_score - test.glavg)/test.glstddevsamp) as globZScore from (
                     select clients_calcs.*, global_calcs.*, pr.*  from 
-                    (select id as id, avg_hcc_score as hcc_score, provider_name, provider_state as region, provider_specialty as provider_specialty from profile where contract_name like $1 order by hcc_score asc) pr,
+                    (select id as id, avg_hcc_score as hcc_score, provider_name, provider_state as provider_state, provider_specialty as provider_specialty from profile where contract_name like $1 order by hcc_score asc) pr,
                     (select AVG(mean_table.avg_hcc) as hcc_mean, stddev_pop(mean_table.avg_hcc) as stddevpop, var_pop(mean_table.avg_hcc) as varpop, stddev_samp(mean_table.avg_hcc) as stddevsamp, var_samp(mean_table.avg_hcc) as varsamp  from 
                         (select AVG(avg_hcc_score) as avg_hcc, provider_npi from profile where contract_name like $1  group by provider_npi) mean_table ) clients_calcs,
                     (select AVG(mean_table.avg_hcc) as glavg, stddev_pop(mean_table.avg_hcc) as glstddevpop, var_pop(mean_table.avg_hcc) as glvarpop, stddev_samp(mean_table.avg_hcc) as glstddevsamp, var_samp(mean_table.avg_hcc) as glvarsamp from 
