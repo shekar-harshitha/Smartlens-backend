@@ -2386,6 +2386,22 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "specialty",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -2570,7 +2586,9 @@
           },
           "requestParameters": {
             "integration.request.header.Authorization": "method.request.header.Authorization",
-            "integration.request.querystring.contractName": "method.request.querystring.contractName"
+            "integration.request.querystring.contractName": "method.request.querystring.contractName",
+            "integration.request.querystring.region": "method.request.querystring.region",
+            "integration.request.querystring.specialty": "method.request.querystring.specialty"
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",

@@ -142,3 +142,6 @@ Desktop.ini
 # ESLint
 ######################
 .eslintcache
+
+/app/.env
+/app/server/.env

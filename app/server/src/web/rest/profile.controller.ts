@@ -105,10 +105,10 @@ export class ProfileController {
     @Roles(RoleType.USER)
     @ApiResponse({
         status: 200,
-        description: 'The found records',
+        description: 'risk of audit Z-score data',
     })
     async getClientRiskOfAuditTableData(@Req() req: Request): Promise<any[]>{
-      return await this.profileService.getClientRiskOfAuditTableData(req.query.contractName)
+      return await this.profileService.getClientRiskOfAuditTableData(req.query.contractName, req.query.region, req.query.specialty)
     }
 
     @Get('/client/potentialrevenue')
