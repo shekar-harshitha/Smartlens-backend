@@ -31,11 +31,19 @@ export class UserDTO extends BaseDTO {
 
     @ApiModelProperty({
         isArray: true,
-        enum: ['ROLE_USER', 'ROLE_ADMIN', 'ROLE_ANONYMOUS'],
+        enum: ['ROLE_USER', 'ROLE_CLIENT', 'ROLE_ADMIN', 'ROLE_ANONYMOUS'],
         description: 'Array of permissions',
         required: false,
     })
     authorities?: any[];
+
+    /*
+    @ApiModelProperty({
+        isArray: true,
+        description: 'Contract',
+        required: false,
+    })
+    contracts?: any[];*/
 
     @ApiModelProperty({ type: ClientDTO, description: 'client relationship' })
     client: ClientDTO;

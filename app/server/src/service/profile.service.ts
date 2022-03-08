@@ -39,8 +39,8 @@ export class ProfileService {
         return result;
     }
 
-    async getClientPotentialRevenueTableData(clientName: string): Promise<any> {
-        const result = await this.profileRepository.getClientPotentialRevenueTableData(clientName);
+    async getClientPotentialRevenueTableData(clientName: string, region: string, specialty: string): Promise<any> {
+        const result = await this.profileRepository.getClientPotentialRevenueTableData(clientName, region, specialty);
         return result;
     }
 

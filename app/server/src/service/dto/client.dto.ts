@@ -3,7 +3,7 @@ import { ApiModelProperty } from '@nestjs/swagger';
 import { IsNotEmpty, MinLength, MaxLength, Length, Min, Max, Matches } from 'class-validator';
 import { BaseDTO } from './base.dto';
 
-import { PlanDTO } from './plan.dto';
+import { ContractDTO } from './contract.dto';
 import { UserDTO } from './user.dto';
 
 /**
@@ -15,8 +15,8 @@ export class ClientDTO extends BaseDTO {
     @ApiModelProperty({ description: 'name field' })
     name: string;
 
-    @ApiModelProperty({ type: PlanDTO, isArray: true, description: 'plans relationship' })
-    plans: PlanDTO[];
+    @ApiModelProperty({ type: ContractDTO, isArray: true, description: 'contracts relationship' })
+    contracts: ContractDTO[];
 
     @ApiModelProperty({ type: UserDTO, isArray: true, description: 'users relationship' })
     users: UserDTO[];

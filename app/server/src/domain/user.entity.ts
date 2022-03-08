@@ -4,6 +4,7 @@ import { BaseEntity } from './base/base.entity';
 import { Exclude } from 'class-transformer';
 
 import { Client } from './client.entity';
+import { Contract } from './contract.entity';
 
 @Entity('nhi_user')
 export class User extends BaseEntity {
@@ -23,7 +24,11 @@ export class User extends BaseEntity {
     @ManyToMany(() => Authority)
     @JoinTable()
     authorities?: any[];
-
+/*
+    @ManyToMany(() => Contract)
+    @JoinTable()
+    contracts?: any[];
+*/
     @ManyToOne(type => Client)
     client: Client;
     

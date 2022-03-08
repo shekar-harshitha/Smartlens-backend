@@ -2,7 +2,7 @@
 import { Entity, Column, JoinColumn, OneToOne, ManyToOne, OneToMany, ManyToMany, JoinTable } from 'typeorm';
 import { BaseEntity } from './base/base.entity';
 
-import { Plan } from './plan.entity';
+import { Contract } from './contract.entity';
 import { User } from './user.entity';
 
 /**
@@ -13,11 +13,8 @@ export class Client extends BaseEntity {
     @Column({ name: 'name', length: 100 })
     name: string;
 
-    @OneToMany(
-        type => Plan,
-        other => other.client,
-    )
-    plans: Plan[];
+    @OneToMany(type => Contract, other => other.client)
+    contracts: Contract[];
 
     @OneToMany(
         type => User,
