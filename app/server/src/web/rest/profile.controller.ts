@@ -125,7 +125,7 @@ export class ProfileController {
     @Roles(RoleType.ADMIN)
     @ApiResponse({
         status: 200,
-        description: 'The found records',
+        description: 'All Contract Orgs',
         type: ProfileDTO,
     })
     async findAllClients(): Promise<ProfileDTO[]> {
