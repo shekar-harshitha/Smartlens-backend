@@ -29,8 +29,8 @@ export class ProfileService {
         return resultList;
     }
 
-    async findRafScores(clientName: string): Promise<any> {
-        const result = await this.profileRepository.findRafScores(clientName);
+    async findAdminRafScores(contractOrg: string): Promise<any> {
+        const result = await this.profileRepository.findAdminRafScores(contractOrg);
         return result;
     }
 
@@ -51,6 +51,11 @@ export class ProfileService {
 
     async findAvgHccScores(clientName: string): Promise<any[]> {
         const resultList = await this.profileRepository.findAvgHccScores(clientName);
+        return resultList;
+    }
+
+    async findAllClients(): Promise<ProfileDTO[]> {
+        const resultList = await this.profileRepository.findAllClients();
         return resultList;
     }
 

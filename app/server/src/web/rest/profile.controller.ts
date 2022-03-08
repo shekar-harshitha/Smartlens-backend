@@ -70,15 +70,15 @@ export class ProfileController {
         return await this.profileService.findByClient(req.query.contractName);
     }
 
-    @Get('/scores')
-    @Roles(RoleType.USER)
+    @Get('/admin/scores')
+    @Roles(RoleType.ADMIN)
     @ApiResponse({
       status: 200,
       description: 'Current & Suspect RAFs',
     })
-    async findRafScores(@Req() req: Request): Promise<any> {
-        this.logger.log('This is the Client', JSON.stringify(req.query.contractName));
-      return await this.profileService.findRafScores(req.query.contractName)
+    async findAdminRafScores(@Req() req: Request): Promise<any> {
+        this.logger.log('This is the Client', JSON.stringify(req.query.contractOrg));
+      return await this.profileService.findAdminRafScores(req.query.contractOrg)
     }
 
     @Get('/scores/contracts')
@@ -119,6 +119,17 @@ export class ProfileController {
     })
     async getClientPotentialRevenueTableData(@Req() req: Request): Promise<any[]>{
       return await this.profileService.getClientPotentialRevenueTableData(req.query.contractName)
+    }
+
+    @Get('/client/all')
+    @Roles(RoleType.ADMIN)
+    @ApiResponse({
+        status: 200,
+        description: 'The found records',
+        type: ProfileDTO,
+    })
+    async findAllClients(): Promise<ProfileDTO[]> {
+        return await this.profileService.findAllClients();
     }
     
     @Get('/:id')
