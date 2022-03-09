@@ -108,7 +108,7 @@ export class ProfileController {
         description: 'risk of audit Z-score data',
     })
     async getClientRiskOfAuditTableData(@Req() req: Request): Promise<any[]>{
-      return await this.profileService.getClientRiskOfAuditTableData(req.query.clientName, req.query.region, req.query.specialty)
+      return await this.profileService.getClientRiskOfAuditTableData(req.query.clientName, req.query.contractId, req.query.region, req.query.specialty)
     }
 
     @Get('/client/potentialrevenue')
@@ -118,7 +118,7 @@ export class ProfileController {
         description: 'The found records',
     })
     async getClientPotentialRevenueTableData(@Req() req: Request): Promise<any[]>{
-      return await this.profileService.getClientPotentialRevenueTableData(req.query.clientName, req.query.region, req.query.specialty)
+      return await this.profileService.getClientPotentialRevenueTableData(req.query.clientName, req.query.contractId, req.query.region, req.query.specialty)
     }
 
     @Get('/client/all')
