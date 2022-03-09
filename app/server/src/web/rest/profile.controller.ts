@@ -71,7 +71,7 @@ export class ProfileController {
     }
 
     @Get('/admin/scores')
-    @Roles(RoleType.ADMIN)
+    @Roles(RoleType.USER)
     @ApiResponse({
       status: 200,
       description: 'Current & Suspect RAFs',
