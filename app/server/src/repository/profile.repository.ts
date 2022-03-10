@@ -35,35 +35,38 @@ export class ProfileRepository extends Repository<Profile> {
 
     findAdminRafScores(contractOrg: string) {
         return this.query(
-            `select dash.*, 
-            dash.current_raf_score - dash.suspected_raf_score as aud_raf_diff,
-            dash.suspected_raf_score - dash.rev_current_raf_score as rev_raf_diff,
+            `select distinct dash.*,
             dash.suspect_raf_revenue - dash.current_raf_revenue as rev_diff
-            from (Select 
-             curr.current_raf_score, 
-             sus.suspected_raf_score, 
-             totpat.sum_patients, 
-             prov.provider_count,
-             ROUND(avgpat.average_pat_count) as avg_pat_count,
-             rev.current_raf_score as rev_current_raf_score,
-             (750 * totpat.sum_patients * 10.5 * rev.current_raf_score) as current_raf_revenue,
-             (750 * totpat.sum_patients * 10.5 * sus.suspected_raf_score) as suspect_raf_revenue
-             from 
-              
-             (SELECT AVG(A.avg_hcc_score) AS current_raf_score from (SELECT AVG_HCC_SCORE FROM Profile where contract_org = $1 order by avg_hcc_score desc
-            limit (SELECT (count(*) * 0.25) AS current_raf_score from profile where contract_org = $1)) A ) curr
-            ,
-            (SELECT AVG(B.avg_hcc_score) AS current_raf_score from (SELECT AVG_HCC_SCORE FROM Profile where contract_org = $1 order by avg_hcc_score asc
-            limit (SELECT (count(*) * 0.25) AS current_raf_score from profile where contract_org = $1)) B ) rev
-            ,
-             (SELECT AVG(avg_hcc_score) as suspected_raf_score from profile) sus
-            ,
-            (Select sum(avg_enrollment) as sum_patients from (Select county, ROUND(AVG(enrollment)) AS avg_enrollment from plan_enrollment where contract_id in 
-            (SELECT DISTINCT contract_id FROM profile where contract_org = $1) GROUP BY county)avgenr ) totpat
-            ,
-            (SELECT COUNT(provider_npi) AS provider_count from profile where contract_org = $1) prov
-            ,
-            (SELECT AVG(enrollment) as average_pat_count from enrollment where contract_id in (SELECT DISTINCT(contract_id) as contract_ids from profile where contract_org = $1)) avgpat) dash
+         from
+        (select aud.*
+        , rev.*
+        , totpat.*
+        , prov.*
+        , (750 * totpat.sum_patients * 10.5 * rev.rev_current_raf_score) as current_raf_revenue
+        , (750 * totpat.sum_patients * 10.5 * aud.suspected_raf_score) as suspect_raf_revenue
+        from
+        (select distinct avg(current_raf_score) over () as current_raf_score
+        , suspected_raf_score
+        , avg(aud_raf_diff) over () as aud_raf_diff
+        from view_calc_aud_scores 
+          where contract_org = $1) aud
+        ,
+        (select distinct avg(rev_current_raf_score) as rev_current_raf_score
+        , avg(rev_raf_diff) as rev_raf_diff
+        from view_calc_rev_scores 
+          where contract_org = $1) rev
+        ,
+        (select sum_patients
+         , average_pat_count as avg_pat_count
+             from view_calc_patient_stats
+             where contract_org = $1) totpat
+        ,
+        (select sum(distinct provider_count) as provider_count
+         , avg_raf
+            from view_raf_scores
+            where contract_org = $1
+            group by avg_raf) prov
+         ) dash
             `,
             [contractOrg]
         );  
@@ -71,35 +74,41 @@ export class ProfileRepository extends Repository<Profile> {
 
     findContractRaf(clientName: string, contractId: string) {
         return this.query(
-            `select dash.*, 
-            dash.current_raf_score - dash.suspected_raf_score as aud_raf_diff,
-            dash.suspected_raf_score - dash.rev_current_raf_score as rev_raf_diff,
+            `select dash.*,
             dash.suspect_raf_revenue - dash.current_raf_revenue as rev_diff
-            from (Select 
-             curr.current_raf_score, 
-             sus.suspected_raf_score,
-             totpat.sum_patients, 
-             prov.provider_count,
-             ROUND(avgpat.average_pat_count) as avg_pat_count,
-             rev.current_raf_score as rev_current_raf_score,
-             (750 * totpat.sum_patients * 10.5 * rev.current_raf_score) as current_raf_revenue,
-             (750 * totpat.sum_patients * 10.5 * sus.suspected_raf_score) as suspect_raf_revenue
-             from 
-              
-             (SELECT AVG(A.avg_hcc_score) AS current_raf_score from (SELECT AVG_HCC_SCORE FROM Profile where contract_org = $1 and contract_id = $2 order by avg_hcc_score desc
-            limit (SELECT (count(*) * 0.25) AS current_raf_score from profile where contract_org = $1 and contract_id = $2)) A ) curr
-            ,
-            (SELECT AVG(B.avg_hcc_score) AS current_raf_score from (SELECT AVG_HCC_SCORE FROM Profile where contract_org = $1 and contract_id = $2 order by avg_hcc_score asc
-            limit (SELECT (count(*) * 0.25) AS current_raf_score from profile where contract_org = $1 and contract_id = $2)) B ) rev
-            ,
-             (SELECT AVG(avg_hcc_score) as suspected_raf_score from profile) sus
-            ,
-            (Select sum(avg_enrollment) as sum_patients from (Select county, ROUND(AVG(enrollment)) AS avg_enrollment from plan_enrollment where contract_id = 
-            (SELECT DISTINCT contract_id FROM profile where contract_org = $1 and contract_id = $2) GROUP BY county)avgenr ) totpat
-            ,
-            (SELECT COUNT(provider_npi) AS provider_count from profile where contract_org = $1 and contract_id = $2) prov
-            ,
-            (SELECT AVG(enrollment) as average_pat_count from enrollment where contract_id = $2) avgpat) dash
+         from
+        (select aud.*
+        , rev.*
+        , totpat.*
+        , prov.*
+        , (750 * totpat.sum_patients * 10.5 * rev.rev_current_raf_score) as current_raf_revenue
+        , (750 * totpat.sum_patients * 10.5 * aud.suspected_raf_score) as suspect_raf_revenue
+        from
+        (select distinct current_raf_score
+        , suspected_raf_score
+        , aud_raf_diff
+        from view_calc_aud_scores 
+          where contract_org = $1
+          and contract_id = $2) aud
+        ,
+        (select distinct rev_current_raf_score
+        , rev_raf_diff
+        from view_calc_rev_scores 
+          where contract_org = $1
+          and contract_id = $2) rev
+        ,
+        (select cont_sum_patients as sum_patients
+         , cont_average_pat_count as avg_pat_count
+             from view_calc_patient_stats
+             where contract_org = $1
+            and contract_id = $2) totpat
+        ,
+        (select distinct provider_count
+         , avg_raf
+            from view_raf_scores
+            where contract_org = $1
+            and contract_id = $2) prov
+         ) dash
             `,
             [clientName, contractId]
         );  
