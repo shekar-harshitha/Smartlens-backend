@@ -35,12 +35,18 @@ export class ProfileService {
     }
 
     async getClientRiskOfAuditTableData(clientName: string, contractId: string, region: string, specialty: string): Promise<any> {
-        const result = await this.profileRepository.getClientRiskOfAuditTableData(clientName, contractId, region, specialty);
+        let result;
+        (contractId)
+        ? result = await this.profileRepository.getContractRiskOfAuditTableData(clientName, contractId, region, specialty):
+        result = await this.profileRepository.getClientRiskOfAuditTableData(clientName, region, specialty);
         return result;
     }
 
     async getClientPotentialRevenueTableData(clientName: string, contractId: string, region: string, specialty: string): Promise<any> {
-        const result = await this.profileRepository.getClientPotentialRevenueTableData(clientName, contractId, region, specialty);
+        let result;
+        (contractId)
+        ? result = await this.profileRepository.getContractPotentialRevenueTableData(clientName, contractId, region, specialty):
+        result = await this.profileRepository.getClientPotentialRevenueTableData(clientName, region, specialty);
         return result;
     }
 
