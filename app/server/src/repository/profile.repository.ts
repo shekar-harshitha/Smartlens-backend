@@ -117,7 +117,8 @@ export class ProfileRepository extends Repository<Profile> {
     getClientRiskOfAuditTableData(clientName: string, region: string, specialty: string) {
         return this.query(
             `
-            SELECT Zscores.id as provider_id,
+            SELECT Zscores.id as id,
+                Zscores.provider_npi as provider_npi,
                 Zscores.provider_name as provider_name,
                 Zscores.avg_hcc_score as avg_hcc_score,
                 Zscores.provider_specialty as provider_specialty,
@@ -127,9 +128,9 @@ export class ProfileRepository extends Repository<Profile> {
                 Zscores.hcc_mean as mean,
                 Zscores.stddevpop as stddev
             FROM(
-                select test.hcc_mean, test.stddevpop, test.id, test.hcc_score as avg_hcc_score, test.provider_name, test.provider_state, test.provider_specialty, ((test.hcc_score - test.hcc_mean)/test.stddevpop) as netZScore, ((test.hcc_score - test.glavg)/test.glstddevpop) as globZScore from (
+                select test.hcc_mean, test.stddevpop, test.id, test.provider_npi, test.hcc_score as avg_hcc_score, test.provider_name, test.provider_state, test.provider_specialty, ((test.hcc_score - test.hcc_mean)/test.stddevpop) as netZScore, ((test.hcc_score - test.glavg)/test.glstddevpop) as globZScore from (
                     select clients_calcs.*, global_calcs.*, pr.*  from 
-                    (select id as id, avg_hcc_score as hcc_score, provider_name, provider_state as provider_state, provider_specialty as provider_specialty from profile where contract_org = $1 and ($2::text is null or provider_state = $2::text) and ($3::text is null or provider_specialty = $3::text) order by hcc_score desc) pr,
+                    (select id as id, provider_npi, avg_hcc_score as hcc_score, provider_name, provider_state as provider_state, provider_specialty as provider_specialty from profile where contract_org = $1 and ($2::text is null or provider_state = $2::text) and ($3::text is null or provider_specialty = $3::text) order by hcc_score desc) pr,
                     (select AVG(avg_hcc_score) as hcc_mean, stddev_pop(avg_hcc_score) as stddevpop from profile where contract_org = $1 and ($2::text is null or provider_state = $2::text) and ($3::text is null or provider_specialty = $3::text) ) as clients_calcs,
                     (select AVG(avg_hcc_score) as glavg, stddev_pop(avg_hcc_score) as glstddevpop from profile where ($2::text is null or provider_state = $2::text) and ($3::text is null or provider_specialty = $3::text) ) as global_calcs
                 ) test
@@ -173,7 +174,8 @@ export class ProfileRepository extends Repository<Profile> {
     getContractRiskOfAuditTableData(clientName: string, contractId: string, region: string, specialty: string) {
         return this.query(
             `
-            SELECT Zscores.id as provider_id,
+            SELECT Zscores.id as id,
+                Zscores.provider_npi as provider_npi,
                 Zscores.provider_name as provider_name,
                 Zscores.avg_hcc_score as avg_hcc_score,
                 Zscores.provider_specialty as provider_specialty,
@@ -183,9 +185,9 @@ export class ProfileRepository extends Repository<Profile> {
                 Zscores.hcc_mean as mean,
                 Zscores.stddevpop as stddev
             FROM(
-                select test.hcc_mean, test.stddevpop, test.id, test.hcc_score as avg_hcc_score, test.provider_name, test.provider_state, test.provider_specialty, ((test.hcc_score - test.hcc_mean)/test.stddevpop) as netZScore, ((test.hcc_score - test.glavg)/test.glstddevpop) as globZScore from (
+                select test.hcc_mean, test.stddevpop, test.id, test.provider_npi, test.hcc_score as avg_hcc_score, test.provider_name, test.provider_state, test.provider_specialty, ((test.hcc_score - test.hcc_mean)/test.stddevpop) as netZScore, ((test.hcc_score - test.glavg)/test.glstddevpop) as globZScore from (
                     select clients_calcs.*, global_calcs.*, pr.*  from 
-                    (select id as id, avg_hcc_score as hcc_score, provider_name, provider_state as provider_state, provider_specialty as provider_specialty from profile where contract_org = $1 and ($2::text is null or contract_id = $2::text) and ($3::text is null or provider_state = $3::text) and ($4::text is null or provider_specialty = $4::text) order by hcc_score desc) pr,
+                    (select id as id, provider_npi, avg_hcc_score as hcc_score, provider_name, provider_state as provider_state, provider_specialty as provider_specialty from profile where contract_org = $1 and ($2::text is null or contract_id = $2::text) and ($3::text is null or provider_state = $3::text) and ($4::text is null or provider_specialty = $4::text) order by hcc_score desc) pr,
                     (select AVG(avg_hcc_score) as hcc_mean, stddev_pop(avg_hcc_score) as stddevpop from profile where contract_org = $1 and ($2::text is null or contract_id = $2::text) and ($3::text is null or provider_state = $3::text) and ($4::text is null or provider_specialty = $4::text) ) as clients_calcs,
                     (select AVG(avg_hcc_score) as glavg, stddev_pop(avg_hcc_score) as glstddevpop from profile where ($3::text is null or provider_state = $3::text) and ($4::text is null or provider_specialty = $4::text) ) as global_calcs
                 ) test
@@ -199,7 +201,8 @@ export class ProfileRepository extends Repository<Profile> {
     getClientPotentialRevenueTableData(clientName: string, region: string, specialty: string) {
         return this.query(
             `
-            SELECT Zscores.id as provider_id,
+            SELECT Zscores.id as id,
+                Zscores.provider_npi as provider_npi,
                 Zscores.provider_name as provider_name,
                 Zscores.avg_hcc_score as avg_hcc_score,
                 Zscores.provider_specialty as provider_specialty,
@@ -209,9 +212,9 @@ export class ProfileRepository extends Repository<Profile> {
                 Zscores.hcc_mean as mean,
                 Zscores.stddevpop as stddev
             FROM(
-                select test.hcc_mean, test.stddevpop, test.id, test.hcc_score as avg_hcc_score, test.provider_name, test.provider_state, test.provider_specialty, ((test.hcc_score - test.hcc_mean)/test.stddevpop) as netZScore, ((test.hcc_score - test.glavg)/test.glstddevpop) as globZScore from (
+                select test.hcc_mean, test.stddevpop, test.id, test.provider_npi, test.hcc_score as avg_hcc_score, test.provider_name, test.provider_state, test.provider_specialty, ((test.hcc_score - test.hcc_mean)/test.stddevpop) as netZScore, ((test.hcc_score - test.glavg)/test.glstddevpop) as globZScore from (
                     select clients_calcs.*, global_calcs.*, pr.*  from 
-                    (select id as id, avg_hcc_score as hcc_score, provider_name, provider_state as provider_state, provider_specialty as provider_specialty from profile where contract_org = $1 and ($2::text is null or provider_state = $2::text) and ($3::text is null or provider_specialty = $3::text) order by hcc_score asc) pr,
+                    (select id as id, provider_npi, avg_hcc_score as hcc_score, provider_name, provider_state as provider_state, provider_specialty as provider_specialty from profile where contract_org = $1 and ($2::text is null or provider_state = $2::text) and ($3::text is null or provider_specialty = $3::text) order by hcc_score asc) pr,
                     (select AVG(avg_hcc_score) as hcc_mean, stddev_pop(avg_hcc_score) as stddevpop from profile where contract_org = $1 and ($2::text is null or provider_state = $2::text) and ($3::text is null or provider_specialty = $3::text) ) as clients_calcs,
                     (select AVG(avg_hcc_score) as glavg, stddev_pop(avg_hcc_score) as glstddevpop from profile where ($2::text is null or provider_state = $2::text) and ($3::text is null or provider_specialty = $3::text) ) as global_calcs
                 ) test
@@ -225,7 +228,8 @@ export class ProfileRepository extends Repository<Profile> {
     getContractPotentialRevenueTableData(clientName: string, contractId: string, region: string, specialty: string) {
         return this.query(
             `
-            SELECT Zscores.id as provider_id,
+            SELECT Zscores.id as id,
+                Zscores.provider_npi as provider_npi,
                 Zscores.provider_name as provider_name,
                 Zscores.avg_hcc_score as avg_hcc_score,
                 Zscores.provider_specialty as provider_specialty,
@@ -235,9 +239,9 @@ export class ProfileRepository extends Repository<Profile> {
                 Zscores.hcc_mean as mean,
                 Zscores.stddevpop as stddev
             FROM(
-                select test.id, test.hcc_score as avg_hcc_score, test.provider_name, test.provider_state, test.provider_specialty, ((test.hcc_score - test.hcc_mean)/test.stddevpop) as netZScore, ((test.hcc_score - test.glavg)/test.glstddevpop) as globZScore from (
+                select test.hcc_mean, test.stddevpop, test.id, test.provider_npi, test.hcc_score as avg_hcc_score, test.provider_name, test.provider_state, test.provider_specialty, ((test.hcc_score - test.hcc_mean)/test.stddevpop) as netZScore, ((test.hcc_score - test.glavg)/test.glstddevpop) as globZScore from (
                     select clients_calcs.*, global_calcs.*, pr.*  from 
-                    (select id as id, avg_hcc_score as hcc_score, provider_name, provider_state as provider_state, provider_specialty as provider_specialty from profile where contract_org = $1 and ($2::text is null or contract_id = $2::text) and ($3::text is null or provider_state = $3::text) and ($4::text is null or provider_specialty = $4::text) order by hcc_score asc) pr,
+                    (select id as id, provider_npi, avg_hcc_score as hcc_score, provider_name, provider_state as provider_state, provider_specialty as provider_specialty from profile where contract_org = $1 and ($2::text is null or contract_id = $2::text) and ($3::text is null or provider_state = $3::text) and ($4::text is null or provider_specialty = $4::text) order by hcc_score asc) pr,
                     (select AVG(avg_hcc_score) as hcc_mean, stddev_pop(avg_hcc_score) as stddevpop from profile where contract_org = $1 and ($2::text is null or contract_id = $2::text) and ($3::text is null or provider_state = $3::text) and ($4::text is null or provider_specialty = $4::text) ) as clients_calcs,
                     (select AVG(avg_hcc_score) as glavg, stddev_pop(avg_hcc_score) as glstddevpop from profile where ($3::text is null or provider_state = $3::text) and ($4::text is null or provider_specialty = $4::text) ) as global_calcs
                 ) test
