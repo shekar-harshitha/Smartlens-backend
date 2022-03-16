@@ -7,7 +7,9 @@ export class ProfileRepository extends Repository<Profile> {
         return this.createQueryBuilder('profile')
             .select('profile.contract_id as contractId, profile.contract_name as contractName')
             .where('profile.contract_org like :clientName', { clientName: clientName })
+            .andWhere(`profile.plan_type != 'FFS'`)
             .andWhere('profile.contract_id is not null')
+            .andWhere('profile.contract_name is not null')
             .distinctOn(['profile.contract_id'])
             .getRawMany();
     }
