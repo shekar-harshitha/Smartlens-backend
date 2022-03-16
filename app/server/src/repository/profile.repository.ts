@@ -22,7 +22,10 @@ export class ProfileRepository extends Repository<Profile> {
 
     findDistinctContracts() {
         return this.createQueryBuilder('profile')
-            .select("profile.contract_id, profile.contract_name")
+            .select("profile.contract_id, profile.contract_name,  profile.plan_type")
+            .where(`profile.plan_type != 'FFS'`)
+            .andWhere('profile.contract_id is not null')
+            .andWhere('profile.contract_name is not null')
             .distinctOn(['profile.contract_name'])
             .getRawMany();
     }
