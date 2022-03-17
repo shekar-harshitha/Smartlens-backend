@@ -10,5 +10,8 @@ export class Specialty extends BaseEntity {
     @Column({ name: 'name', length: 100 })
     name: string;
 
+    @Column({ default: true })
+    acceptable?: boolean;
+
     // jhipster-needle-entity-add-field - JHipster will add fields here, do not remove
 }

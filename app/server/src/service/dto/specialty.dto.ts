@@ -12,5 +12,8 @@ export class SpecialtyDTO extends BaseDTO {
     @ApiModelProperty({ description: 'name field' })
     name: string;
 
+    @ApiModelProperty({ example: 'true', description: 'Eligible for risk adjustment', required: true })
+    acceptable?: boolean;
+
     // jhipster-needle-entity-add-field - JHipster will add fields here, do not remove
 }

@@ -285,6 +285,22 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -468,7 +484,9 @@
             }
           },
           "requestParameters": {
-            "integration.request.header.Authorization": "method.request.header.Authorization"
+            "integration.request.header.Authorization": "method.request.header.Authorization",
+            "integration.request.querystring.size": "method.request.querystring.size",
+            "integration.request.querystring.sort": "method.request.querystring.sort"
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
