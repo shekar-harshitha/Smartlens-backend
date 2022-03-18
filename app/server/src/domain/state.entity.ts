@@ -12,6 +12,9 @@ export class State extends BaseEntity {
     @Column({ name: 'name', length: 100 })
     name: string;
 
+    @Column({ name: 'abbreviation', length: 5 })
+    abbreviation: string;
+
     @ManyToOne(type => Region)
     region: Region;
 

@@ -14,6 +14,11 @@ export class StateDTO extends BaseDTO {
     @ApiModelProperty({ description: 'name field' })
     name: string;
 
+    @IsNotEmpty()
+    @MaxLength(5)
+    @ApiModelProperty({ description: 'abbreviation field' })
+    abbreviation: string;
+
     @ApiModelProperty({ type: RegionDTO, description: 'region relationship' })
     region: RegionDTO;
 

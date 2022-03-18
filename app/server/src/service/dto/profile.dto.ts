@@ -3,6 +3,12 @@ import { ApiModelProperty } from '@nestjs/swagger';
 import { IsNotEmpty, MinLength, MaxLength, Length, Min, Max, Matches } from 'class-validator';
 import { BaseDTO } from './base.dto';
 
+import { ClientDTO } from './client.dto';
+import { ContractDTO } from './contract.dto';
+import { RegionDTO } from './region.dto';
+import { StateDTO } from './state.dto';
+import { SpecialtyDTO } from './specialty.dto';
+
 /**
  * A ProfileDTO object.
  */
@@ -48,8 +54,8 @@ export class ProfileDTO extends BaseDTO {
     avgHccScore: number;
 
     @IsNotEmpty()
-    @Max(1000)
-    @ApiModelProperty({ description: 'planType field' })
+    @Max(10)
+    @ApiModelProperty({ description: 'planType field', required: false  })
     planType: string;
 
     @IsNotEmpty()
@@ -57,6 +63,24 @@ export class ProfileDTO extends BaseDTO {
     @Max(4)
     @ApiModelProperty({ description: 'year field' })
     year: number;
+
+    @ApiModelProperty({ example: 'true', description: 'Eligible for risk adjustment', required: false })
+    acceptable?: boolean;
+
+    @ApiModelProperty({ type: ClientDTO, description: 'client relationship' })
+    client: ClientDTO;
+
+    @ApiModelProperty({ type: ContractDTO, description: 'contract relationship' })
+    contract: ContractDTO;
+
+    @ApiModelProperty({ type: StateDTO, description: 'state relationship' })
+    state: StateDTO;
+
+    @ApiModelProperty({ type: RegionDTO, description: 'region relationship' })
+    region: RegionDTO;
+
+    @ApiModelProperty({ type: SpecialtyDTO, description: 'specialty relationship' })
+    specialty: SpecialtyDTO;
 
     // jhipster-needle-entity-add-field - JHipster will add fields here, do not remove
 }
