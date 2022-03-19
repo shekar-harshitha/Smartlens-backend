@@ -34,19 +34,27 @@ export class ProfileService {
         return result;
     }
 
-    async getClientRiskOfAuditTableData(clientName: string, contractId: string, region: string, specialty: string): Promise<any> {
+    async getClientRiskOfAuditTableData(clientName: string, contractId: string, provider: string): Promise<any> {
         let result;
-        (contractId)
-        ? result = await this.profileRepository.getContractRiskOfAuditTableData(clientName, contractId, region, specialty):
-        result = await this.profileRepository.getClientRiskOfAuditTableData(clientName, region, specialty);
+        result = await this.profileRepository.getContractRiskOfAuditTableData(clientName, contractId, provider);
         return result;
     }
 
-    async getClientPotentialRevenueTableData(clientName: string, contractId: string, region: string, specialty: string): Promise<any> {
+    async getRiskOfAuditSpecialtyData(clientName: string, contractId: string, specialty: string, provider: string ): Promise<any> {
         let result;
-        (contractId)
-        ? result = await this.profileRepository.getContractPotentialRevenueTableData(clientName, contractId, region, specialty):
-        result = await this.profileRepository.getClientPotentialRevenueTableData(clientName, region, specialty);
+        result = await this.profileRepository.getRiskOfAuditSpecialtyData(clientName, contractId, specialty, provider );
+        return result;
+    }
+
+    async getClientPotentialRevenueTableData(clientName: string, contractId: string, provider: string ): Promise<any> {
+        let result;
+        result = await this.profileRepository.getContractPotentialRevenueTableData(clientName, contractId, provider);
+        return result;
+    }
+
+    async getPotentialRevenueSpecialtyData(clientName: string, contractId: string, specialty: string, provider: string ): Promise<any> {
+        let result;
+        result = await this.profileRepository.getPotentialRevenueSpecialtyData(clientName, contractId, specialty, provider );
         return result;
     }
 
