@@ -121,6 +121,16 @@ export class ProfileController {
       return await this.profileService.getRiskOfAuditSpecialtyData(req.query.clientName, req.query.contractId, req.query.specialty, req.query.provider)
     }
 
+    @Get('/client/riskofaudit/region')
+    @Roles(RoleType.USER)
+    @ApiResponse({
+        status: 200,
+        description: 'risk of audit Z-score region data',
+    })
+    async getRiskOfAuditRegionData(@Req() req: Request): Promise<any[]>{
+      return await this.profileService.getRiskOfAuditRegionData(req.query.clientName, req.query.contractId, req.query.region, req.query.provider)
+    }
+
     @Get('/client/potentialrevenue')
     @Roles(RoleType.USER)
     @ApiResponse({
@@ -139,6 +149,16 @@ export class ProfileController {
     })
     async getPotentialRevenueSpecialtyData(@Req() req: Request): Promise<any[]>{
       return await this.profileService.getPotentialRevenueSpecialtyData(req.query.clientName, req.query.contractId, req.query.specialty, req.query.provider)
+    }
+
+    @Get('/client/potentialrevenue/region')
+    @Roles(RoleType.USER)
+    @ApiResponse({
+        status: 200,
+        description: 'Potential Revenue Loss region Z Scores',
+    })
+    async getPotentialRevenueRegionData(@Req() req: Request): Promise<any[]>{
+      return await this.profileService.getPotentialRevenueRegionData(req.query.clientName, req.query.contractId, req.query.region, req.query.provider)
     }
 
     @Get('/client/all')

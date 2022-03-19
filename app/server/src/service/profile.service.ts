@@ -46,6 +46,12 @@ export class ProfileService {
         return result;
     }
 
+    async getRiskOfAuditRegionData(clientName: string, contractId: string, region: string, provider: string ): Promise<any> {
+        let result;
+        result = await this.profileRepository.getRiskOfAuditRegionData(clientName, contractId, region, provider );
+        return result;
+    }
+
     async getClientPotentialRevenueTableData(clientName: string, contractId: string, provider: string ): Promise<any> {
         let result;
         result = await this.profileRepository.getContractPotentialRevenueTableData(clientName, contractId, provider);
@@ -55,6 +61,12 @@ export class ProfileService {
     async getPotentialRevenueSpecialtyData(clientName: string, contractId: string, specialty: string, provider: string ): Promise<any> {
         let result;
         result = await this.profileRepository.getPotentialRevenueSpecialtyData(clientName, contractId, specialty, provider );
+        return result;
+    }
+
+    async getPotentialRevenueRegionData(clientName: string, contractId: string, region: string, provider: string ): Promise<any> {
+        let result;
+        result = await this.profileRepository.getPotentialRevenueRegionData(clientName, contractId, region, provider );
         return result;
     }
 
