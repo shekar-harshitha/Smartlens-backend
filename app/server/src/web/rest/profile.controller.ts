@@ -108,17 +108,37 @@ export class ProfileController {
         description: 'risk of audit Z-score data',
     })
     async getClientRiskOfAuditTableData(@Req() req: Request): Promise<any[]>{
-      return await this.profileService.getClientRiskOfAuditTableData(req.query.clientName, req.query.contractId, req.query.region, req.query.specialty)
+      return await this.profileService.getClientRiskOfAuditTableData(req.query.clientName, req.query.contractId, req.query.provider)
+    }
+
+    @Get('/client/riskofaudit/specialty')
+    @Roles(RoleType.USER)
+    @ApiResponse({
+        status: 200,
+        description: 'risk of audit Z-score specialty data',
+    })
+    async getRiskOfAuditSpecialtyData(@Req() req: Request): Promise<any[]>{
+      return await this.profileService.getRiskOfAuditSpecialtyData(req.query.clientName, req.query.contractId, req.query.specialty, req.query.provider)
     }
 
     @Get('/client/potentialrevenue')
     @Roles(RoleType.USER)
     @ApiResponse({
         status: 200,
-        description: 'The found records',
+        description: 'Potential Revenue Loss Z Scores',
     })
     async getClientPotentialRevenueTableData(@Req() req: Request): Promise<any[]>{
-      return await this.profileService.getClientPotentialRevenueTableData(req.query.clientName, req.query.contractId, req.query.region, req.query.specialty)
+      return await this.profileService.getClientPotentialRevenueTableData(req.query.clientName, req.query.contractId, req.query.provider)
+    }
+
+    @Get('/client/potentialrevenue/specialty')
+    @Roles(RoleType.USER)
+    @ApiResponse({
+        status: 200,
+        description: 'Potential Revenue Loss specialty Z Scores',
+    })
+    async getPotentialRevenueSpecialtyData(@Req() req: Request): Promise<any[]>{
+      return await this.profileService.getPotentialRevenueSpecialtyData(req.query.clientName, req.query.contractId, req.query.specialty, req.query.provider)
     }
 
     @Get('/client/all')
