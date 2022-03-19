@@ -184,6 +184,38 @@ export class ProfileRepository extends Repository<Profile> {
         );  
     }
 
+    getRiskOfAuditRegionData(clientName: string, contractId: string, region: string, provider: string) {
+        return this.query(
+            `
+            select
+                Zscores.provider_npi as provider_npi
+                , Zscores.provider_name as provider_name
+                , Zscores.avg_hcc_score as avg_hcc_score
+                , Zscores.provider_specialty as provider_specialty
+                , Zscores.provider_state as provider_state
+                , ((avg_hcc_score - mean)/stddev) as netZScore
+                , ((avg_hcc_score - glavg)/glstddevpop) as globZScore
+                , Zscores.mean as mean
+                , Zscores.stddev as stddev
+                , Zscores.region as region
+                , Zscores.pct_rank
+                from
+                    (select *
+                    , avg(hcc_mean) over () as mean
+                    , avg(stddevpop) over () as stddev
+                    , hcc_score as avg_hcc_score
+                    from view_zscore_region
+                    where contract_org = $1
+                    and ($2::text is null or contract_id = $2::text)
+                    and ($3::text is null or region = $3::text)
+                    ) Zscores
+                where pct_rank >= 0.75
+                and ($4::text is null or upper(provider_name) like $4::text)
+                order by hcc_score desc
+            `,
+            [clientName, contractId, region, provider ]
+        );  
+    }
 
     getContractPotentialRevenueTableData(clientName: string, contractId: string, provider: string) {
         return this.query(
@@ -246,6 +278,39 @@ export class ProfileRepository extends Repository<Profile> {
                 order by hcc_score desc
             `,
             [clientName, contractId, specialty, provider ]
+        );  
+    }
+
+    getPotentialRevenueRegionData(clientName: string, contractId: string, region: string, provider: string) {
+        return this.query(
+            `
+            select
+                Zscores.provider_npi as provider_npi
+                , Zscores.provider_name as provider_name
+                , Zscores.avg_hcc_score as avg_hcc_score
+                , Zscores.provider_specialty as provider_specialty
+                , Zscores.provider_state as provider_state
+                , ((avg_hcc_score - mean)/stddev) as netZScore
+                , ((avg_hcc_score - glavg)/glstddevpop) as globZScore
+                , Zscores.mean as mean
+                , Zscores.stddev as stddev
+                , Zscores.region as region
+                , Zscores.pct_rank
+                from
+                    (select *
+                    , avg(hcc_mean) over () as mean
+                    , avg(stddevpop) over () as stddev
+                    , hcc_score as avg_hcc_score
+                    from view_zscore_region
+                    where contract_org = $1
+                    and ($2::text is null or contract_id = $2::text)
+                    and ($3::text is null or region = $3::text)
+                    ) Zscores
+                where pct_rank <= 0.25
+                and ($4::text is null or upper(provider_name) like $4::text)
+                order by hcc_score desc
+            `,
+            [clientName, contractId, region, provider ]
         );  
     }
 }
