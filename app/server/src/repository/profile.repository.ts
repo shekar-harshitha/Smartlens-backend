@@ -125,15 +125,15 @@ export class ProfileRepository extends Repository<Profile> {
             `
             select
                 Zscores.provider_npi as provider_npi
-                , Zscores.provider_name as provider_name
+                , upper(Zscores.provider_name) as provider_name
                 , Zscores.avg_hcc_score as avg_hcc_score
-                , Zscores.provider_specialty as provider_specialty
-                , Zscores.provider_state as provider_state
+                , upper(Zscores.provider_specialty) as provider_specialty
+                , upper(Zscores.provider_state) as provider_state
                 , ((avg_hcc_score - mean)/stddev) as netZScore
                 , ((avg_hcc_score - glavg)/glstddevpop) as globZScore
                 , Zscores.mean as mean
                 , Zscores.stddev as stddev
-                , Zscores.region as region
+                , upper(Zscores.region) as region
                 , Zscores.pct_rank
                 from
                     (select *
@@ -158,15 +158,15 @@ export class ProfileRepository extends Repository<Profile> {
             `
             select
                 Zscores.provider_npi as provider_npi
-                , Zscores.provider_name as provider_name
+                , upper(Zscores.provider_name) as provider_name
                 , Zscores.avg_hcc_score as avg_hcc_score
-                , Zscores.provider_specialty as provider_specialty
-                , Zscores.provider_state as provider_state
+                , upper(Zscores.provider_specialty) as provider_specialty
+                , upper(Zscores.provider_state) as provider_state
                 , ((avg_hcc_score - mean)/stddev) as netZScore
                 , ((avg_hcc_score - glavg)/glstddevpop) as globZScore
                 , Zscores.mean as mean
                 , Zscores.stddev as stddev
-                , Zscores.region as region
+                , upper(Zscores.region) as region
                 from
                     (select *
                     , avg(hcc_mean) over () as mean
@@ -189,15 +189,15 @@ export class ProfileRepository extends Repository<Profile> {
             `
             select
                 Zscores.provider_npi as provider_npi
-                , Zscores.provider_name as provider_name
+                , upper(Zscores.provider_name) as provider_name
                 , Zscores.avg_hcc_score as avg_hcc_score
-                , Zscores.provider_specialty as provider_specialty
-                , Zscores.provider_state as provider_state
+                , upper(Zscores.provider_specialty) as provider_specialty
+                , upper(Zscores.provider_state) as provider_state
                 , ((avg_hcc_score - mean)/stddev) as netZScore
                 , ((avg_hcc_score - glavg)/glstddevpop) as globZScore
                 , Zscores.mean as mean
                 , Zscores.stddev as stddev
-                , Zscores.region as region
+                , upper(Zscores.region) as region
                 , Zscores.pct_rank
                 from
                     (select *
@@ -222,15 +222,15 @@ export class ProfileRepository extends Repository<Profile> {
             `
             select
                 Zscores.provider_npi as provider_npi
-                , Zscores.provider_name as provider_name
+                , upper(Zscores.provider_name) as provider_name
                 , Zscores.avg_hcc_score as avg_hcc_score
-                , Zscores.provider_specialty as provider_specialty
-                , Zscores.provider_state as provider_state
+                , upper(Zscores.provider_specialty) as provider_specialty
+                , upper(Zscores.provider_state) as provider_state
                 , ((avg_hcc_score - mean)/stddev) as netZScore
                 , ((avg_hcc_score - glavg)/glstddevpop) as globZScore
                 , Zscores.mean as mean
                 , Zscores.stddev as stddev
-                , Zscores.region as region
+                , upper(Zscores.region) as region
                 from
                     (select *
                     , avg(hcc_mean) over () as mean
@@ -253,15 +253,15 @@ export class ProfileRepository extends Repository<Profile> {
             `
             select
                 Zscores.provider_npi as provider_npi
-                , Zscores.provider_name as provider_name
+                , upper(Zscores.provider_name) as provider_name
                 , Zscores.avg_hcc_score as avg_hcc_score
-                , Zscores.provider_specialty as provider_specialty
-                , Zscores.provider_state as provider_state
+                , upper(Zscores.provider_specialty) as provider_specialty
+                , upper(Zscores.provider_state) as provider_state
                 , ((avg_hcc_score - mean)/stddev) as netZScore
                 , ((avg_hcc_score - glavg)/glstddevpop) as globZScore
                 , Zscores.mean as mean
                 , Zscores.stddev as stddev
-                , Zscores.region as region
+                , upper(Zscores.region) as region
                 , Zscores.pct_rank
                 from
                     (select *
@@ -286,15 +286,15 @@ export class ProfileRepository extends Repository<Profile> {
             `
             select
                 Zscores.provider_npi as provider_npi
-                , Zscores.provider_name as provider_name
+                , upper(Zscores.provider_name) as provider_name
                 , Zscores.avg_hcc_score as avg_hcc_score
-                , Zscores.provider_specialty as provider_specialty
-                , Zscores.provider_state as provider_state
+                , upper(Zscores.provider_specialty) as provider_specialty
+                , upper(Zscores.provider_state) as provider_state
                 , ((avg_hcc_score - mean)/stddev) as netZScore
                 , ((avg_hcc_score - glavg)/glstddevpop) as globZScore
                 , Zscores.mean as mean
                 , Zscores.stddev as stddev
-                , Zscores.region as region
+                , upper(Zscores.region) as region
                 , Zscores.pct_rank
                 from
                     (select *
