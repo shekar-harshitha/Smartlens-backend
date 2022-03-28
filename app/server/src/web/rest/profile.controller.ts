@@ -131,6 +131,16 @@ export class ProfileController {
       return await this.profileService.getRiskOfAuditRegionData(req.query.clientName, req.query.contractId, req.query.region, req.query.provider)
     }
 
+    @Get('/client/riskofaudit/state')
+    @Roles(RoleType.USER)
+    @ApiResponse({
+        status: 200,
+        description: 'risk of audit Z-score state data',
+    })
+    async getRiskOfAuditStateData(@Req() req: Request): Promise<any[]>{
+      return await this.profileService.getRiskOfAuditStateData(req.query.clientName, req.query.contractId, req.query.state, req.query.provider)
+    }
+
     @Get('/client/potentialrevenue')
     @Roles(RoleType.USER)
     @ApiResponse({

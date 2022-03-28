@@ -52,6 +52,12 @@ export class ProfileService {
         return result;
     }
 
+    async getRiskOfAuditStateData(clientName: string, contractId: string, state: string, provider: string ): Promise<any> {
+        let result;
+        result = await this.profileRepository.getRiskOfAuditStateData(clientName, contractId, state, provider );
+        return result;
+    }
+
     async getClientPotentialRevenueTableData(clientName: string, contractId: string, provider: string ): Promise<any> {
         let result;
         result = await this.profileRepository.getContractPotentialRevenueTableData(clientName, contractId, provider);
