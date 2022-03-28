@@ -171,6 +171,16 @@ export class ProfileController {
       return await this.profileService.getPotentialRevenueRegionData(req.query.clientName, req.query.contractId, req.query.region, req.query.provider)
     }
 
+    @Get('/client/potentialrevenue/state')
+    @Roles(RoleType.USER)
+    @ApiResponse({
+        status: 200,
+        description: 'Potential Revenue Loss region Z Scores',
+    })
+    async getPotentialRevenueStateData(@Req() req: Request): Promise<any[]>{
+      return await this.profileService.getPotentialRevenueStateData(req.query.clientName, req.query.contractId, req.query.state, req.query.provider)
+    }
+
     @Get('/client/all')
     @Roles(RoleType.ADMIN)
     @ApiResponse({

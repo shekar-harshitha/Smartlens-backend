@@ -76,6 +76,12 @@ export class ProfileService {
         return result;
     }
 
+    async getPotentialRevenueStateData(clientName: string, contractId: string, state: string, provider: string ): Promise<any> {
+        let result;
+        result = await this.profileRepository.getPotentialRevenueStateData(clientName, contractId, state, provider );
+        return result;
+    }
+
     async findContractRaf(clientName: string, contractId: string): Promise<any> {
         const result = await this.profileRepository.findContractRaf(clientName, contractId);
         return result;
