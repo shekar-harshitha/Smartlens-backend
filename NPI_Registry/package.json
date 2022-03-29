@@ -1,0 +1,17 @@
+{
+  "name": "npi_registry",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "axios": "^0.26.1",
+    "dotenv": "^16.0.0",
+    "pg": "^8.7.3",
+    "sleep": "^6.3.0"
+  }
+}

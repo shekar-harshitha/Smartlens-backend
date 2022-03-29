@@ -145,3 +145,5 @@ Desktop.ini
 
 /app/.env
 /app/server/.env
+/NPI_Registry/.env
+/NPI_Registry/node_modules/
