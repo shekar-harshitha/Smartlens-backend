@@ -80,41 +80,122 @@ export class ProfileRepository extends Repository<Profile> {
 
     findContractRaf(clientName: string, contractId: string) {
         return this.query(
-            `select dash.*,
-            dash.suspect_raf_revenue - dash.current_raf_revenue as rev_diff
-         from
-        (select aud.*
-        , rev.*
-        , totpat.*
-        , prov.*
-        , (750 * totpat.sum_patients * 10.5 * rev.rev_current_raf_score) as current_raf_revenue
-        , (750 * totpat.sum_patients * 10.5 * aud.suspected_raf_score) as suspect_raf_revenue
-        from
-        (select distinct current_raf_score
-        , suspected_raf_score
-        , aud_raf_diff
-        from view_calc_aud_scores 
-          where contract_org = $1
-          and contract_id = $2) aud
-        ,
-        (select distinct rev_current_raf_score
-        , rev_raf_diff
-        from view_calc_rev_scores 
-          where contract_org = $1
-          and contract_id = $2) rev
-        ,
-        (select cont_sum_patients as sum_patients
-         , cont_average_pat_count as avg_pat_count
-             from view_calc_patient_stats
-             where contract_org = $1
-            and contract_id = $2) totpat
-        ,
-        (select distinct provider_count
-         , avg_raf
-            from view_raf_scores
-            where contract_org = $1
-            and contract_id = $2) prov
-         ) dash
+            ` select distinct dash.current_raf_score
+            , dash.suspected_raf_score
+            , dash.suspected_raf_score - dash.current_raf_score as aud_raf_diff
+            , dash.rev_current_raf_score
+            , dash.rev_suspected_raf_score
+            , dash.rev_suspected_raf_score - dash.rev_current_raf_score as rev_raf_diff
+            , dash.avg_pat_count
+            , dash.sum_patients
+            , dash.provider_count
+            , dash.num_contracts
+            , dash.avg_raf
+            , sum(current_raf_revenue) over () as current_raf_revenue
+            , sum(suspect_raf_revenue) over () as suspect_raf_revenue
+            , sum(suspect_raf_revenue) over () - sum(current_raf_revenue) over () as rev_diff
+            from
+            (
+               select aud.*, rev.*, patients.*
+                 , 750 * rev.total_patients * 10.5 * rev_current_raf_score as current_raf_revenue
+                 , 750 * rev.total_patients * 10.5 * rev_suspected_raf_score as suspect_raf_revenue
+               from
+               (select distinct
+                   avg(e.avg_hcc_score) over () as current_raf_score
+                   ,sum(e.mean) over () / count(e.provider_specialty) over () as suspected_raf_score
+                   ,avg_raf
+                   from
+                       (
+                           select d.*
+                           from
+                         (
+                           select c.*
+                               ,percent_rank () over (order by netZScore) as pct_rank
+                               ,percent_rank () over (order by globZScore) as glob_pct_rank
+                           from
+                            (
+                               select b.*
+                               ,((avg_hcc_score - mean)/stddev) as netZScore
+                               ,((avg_hcc_score - glavg)/glstddevpop) as globZScore
+                               from
+                               (
+                                   select
+                                       avg_hcc_score
+                                       , glavg
+                                       , glstddevpop
+                                       , provider_specialty
+                                       , avg(avg_hcc_score) OVER (partition by provider_specialty) AS mean
+                                       , stddev_pop(avg_hcc_score) OVER (partition by provider_specialty) AS stddev
+                                       , avg(avg_hcc_score) over () as avg_raf
+                                   from
+                                   view_zscores a
+                                   where contract_org = $1
+                                   and ($2::text is null or contract_id = $2::text)
+                               ) b
+                                where b.stddev != 0
+                                and b.glstddevpop != 0
+                           ) c
+                       ) d
+                       where pct_rank >= 0.75
+                    ) e
+               ) aud
+               ,
+               (
+                   select e.*
+                       , avg(e.avg_hcc_score) over () as rev_current_raf_score
+                       , sum(e.mean) over () / count(e.provider_specialty) over () as rev_suspected_raf_score
+                   from
+                       (
+                           select d.*
+                           from
+                         (
+                           select c.*
+                               ,percent_rank () over (order by netZScore) as pct_rank
+                               ,percent_rank () over (order by globZScore) as glob_pct_rank
+                           from
+                            (
+                               select b.*
+                               ,((avg_hcc_score - mean)/stddev) as netZScore
+                               ,((avg_hcc_score - glavg)/glstddevpop) as globZScore
+                               from
+                               (
+                                   select
+                                       avg_hcc_score
+                                       , glavg
+                                       , glstddevpop
+                                       , provider_specialty
+                                       , provider_npi
+                                       , total_patients
+                                       , avg(avg_hcc_score) OVER (partition by provider_specialty) AS mean
+                                       , stddev_pop(avg_hcc_score) OVER (partition by provider_specialty) AS stddev
+                                   from
+                                   view_zscores a
+                                   where contract_org = $1
+                                   and ($2::text is null or contract_id = $2::text)
+                               ) b
+                                where b.stddev != 0
+                                and b.glstddevpop != 0
+                           ) c
+                       ) d
+                   where pct_rank <= 0.25
+                    ) e
+               ) rev
+               ,
+               (
+                   select distinct c.pat_count as avg_pat_count, c.tot_patients as sum_patients, c.providers as provider_count, c.contracts as num_contracts
+                       from
+                       (select b.*
+                           ,avg(avg_pat_count) over () as pat_count
+                           ,sum(sum_patients) over () as tot_patients
+                           ,sum(provider_count) over () as providers
+                           ,sum(num_contracts) over () as contracts
+                       from
+                           view_patients b
+                           where contract_org = $1
+                           and ($2::text is null or contract_id = $2::text)
+                        ) c
+               ) patients
+            )dash
             `,
             [clientName, contractId]
         );  
