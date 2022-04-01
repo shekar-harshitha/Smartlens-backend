@@ -32,7 +32,7 @@ export class StateController {
     constructor(private readonly stateService: StateService) {}
 
     @Get('/')
-    @Roles(RoleType.ADMIN)
+    @Roles(RoleType.USER)
     @ApiResponse({
         status: 200,
         description: 'List all records',
