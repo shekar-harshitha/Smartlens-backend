@@ -1240,9 +1240,9 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "connectionId": "k6k99v",
+          "connectionId": "uigt6f",
           "httpMethod": "GET",
-          "uri": "http://demo5-iquartic-nlb-7c35365a68614ced.elb.us-east-1.amazonaws.com:8080/api/states",
+          "uri": "http://prod-iquartic-nlb-c6fa4b2a0e83657e.elb.us-east-1.amazonaws.com:8080/api/states",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -2863,9 +2863,9 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "connectionId": "k6k99v",
+          "connectionId": "uigt6f",
           "httpMethod": "GET",
-          "uri": "http://demo5-iquartic-nlb-7c35365a68614ced.elb.us-east-1.amazonaws.com:8080/api/profiles/client/riskofaudit",
+          "uri": "http://prod-iquartic-nlb-c6fa4b2a0e83657e.elb.us-east-1.amazonaws.com:8080/api/profiles/client/riskofaudit",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -4049,9 +4049,9 @@
           }
         },
         "x-amazon-apigateway-integration": {
-          "connectionId": "k6k99v",
+          "connectionId": "uigt6f",
           "httpMethod": "GET",
-          "uri": "http://demo5-iquartic-nlb-7c35365a68614ced.elb.us-east-1.amazonaws.com:8080/api/profiles/client/potentialrevenue",
+          "uri": "http://prod-iquartic-nlb-c6fa4b2a0e83657e.elb.us-east-1.amazonaws.com:8080/api/profiles/client/potentialrevenue",
           "responses": {
             "200": {
               "statusCode": "200",
