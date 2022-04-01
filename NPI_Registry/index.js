@@ -17,7 +17,7 @@ const pool = new Pool({
   })
 
 // insert values into npi registry table
-async function saveData(provider_npi, taxonomies) {
+async function saveTaxonomyData(provider_npi, taxonomies) {
     const text = 'INSERT INTO npi_registry(npi, code, specialty, state, main) VALUES($1, $2, $3, $4, $5)'
     for(const taxonomy of taxonomies) {
         const values = [provider_npi,
@@ -29,13 +29,26 @@ async function saveData(provider_npi, taxonomies) {
     }
 }
 
+// insert values into npi registry address table
+async function saveAddressData(provider_npi, address) {
+    const text = 'INSERT INTO npi_registry_address(npi, address_type, address, state, city, postal_code) VALUES($1, $2, $3, $4, $5, $6)'
+    const values = [provider_npi,
+        address.address_type, 
+        address.address_1, 
+        address.state, 
+        address.city,
+        address.postal_code]
+    await pool.query(text, values);          
+}
+
 async function getProviderData(provider_npi) {
     console.log(`Get data for npi ${provider_npi}`);
     try {
         const response = await axios.get(`https://npiregistry.cms.hhs.gov/api/?number=${provider_npi}&enumeration_type=&taxonomy_description=&first_name=&last_name=&organization_name=&address_purpose=&city=&state=&postal_code=&country_code=&limit=&skip=&version=2.0`);
         if(response.data.result_count > 0) {
             console.log(`Save data for npi ${provider_npi}`);
-            await saveData(provider_npi, response.data.results[0].taxonomies);
+            await saveAddressData(provider_npi, response.data.results[0].addresses[0]);
+            await saveTaxonomyData(provider_npi, response.data.results[0].taxonomies);
         } else {
             console.log(`No data for npi ${provider_npi}`);
         }
@@ -44,30 +57,37 @@ async function getProviderData(provider_npi) {
       console.error(error);
     }
   }
-// deployment 1
+// job 1
 // const query_limit = 100000
-// const query_offset = 10000
-// deployment 2
-//const query_limit = 100000
-// const query_offset = 110000
-// deployment 3
-//const query_limit = 250000
-//const query_offset = 210000
-// deployment 4
-// const query_limit = 250000
-// const query_offset = 460000
-// deployment 5
-// const query_limit = 250000
-// const query_offset = 710000
-// deployment 6
-// const query_limit = 250000
-// const query_offset = 960000
-// deployment 7
-const query_limit = 100000
-const query_offset = 1210000
+// const query_offset = 0
+// job 2
+// const query_limit = 100000
+// const query_offset = 100000
+// job 3
+// const query_limit = 100000
+// const query_offset = 200000
+// job 4
+// const query_limit = 200000
+// const query_offset = 300000
+// job 5
+// const query_limit = 200000
+// const query_offset = 500000
+// job 6
+// const query_limit = 200000
+// const query_offset = 700000
+// job 7
+// const query_limit = 200000
+// const query_offset = 900000
+// job 8
+ const query_limit = 200000
+ const query_offset = 1100000
 
 ;(async () => {
-    const { rows } = await pool.query(`SELECT distinct provider_npi from profile_vii where provider_npi is not null and provider_npi > 1003048810 order by provider_npi limit ${query_limit} offset ${query_offset}`)
+    const { rows } = await pool.query(`SELECT distinct provider_npi from profile_vii where provider_npi is not null order by provider_npi limit ${query_limit} offset ${query_offset}`)
+    /*const { rows } = await pool.query(`
+        select pr.provider_npi from profile_vii pr left join npi_registry nr on pr.provider_npi = nr.npi 
+        where nr.code is null and pr.provider_npi is not null
+     `)*/
     for(const element of rows) {
         await getProviderData(element.provider_npi);
         //sleep.sleep(1); // sleep for 1 seconds
