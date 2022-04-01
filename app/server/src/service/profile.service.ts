@@ -34,9 +34,9 @@ export class ProfileService {
         return result;
     }
 
-    async getClientRiskOfAuditTableData(clientName: string, contractId: string, provider: string): Promise<any> {
+    async getClientRiskOfAuditTableData(clientName: string, contractId: string, providerSpecialty: string, region: string, providerState: string): Promise<any> {
         let result;
-        result = await this.profileRepository.getContractRiskOfAuditTableData(clientName, contractId, provider);
+        result = await this.profileRepository.getContractRiskOfAuditTableData(clientName, contractId, providerSpecialty, region, providerState);
         return result;
     }
 
@@ -52,15 +52,9 @@ export class ProfileService {
         return result;
     }
 
-    async getRiskOfAuditStateData(clientName: string, contractId: string, state: string, provider: string ): Promise<any> {
+    async getClientPotentialRevenueTableData(clientName: string, contractId: string, providerSpecialty: string, region: string, providerState: string): Promise<any> {
         let result;
-        result = await this.profileRepository.getRiskOfAuditStateData(clientName, contractId, state, provider );
-        return result;
-    }
-
-    async getClientPotentialRevenueTableData(clientName: string, contractId: string, provider: string ): Promise<any> {
-        let result;
-        result = await this.profileRepository.getContractPotentialRevenueTableData(clientName, contractId, provider);
+        result = await this.profileRepository.getContractPotentialRevenueTableData(clientName, contractId, providerSpecialty, region, providerState);
         return result;
     }
 
@@ -73,12 +67,6 @@ export class ProfileService {
     async getPotentialRevenueRegionData(clientName: string, contractId: string, region: string, provider: string ): Promise<any> {
         let result;
         result = await this.profileRepository.getPotentialRevenueRegionData(clientName, contractId, region, provider );
-        return result;
-    }
-
-    async getPotentialRevenueStateData(clientName: string, contractId: string, state: string, provider: string ): Promise<any> {
-        let result;
-        result = await this.profileRepository.getPotentialRevenueStateData(clientName, contractId, state, provider );
         return result;
     }
 
