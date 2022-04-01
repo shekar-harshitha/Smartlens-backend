@@ -2432,9 +2432,25 @@
             }
           },
           {
-            "name": "provider",
+            "name": "specialty",
             "in": "query",
-            "required": false,
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": true,
             "schema": {
               "type": "string"
             }
@@ -2624,7 +2640,9 @@
             "integration.request.header.Authorization": "method.request.header.Authorization",
             "integration.request.querystring.clientName": "method.request.querystring.clientName",
             "integration.request.querystring.contractId": "method.request.querystring.contractId",
-            "integration.request.querystring.provider": "method.request.querystring.provider"
+            "integration.request.querystring.specialty": "method.request.querystring.specialty",
+            "integration.request.querystring.region": "method.request.querystring.region",
+            "integration.request.querystring.state": "method.request.querystring.state"
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
@@ -3600,9 +3618,25 @@
             }
           },
           {
-            "name": "provider",
+            "name": "specialty",
             "in": "query",
-            "required": false,
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": true,
             "schema": {
               "type": "string"
             }
@@ -3792,7 +3826,9 @@
             "integration.request.header.Authorization": "method.request.header.Authorization",
             "integration.request.querystring.clientName": "method.request.querystring.clientName",
             "integration.request.querystring.contractId": "method.request.querystring.contractId",
-            "integration.request.querystring.provider": "method.request.querystring.provider"
+            "integration.request.querystring.specialty": "method.request.querystring.specialty",
+            "integration.request.querystring.region": "method.request.querystring.region",
+            "integration.request.querystring.state": "method.request.querystring.state"
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
