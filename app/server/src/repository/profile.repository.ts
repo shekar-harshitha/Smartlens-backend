@@ -237,7 +237,7 @@ export class ProfileRepository extends Repository<Profile> {
     getContractRiskOfAuditTableData(clientName: string, contractId: string, providerSpecialty: string, region: string, providerState: string ) {
         return this.query(
             `select e.*
-            ,avg(e.netZScore) over () as current_raf_score
+            ,avg(e.avg_hcc_score) over () as current_raf_score
             ,sum(e.mean) over () / count(e.provider_specialty) over () as suspected_raf_score
             from
                 (
@@ -349,7 +349,7 @@ export class ProfileRepository extends Repository<Profile> {
         return this.query(
             `
             select e.*
-            ,avg(e.netZScore) over () as current_raf_score
+            ,avg(e.avg_hcc_score) over () as current_raf_score
             ,sum(e.mean) over () / count(e.provider_specialty) over () as suspected_raf_score
             from
                 (
