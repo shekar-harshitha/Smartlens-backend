@@ -153,34 +153,47 @@ export class ProfileRepository extends Repository<Profile> {
         );  
     }
 
-    getContractRiskOfAuditTableData(clientName: string, contractId: string, provider: string ) {
+    getContractRiskOfAuditTableData(clientName: string, contractId: string, providerSpecialty: string, region: string, providerState: string ) {
         return this.query(
-            `
-            select
-                Zscores.provider_npi as provider_npi
-                , upper(Zscores.provider_name) as provider_name
-                , Zscores.avg_hcc_score as avg_hcc_score
-                , upper(Zscores.provider_specialty) as provider_specialty
-                , upper(Zscores.provider_state) as provider_state
-                , ((avg_hcc_score - mean)/stddev) as netZScore
-                , ((avg_hcc_score - glavg)/glstddevpop) as globZScore
-                , Zscores.mean as mean
-                , Zscores.stddev as stddev
-                , upper(Zscores.region) as region
-                from
-                    (select *
-                    , avg(hcc_mean) over () as mean
-                    , avg(stddevpop) over () as stddev
-                    , hcc_score as avg_hcc_score
-                    from view_zscore_table
-                    where contract_org = $1
-                    and ($2::text is null or contract_id = $2::text)
-                    ) Zscores
-                where pct_rank >= 0.75
-                and ($3::text is null or upper(provider_name) like $3::text)
-                order by hcc_score desc
+            `select e.*
+            ,avg(e.netZScore) over () as current_raf_score
+            ,sum(e.mean) over () / count(e.provider_specialty) over () as suspected_raf_score
+            from
+                (
+                    select d.*
+                    from
+                (
+                    select c.*
+                        ,percent_rank () over (order by netZScore) as pct_rank
+                        ,percent_rank () over (order by globZScore) as glob_pct_rank
+                    from
+                    (
+                        select b.*
+                    ,((avg_hcc_score - mean)/stddev) as netZScore
+                    ,((avg_hcc_score - glavg)/glstddevpop) as globZScore
+                        from
+                        (
+                            select *
+                                , avg(avg_hcc_score) OVER (partition by provider_specialty) AS mean
+                                , stddev_pop(avg_hcc_score) OVER (partition by provider_specialty) AS stddev
+                            from
+                            view_zscores a
+                            where contract_org = $1
+                            and ($2::text is null or contract_id = $2::text)
+                            and ($3::text is null or provider_specialty = $3::text)
+                            and ($4::text is null or region = $4::text)
+                            and ($5::text is null or provider_state = $5::text)
+                        ) b
+                        where b.stddev != 0
+                        and b.glstddevpop != 0
+                        order by netZScore
+                    ) c
+                ) d
+            where pct_rank >= 0.75
+            ) e
+            order by avg_hcc_score desc
             `,
-            [clientName, contractId, provider]
+            [clientName, contractId, providerSpecialty, region, providerState]
         );  
     }
 
@@ -251,34 +264,48 @@ export class ProfileRepository extends Repository<Profile> {
         );  
     }
 
-    getContractPotentialRevenueTableData(clientName: string, contractId: string, provider: string) {
+    getContractPotentialRevenueTableData(clientName: string, contractId: string, providerSpecialty: string, region: string, providerState: string) {
         return this.query(
             `
-            select
-                Zscores.provider_npi as provider_npi
-                , upper(Zscores.provider_name) as provider_name
-                , Zscores.avg_hcc_score as avg_hcc_score
-                , upper(Zscores.provider_specialty) as provider_specialty
-                , upper(Zscores.provider_state) as provider_state
-                , ((avg_hcc_score - mean)/stddev) as netZScore
-                , ((avg_hcc_score - glavg)/glstddevpop) as globZScore
-                , Zscores.mean as mean
-                , Zscores.stddev as stddev
-                , upper(Zscores.region) as region
-                from
-                    (select *
-                    , avg(hcc_mean) over () as mean
-                    , avg(stddevpop) over () as stddev
-                    , hcc_score as avg_hcc_score
-                    from view_zscore_table
-                    where contract_org = $1
-                    and ($2::text is null or contract_id = $2::text)
-                    ) Zscores
-                where pct_rank <= 0.25
-                and ($3::text is null or upper(provider_name) like $3::text)
-                order by hcc_score desc
+            select e.*
+            ,avg(e.netZScore) over () as current_raf_score
+            ,sum(e.mean) over () / count(e.provider_specialty) over () as suspected_raf_score
+            from
+                (
+                    select d.*
+                    from
+                (
+                    select c.*
+                        ,percent_rank () over (order by netZScore) as pct_rank
+                        ,percent_rank () over (order by globZScore) as glob_pct_rank
+                    from
+                    (
+                        select b.*
+                    ,((avg_hcc_score - mean)/stddev) as netZScore
+                    ,((avg_hcc_score - glavg)/glstddevpop) as globZScore
+                        from
+                        (
+                            select *
+                                , avg(avg_hcc_score) OVER (partition by provider_specialty) AS mean
+                                , stddev_pop(avg_hcc_score) OVER (partition by provider_specialty) AS stddev
+                            from
+                            view_zscores a
+                            where contract_org = $1
+                            and ($2::text is null or contract_id = $2::text)
+                            and ($3::text is null or provider_specialty = $3::text)
+                            and ($4::text is null or region = $4::text)
+                            and ($5::text is null or provider_state = $5::text)
+                        ) b
+                        where b.stddev != 0
+                        and b.glstddevpop != 0
+                        order by netZScore
+                    ) c
+                ) d
+            where pct_rank <= 0.25
+            ) e
+            order by avg_hcc_score desc
             `,
-            [clientName, contractId, provider]
+            [clientName, contractId, providerSpecialty, region, providerState]
         );  
     }
 
