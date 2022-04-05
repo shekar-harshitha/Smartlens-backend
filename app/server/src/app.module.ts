@@ -14,6 +14,7 @@ import { ClientProviderModule } from './module/client-provider.module';
 import { EnrollmentModule } from './module/enrollment.module';
 import { ContractModule } from './module/contract.module';
 import { ProviderModule } from './module/provider.module';
+import { IcdNpiNetworkModule } from './module/icd-npi-network.module';
 // jhipster-needle-add-entity-module-to-main-import - JHipster will import entity modules here, do not remove
 // jhipster-needle-add-controller-module-to-main-import - JHipster will import controller modules here, do not remove
 // jhipster-needle-add-service-module-to-main-import - JHipster will import service modules here, do not remove
@@ -34,6 +35,7 @@ import { ProviderModule } from './module/provider.module';
         EnrollmentModule,
         ContractModule,
         ProviderModule,
+        IcdNpiNetworkModule,
         // jhipster-needle-add-entity-module-to-main - JHipster will add entity modules here, do not remove
     ],
     controllers: [
