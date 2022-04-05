@@ -3,10 +3,10 @@ import { Entity, Column, JoinColumn, OneToOne, ManyToOne, OneToMany, ManyToMany,
 import { BaseEntity } from './base/base.entity';
 
 /**
- * A NpiNetwork.
+ * A IcdNpiNetwork.
  */
-@Entity('npi_network')
-export class NpiNetwork extends BaseEntity {
+@Entity('icd_npi_network')
+export class IcdNpiNetwork extends BaseEntity {
     @Column({ type: 'bigint', name: 'fk_provider_id', nullable: true })
     fkProviderId: number;
 
