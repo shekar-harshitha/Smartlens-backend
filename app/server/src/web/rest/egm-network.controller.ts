@@ -13,34 +13,34 @@ import {
     UseInterceptors,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiUseTags, ApiResponse, ApiOperation } from '@nestjs/swagger';
-import { IcdNpiNetworkDTO } from '../../service/dto/icd-npi-network.dto';
-import { IcdNpiNetworkService } from '../../service/icd-npi-network.service';
+import { EgmNpiNetworkDTO } from '../../service/dto/egm-npi-network.dto';
+import { EgmNpiNetworkService } from '../../service/egm-npi-network.service';
 import { PageRequest, Page } from '../../domain/base/pagination.entity';
 import { AuthGuard, Roles, RolesGuard, RoleType } from '../../security';
 import { HeaderUtil } from '../../client/header-util';
 import { Request } from '../../client/request';
 import { LoggingInterceptor } from '../../client/interceptors/logging.interceptor';
 
-@Controller('api/icd-npi-networks')
+@Controller('api/egm-npi-networks')
 @UseGuards(AuthGuard, RolesGuard)
 @UseInterceptors(LoggingInterceptor, ClassSerializerInterceptor)
 @ApiBearerAuth()
-@ApiUseTags('icd-npi-networks')
-export class IcdNpiNetworkController {
-    logger = new Logger('IcdNpiNetworkController');
+@ApiUseTags('egm-npi-networks')
+export class EgmNpiNetworkController {
+    logger = new Logger('EgmNpiNetworkController');
 
-    constructor(private readonly icdNpiNetworkService: IcdNpiNetworkService) {}
+    constructor(private readonly egmNpiNetworkService: EgmNpiNetworkService) {}
 
     @Get('/')
     @Roles(RoleType.USER)
     @ApiResponse({
         status: 200,
         description: 'List all records',
-        type: IcdNpiNetworkDTO,
+        type: EgmNpiNetworkDTO,
     })
-    async getAll(@Req() req: Request): Promise<IcdNpiNetworkDTO[]> {
+    async getAll(@Req() req: Request): Promise<EgmNpiNetworkDTO[]> {
         const pageRequest: PageRequest = new PageRequest(req.query.page, req.query.size, req.query.sort);
-        const [results, count] = await this.icdNpiNetworkService.findAndCount({
+        const [results, count] = await this.egmNpiNetworkService.findAndCount({
             skip: +pageRequest.page * pageRequest.size,
             take: +pageRequest.size,
             order: pageRequest.sort.asOrder(),
@@ -54,62 +54,62 @@ export class IcdNpiNetworkController {
     @ApiResponse({
         status: 200,
         description: 'The found record',
-        type: IcdNpiNetworkDTO,
+        type: EgmNpiNetworkDTO,
     })
-    async getOne(@Param('id') id: number): Promise<IcdNpiNetworkDTO> {
-        return await this.icdNpiNetworkService.findById(id);
+    async getOne(@Param('id') id: number): Promise<EgmNpiNetworkDTO> {
+        return await this.egmNpiNetworkService.findById(id);
     }
 
     @PostMethod('/')
     @Roles(RoleType.ADMIN)
-    @ApiOperation({ title: 'Create icdNpiNetwork' })
+    @ApiOperation({ title: 'Create egmNpiNetwork' })
     @ApiResponse({
         status: 201,
         description: 'The record has been successfully created.',
-        type: IcdNpiNetworkDTO,
+        type: EgmNpiNetworkDTO,
     })
     @ApiResponse({ status: 403, description: 'Forbidden.' })
-    async post(@Req() req: Request, @Body() icdNpiNetworkDTO: IcdNpiNetworkDTO): Promise<IcdNpiNetworkDTO> {
-        const created = await this.icdNpiNetworkService.save(icdNpiNetworkDTO, req.user?.login);
-        HeaderUtil.addEntityCreatedHeaders(req.res, 'IcdNpiNetwork', created.id);
+    async post(@Req() req: Request, @Body() egmNpiNetworkDTO: EgmNpiNetworkDTO): Promise<EgmNpiNetworkDTO> {
+        const created = await this.egmNpiNetworkService.save(egmNpiNetworkDTO, req.user?.login);
+        HeaderUtil.addEntityCreatedHeaders(req.res, 'EgmNpiNetwork', created.id);
         return created;
     }
 
     @Put('/')
     @Roles(RoleType.ADMIN)
-    @ApiOperation({ title: 'Update icdNpiNetwork' })
+    @ApiOperation({ title: 'Update egmNpiNetwork' })
     @ApiResponse({
         status: 200,
         description: 'The record has been successfully updated.',
-        type: IcdNpiNetworkDTO,
+        type: EgmNpiNetworkDTO,
     })
-    async put(@Req() req: Request, @Body() icdNpiNetworkDTO: IcdNpiNetworkDTO): Promise<IcdNpiNetworkDTO> {
-        HeaderUtil.addEntityCreatedHeaders(req.res, 'IcdNpiNetwork', icdNpiNetworkDTO.id);
-        return await this.icdNpiNetworkService.update(icdNpiNetworkDTO, req.user?.login);
+    async put(@Req() req: Request, @Body() egmNpiNetworkDTO: EgmNpiNetworkDTO): Promise<EgmNpiNetworkDTO> {
+        HeaderUtil.addEntityCreatedHeaders(req.res, 'EgmNpiNetwork', egmNpiNetworkDTO.id);
+        return await this.egmNpiNetworkService.update(egmNpiNetworkDTO, req.user?.login);
     }
 
     @Put('/:id')
     @Roles(RoleType.ADMIN)
-    @ApiOperation({ title: 'Update icdNpiNetwork with id' })
+    @ApiOperation({ title: 'Update egmNpiNetwork with id' })
     @ApiResponse({
         status: 200,
         description: 'The record has been successfully updated.',
-        type: IcdNpiNetworkDTO,
+        type: EgmNpiNetworkDTO,
     })
-    async putId(@Req() req: Request, @Body() icdNpiNetworkDTO: IcdNpiNetworkDTO): Promise<IcdNpiNetworkDTO> {
-        HeaderUtil.addEntityCreatedHeaders(req.res, 'IcdNpiNetwork', icdNpiNetworkDTO.id);
-        return await this.icdNpiNetworkService.update(icdNpiNetworkDTO, req.user?.login);
+    async putId(@Req() req: Request, @Body() egmNpiNetworkDTO: EgmNpiNetworkDTO): Promise<EgmNpiNetworkDTO> {
+        HeaderUtil.addEntityCreatedHeaders(req.res, 'EgmNpiNetwork', egmNpiNetworkDTO.id);
+        return await this.egmNpiNetworkService.update(egmNpiNetworkDTO, req.user?.login);
     }
 
     @Delete('/:id')
     @Roles(RoleType.ADMIN)
-    @ApiOperation({ title: 'Delete icdNpiNetwork' })
+    @ApiOperation({ title: 'Delete egmNpiNetwork' })
     @ApiResponse({
         status: 204,
         description: 'The record has been successfully deleted.',
     })
     async deleteById(@Req() req: Request, @Param('id') id: number): Promise<void> {
-        HeaderUtil.addEntityDeletedHeaders(req.res, 'IcdNpiNetwork', id);
-        return await this.icdNpiNetworkService.deleteById(id);
+        HeaderUtil.addEntityDeletedHeaders(req.res, 'EgmNpiNetwork', id);
+        return await this.egmNpiNetworkService.deleteById(id);
     }
 }

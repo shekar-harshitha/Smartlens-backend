@@ -4,9 +4,9 @@ import { IsNotEmpty, MinLength, MaxLength, Length, Min, Max, Matches } from 'cla
 import { BaseDTO } from './base.dto';
 
 /**
- * A IcdNpiNetworkDTO object.
+ * A EgmNpiNetworkDTO object.
  */
-export class IcdNpiNetworkDTO extends BaseDTO {
+export class EgmNpiNetworkDTO extends BaseDTO {
     @ApiModelProperty({ description: 'fkProviderId field', required: false })
     fkProviderId: number;
 

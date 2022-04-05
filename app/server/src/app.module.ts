@@ -7,7 +7,7 @@ import { StateModule } from './module/state.module';
 import { RegionModule } from './module/region.module';
 import { SpecialtyModule } from './module/specialty.module';
 import { TaxonomyModule } from './module/taxonomy.module';
-import { IcdNpiNetworkModule } from './module/icd-npi-network.module';
+import { EgmNpiNetworkModule } from './module/egm-npi-network.module';
 import { ProfileModule } from './module/profile.module';
 import { ProfileFfsModule } from './module/profile-ffs.module';
 import { ClientProviderModule } from './module/client-provider.module';
@@ -27,7 +27,7 @@ import { ProviderModule } from './module/provider.module';
         RegionModule,
         SpecialtyModule,
         TaxonomyModule,
-        IcdNpiNetworkModule,
+        EgmNpiNetworkModule,
         ProfileModule,
         ProfileFfsModule,
         ClientProviderModule,
