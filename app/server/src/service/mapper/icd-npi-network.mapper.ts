@@ -1,15 +1,15 @@
-import { NpiNetwork } from '../../domain/npi-network.entity';
-import { NpiNetworkDTO } from '../dto/npi-network.dto';
+import { IcdNpiNetwork } from '../../domain/icd-npi-network.entity';
+import { IcdNpiNetworkDTO } from '../dto/icd-npi-network.dto';
 
 /**
- * A NpiNetwork mapper object.
+ * A IcdNpiNetwork mapper object.
  */
-export class NpiNetworkMapper {
-    static fromDTOtoEntity(entityDTO: NpiNetworkDTO): NpiNetwork {
+export class IcdNpiNetworkMapper {
+    static fromDTOtoEntity(entityDTO: IcdNpiNetworkDTO): IcdNpiNetwork {
         if (!entityDTO) {
             return;
         }
-        const entity = new NpiNetwork();
+        const entity = new IcdNpiNetwork();
         const fields = Object.getOwnPropertyNames(entityDTO);
         fields.forEach(field => {
             entity[field] = entityDTO[field];
@@ -17,11 +17,11 @@ export class NpiNetworkMapper {
         return entity;
     }
 
-    static fromEntityToDTO(entity: NpiNetwork): NpiNetworkDTO {
+    static fromEntityToDTO(entity: IcdNpiNetwork): IcdNpiNetworkDTO {
         if (!entity) {
             return;
         }
-        const entityDTO = new NpiNetworkDTO();
+        const entityDTO = new IcdNpiNetworkDTO();
 
         const fields = Object.getOwnPropertyNames(entity);
 

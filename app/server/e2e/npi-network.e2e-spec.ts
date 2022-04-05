@@ -4,10 +4,10 @@ import { AppModule } from '../src/app.module';
 import { INestApplication } from '@nestjs/common';
 import { AuthGuard } from '../src/security/guards/auth.guard';
 import { RolesGuard } from '../src/security/guards/roles.guard';
-import { NpiNetworkDTO } from '../src/service/dto/npi-network.dto';
-import { NpiNetworkService } from '../src/service/npi-network.service';
+import { IcdNpiNetworkDTO } from '../src/service/dto/icd-npi-network.dto';
+import { IcdNpiNetworkService } from '../src/service/icd-npi-network.service';
 
-describe('NpiNetwork Controller', () => {
+describe('IcdNpiNetwork Controller', () => {
     let app: INestApplication;
 
     const authGuardMock = { canActivate: (): any => true };
@@ -32,7 +32,7 @@ describe('NpiNetwork Controller', () => {
             .useValue(authGuardMock)
             .overrideGuard(RolesGuard)
             .useValue(rolesGuardMock)
-            .overrideProvider(NpiNetworkService)
+            .overrideProvider(IcdNpiNetworkService)
             .useValue(serviceMock)
             .compile();
 
@@ -40,30 +40,30 @@ describe('NpiNetwork Controller', () => {
         await app.init();
     });
 
-    it('/GET all npi-networks ', async () => {
-        const getEntities: NpiNetworkDTO[] = (
+    it('/GET all icd-npi-networks ', async () => {
+        const getEntities: IcdNpiNetworkDTO[] = (
             await request(app.getHttpServer())
-                .get('/api/npi-networks')
+                .get('/api/icd-npi-networks')
                 .expect(200)
         ).body;
 
         expect(getEntities).toEqual(entityMock);
     });
 
-    it('/GET npi-networks by id', async () => {
-        const getEntity: NpiNetworkDTO = (
+    it('/GET icd-npi-networks by id', async () => {
+        const getEntity: IcdNpiNetworkDTO = (
             await request(app.getHttpServer())
-                .get('/api/npi-networks/' + entityMock.id)
+                .get('/api/icd-npi-networks/' + entityMock.id)
                 .expect(200)
         ).body;
 
         expect(getEntity).toEqual(entityMock);
     });
 
-    it('/POST create npi-networks', async () => {
-        const createdEntity: NpiNetworkDTO = (
+    it('/POST create icd-npi-networks', async () => {
+        const createdEntity: IcdNpiNetworkDTO = (
             await request(app.getHttpServer())
-                .post('/api/npi-networks')
+                .post('/api/icd-npi-networks')
                 .send(entityMock)
                 .expect(201)
         ).body;
@@ -71,10 +71,10 @@ describe('NpiNetwork Controller', () => {
         expect(createdEntity).toEqual(entityMock);
     });
 
-    it('/PUT update npi-networks', async () => {
-        const updatedEntity: NpiNetworkDTO = (
+    it('/PUT update icd-npi-networks', async () => {
+        const updatedEntity: IcdNpiNetworkDTO = (
             await request(app.getHttpServer())
-                .put('/api/npi-networks')
+                .put('/api/icd-npi-networks')
                 .send(entityMock)
                 .expect(201)
         ).body;
@@ -82,10 +82,10 @@ describe('NpiNetwork Controller', () => {
         expect(updatedEntity).toEqual(entityMock);
     });
 
-    it('/PUT update npi-networks from id', async () => {
-        const updatedEntity: NpiNetworkDTO = (
+    it('/PUT update icd-npi-networks from id', async () => {
+        const updatedEntity: IcdNpiNetworkDTO = (
             await request(app.getHttpServer())
-                .put('/api/npi-networks/' + entityMock.id)
+                .put('/api/icd-npi-networks/' + entityMock.id)
                 .send(entityMock)
                 .expect(201)
         ).body;
@@ -93,10 +93,10 @@ describe('NpiNetwork Controller', () => {
         expect(updatedEntity).toEqual(entityMock);
     });
 
-    it('/DELETE npi-networks', async () => {
-        const deletedEntity: NpiNetworkDTO = (
+    it('/DELETE icd-npi-networks', async () => {
+        const deletedEntity: IcdNpiNetworkDTO = (
             await request(app.getHttpServer())
-                .delete('/api/npi-networks/' + entityMock.id)
+                .delete('/api/icd-npi-networks/' + entityMock.id)
                 .expect(204)
         ).body;
 
