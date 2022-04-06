@@ -2,6 +2,12 @@
 import { Entity, Column, JoinColumn, OneToOne, ManyToOne, OneToMany, ManyToMany, JoinTable } from 'typeorm';
 import { BaseEntity } from './base/base.entity';
 
+import { Client } from './client.entity';
+import { Contract } from './contract.entity';
+import { Region } from './region.entity';
+import { State } from './state.entity';
+import { Specialty } from './specialty.entity';
+
 /**
  * A ProfileFfs.
  */
@@ -34,5 +40,19 @@ export class ProfileFfs extends BaseEntity {
     @Column({ type: 'integer', name: 'year' })
     year: number;
 
+    @ManyToOne(type => Client)
+    client: Client;
+
+    @ManyToOne(type => Contract)
+    contract: Contract;
+
+    @ManyToOne(type => State)
+    state: State;
+
+    @ManyToOne(type => Region)
+    region: Region;
+
+    @ManyToOne(type => Specialty)
+    specialty:  Specialty;
     // jhipster-needle-entity-add-field - JHipster will add fields here, do not remove
 }
