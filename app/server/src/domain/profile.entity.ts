@@ -49,9 +49,6 @@ export class Profile extends BaseEntity {
     @Column({ type: 'integer', name: 'year' })
     year: number;
 
-    @Column({ default: true })
-    acceptable?: boolean;
-
     @ManyToOne(type => Client)
     client: Client;
 

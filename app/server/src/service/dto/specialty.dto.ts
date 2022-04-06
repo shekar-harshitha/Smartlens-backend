@@ -15,5 +15,11 @@ export class SpecialtyDTO extends BaseDTO {
     @ApiModelProperty({ example: 'true', description: 'Eligible for risk adjustment', required: true })
     acceptable?: boolean;
 
+    @ApiModelProperty({ example: 'true', description: 'Specialty is Primary Care Physician', required: true })
+    isPcp?: boolean;
+
+    @ApiModelProperty({ example: 'false', description: 'Specialty is Specialist', required: true })
+    isSpecialist?: boolean;
+
     // jhipster-needle-entity-add-field - JHipster will add fields here, do not remove
 }
