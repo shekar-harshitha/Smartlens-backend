@@ -159,6 +159,16 @@ export class ProfileController {
       return await this.profileService.getPotentialRevenueSpecialtyData(req.query.clientName, req.query.contractId, req.query.specialty, req.query.provider)
     }
 
+    @Get('/reports/icd/auditrisk')
+    @Roles(RoleType.USER)
+    @ApiResponse({
+        status: 200,
+        description: 'ICD Reports Data for top 25%',
+    })
+    async getAudIcdReportsData(@Req() req: Request): Promise<any[]>{
+      return await this.profileService.getAudIcdReportsData(req.query.clientName, req.query.contractId)
+    }
+
     @Get('/client/potentialrevenue/region')
     @Roles(RoleType.USER)
     @ApiResponse({

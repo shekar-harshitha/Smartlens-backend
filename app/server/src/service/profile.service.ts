@@ -70,6 +70,12 @@ export class ProfileService {
         return result;
     }
 
+    async getAudIcdReportsData(clientName: string, contractId: string): Promise<any> {
+        let result;
+        result = await this.profileRepository.getAudIcdReportsData(clientName, contractId );
+        return result;
+    }
+
     async findContractRaf(clientName: string, contractId: string): Promise<any> {
         const result = await this.profileRepository.findContractRaf(clientName, contractId);
         return result;
