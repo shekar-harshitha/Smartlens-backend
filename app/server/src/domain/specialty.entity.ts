@@ -13,5 +13,11 @@ export class Specialty extends BaseEntity {
     @Column({ default: true })
     acceptable?: boolean;
 
+    @Column({ default: false })
+    isPcp?: boolean;
+
+    @Column({ default: false })
+    isSpecialist?: boolean;
+
     // jhipster-needle-entity-add-field - JHipster will add fields here, do not remove
 }

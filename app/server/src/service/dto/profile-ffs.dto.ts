@@ -3,6 +3,11 @@ import { ApiModelProperty } from '@nestjs/swagger';
 import { IsNotEmpty, MinLength, MaxLength, Length, Min, Max, Matches } from 'class-validator';
 import { BaseDTO } from './base.dto';
 
+import { ClientDTO } from './client.dto';
+import { ContractDTO } from './contract.dto';
+import { RegionDTO } from './region.dto';
+import { StateDTO } from './state.dto';
+import { SpecialtyDTO } from './specialty.dto';
 /**
  * A ProfileFfsDTO object.
  */
@@ -45,5 +50,20 @@ export class ProfileFfsDTO extends BaseDTO {
     @ApiModelProperty({ description: 'year field' })
     year: number;
 
+    @ApiModelProperty({ type: ClientDTO, description: 'client relationship' })
+    client: ClientDTO;
+
+    @ApiModelProperty({ type: ContractDTO, description: 'contract relationship' })
+    contract: ContractDTO;
+
+    @ApiModelProperty({ type: StateDTO, description: 'state relationship' })
+    state: StateDTO;
+
+    @ApiModelProperty({ type: RegionDTO, description: 'region relationship' })
+    region: RegionDTO;
+
+    @ApiModelProperty({ type: SpecialtyDTO, description: 'specialty relationship' })
+    specialty: SpecialtyDTO;
+    
     // jhipster-needle-entity-add-field - JHipster will add fields here, do not remove
 }
