@@ -64,6 +64,9 @@ export class ProfileDTO extends BaseDTO {
     @ApiModelProperty({ description: 'year field' })
     year: number;
 
+    @ApiModelProperty({ example: 'true', description: 'Eligible for risk adjustment', required: false })
+    acceptable?: boolean;
+    
     @ApiModelProperty({ type: ClientDTO, description: 'client relationship' })
     client: ClientDTO;
 
