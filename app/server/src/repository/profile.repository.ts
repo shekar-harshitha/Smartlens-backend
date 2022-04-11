@@ -234,7 +234,13 @@ export class ProfileRepository extends Repository<Profile> {
         );  
     }
 
-    getContractRiskOfAuditTableData(clientName: string, contractId: string, providerSpecialty: string, region: string, providerState: string ) {
+    getContractRiskOfAuditTableData(
+        clientName: string,
+        contractId: string,
+        providerSpecialty: string,
+        region: string,
+        providerState: string,
+    ) {
         return this.query(
             `select e.*
             ,avg(e.avg_hcc_score) over () as current_raf_score
@@ -312,7 +318,6 @@ export class ProfileRepository extends Repository<Profile> {
     }
 
     getRiskOfAuditStateData(clientName: string, contractId: string, state: string, provider: string) {
-        
         return this.query(
             `
             select
@@ -345,7 +350,13 @@ export class ProfileRepository extends Repository<Profile> {
         );  
     }
 
-    getContractPotentialRevenueTableData(clientName: string, contractId: string, providerSpecialty: string, region: string, providerState: string) {
+    getContractPotentialRevenueTableData(
+        clientName: string,
+        contractId: string,
+        providerSpecialty: string,
+        region: string,
+        providerState: string,
+    ) {
         return this.query(
             `
             select e.*
@@ -542,5 +553,29 @@ export class ProfileRepository extends Repository<Profile> {
           `,
           [clientName, contractId]
         ); 
+    }
+
+    getAllNetworkReportIcds(
+        clientName: string,
+        contractId: string,
+        providerSpecialty: string,
+        providerState: string,
+        region: string,
+        page: number,
+    ) {
+        return this.query(
+            `select *, count(contract_org) over () as total 
+             from vw_contract_icds
+             where contract_org = $1
+             and ($2::text is null or contract_id = $2::text)
+             and ($3::text is null or provider_specialty = $3::text)
+             and ($4::text is null or region = $4::text)
+             and ($5::text is null or provider_state = $5::text) 
+             order by icd_code asc nulls last
+             limit 15
+             offset ${page-1} * 15
+            `
+            ,[clientName, contractId, providerSpecialty, region, providerState]
+        )
     }
 }
