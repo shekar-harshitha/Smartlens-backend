@@ -234,7 +234,13 @@ export class ProfileRepository extends Repository<Profile> {
         );  
     }
 
-    getContractRiskOfAuditTableData(clientName: string, contractId: string, providerSpecialty: string, region: string, providerState: string ) {
+    getContractRiskOfAuditTableData(
+        clientName: string,
+        contractId: string,
+        providerSpecialty: string,
+        region: string,
+        providerState: string,
+    ) {
         return this.query(
             `select e.*
             ,avg(e.avg_hcc_score) over () as current_raf_score
@@ -312,7 +318,6 @@ export class ProfileRepository extends Repository<Profile> {
     }
 
     getRiskOfAuditStateData(clientName: string, contractId: string, state: string, provider: string) {
-        
         return this.query(
             `
             select
@@ -345,7 +350,13 @@ export class ProfileRepository extends Repository<Profile> {
         );  
     }
 
-    getContractPotentialRevenueTableData(clientName: string, contractId: string, providerSpecialty: string, region: string, providerState: string) {
+    getContractPotentialRevenueTableData(
+        clientName: string,
+        contractId: string,
+        providerSpecialty: string,
+        region: string,
+        providerState: string,
+    ) {
         return this.query(
             `
             select e.*
@@ -487,5 +498,84 @@ export class ProfileRepository extends Repository<Profile> {
             `,
             [clientName, contractId, state, provider ]
         );  
+    }
+
+    getAudIcdReportsData(clientName: string, contractId: string) {
+        return this.query(
+          `select *
+          from
+          (select f.*
+            ,count(provider_npi) over (partition by icd_code) prov_count
+              from
+              (select distinct provider_npi,
+                      provider_name,
+                      provider_specialty,
+                      icd.icd_code,
+                      icd.icd_desc
+                          from
+                              (
+                                  select d.*
+                                  from
+                              (
+                                  select c.*
+                                      ,percent_rank () over (order by netZScore) as pct_rank
+                                      ,percent_rank () over (order by globZScore) as glob_pct_rank
+                                  from
+                                  (
+                                      select b.*
+                                  ,((avg_hcc_score - mean)/stddev) as netZScore
+                                  ,((avg_hcc_score - glavg)/glstddevpop) as globZScore
+                                      from
+                                      (
+                                          select *
+                                              , avg(avg_hcc_score) OVER (partition by provider_specialty) AS mean
+                                              , stddev_pop(avg_hcc_score) OVER (partition by provider_specialty) AS stddev
+                                          from
+                                          view_zscores a
+                                          where contract_org = $1
+                                             and ($2::text is null or contract_id = $2::text)
+                                      ) b
+                                      where b.stddev != 0
+                                      and b.glstddevpop != 0
+                                      order by netZScore
+                                  ) c
+                              ) d
+                          where pct_rank >= 0.75
+                          ) e
+                          JOIN icd_npi_network icd
+                              on e.provider_npi = icd.fk_provider_id
+                              where icd.icd_code is not null
+                              and icd_desc is not null
+               ) f
+              order by prov_count desc
+          )g
+          where prov_count >= 3
+          `,
+          [clientName, contractId]
+        ); 
+    }
+
+    getAllNetworkReportIcds(
+        clientName: string,
+        contractId: string,
+        providerSpecialty: string,
+        providerState: string,
+        region: string,
+        page: number,
+    ) {
+        return this.query(
+            `select *, count(contract_org) over () as total 
+             from vw_contract_icds
+             where contract_org = $1
+             and ($2::text is null or contract_id = $2::text)
+             and ($3::text is null or provider_specialty = $3::text)
+             and ($4::text is null or region = $4::text)
+             and ($5::text is null or provider_state = $5::text) 
+             order by icd_code asc nulls last
+             limit 15
+             offset ${page-1} * 15
+            `
+            ,[clientName, contractId, providerSpecialty, region, providerState]
+        )
     }
 }
