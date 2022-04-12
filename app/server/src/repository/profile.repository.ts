@@ -520,6 +520,8 @@ export class ProfileRepository extends Repository<Profile> {
                 (select distinct provider_npi,
                         provider_name,
                         provider_specialty,
+                        provider_state,
+                        region,
                         icd.icd_code,
                         icd.icd_desc,
                            icd.bene_cnt
@@ -565,7 +567,7 @@ export class ProfileRepository extends Repository<Profile> {
                 order by prov_count desc
               )g
           ) h
-          where pct_rank >= 0.75
+          where pct_rank >= 0.60
           order by prov_count desc nulls last
           limit 15
           offset ${page-1} * 15
@@ -595,6 +597,8 @@ export class ProfileRepository extends Repository<Profile> {
                     (select distinct provider_npi,
                                   provider_name,
                                   provider_specialty,
+                                  provider_state,
+                                  region,
                                   icd.icd_code,
                                   icd.icd_desc,
                                   icd.bene_cnt
@@ -612,7 +616,7 @@ export class ProfileRepository extends Repository<Profile> {
                     ) b
                  ) c
              ) d
-            where pct_rank >= 0.75
+            where pct_rank >= 0.60
             order by prov_count desc nulls last
             limit 15
             offset ${page-1} * 15;
@@ -714,7 +718,7 @@ export class ProfileRepository extends Repository<Profile> {
                     ) b
                  ) c
              ) d
-            where pct_rank >= 0.75)
+            where pct_rank >= 0.60)
             order by prov_count desc nulls last
             limit 15
             offset ${page-1} * 15`,
