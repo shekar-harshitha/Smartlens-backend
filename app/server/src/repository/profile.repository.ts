@@ -520,6 +520,8 @@ export class ProfileRepository extends Repository<Profile> {
                 (select distinct provider_npi,
                         provider_name,
                         provider_specialty,
+                        provider_state,
+                        region,
                         icd.icd_code,
                         icd.icd_desc,
                            icd.bene_cnt
@@ -595,6 +597,8 @@ export class ProfileRepository extends Repository<Profile> {
                     (select distinct provider_npi,
                                   provider_name,
                                   provider_specialty,
+                                  provider_state,
+                                  region,
                                   icd.icd_code,
                                   icd.icd_desc,
                                   icd.bene_cnt
