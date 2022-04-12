@@ -119,9 +119,22 @@ export class ProfileService {
         return result;
     }
 
-    async getAudIcdReportsData(clientName: string, contractId: string): Promise<any> {
+    async getAudIcdReportsData(
+        clientName: string,
+        contractId: string,
+        providerSpecialty: string,
+        region: string,
+        providerState: string,
+        page: number): Promise<any> {
         let result;
-        result = await this.profileRepository.getAudIcdReportsData(clientName, contractId);
+        result = await this.profileRepository.getAudIcdReportsData(
+            clientName,
+            contractId,
+            providerSpecialty,
+            region,
+            providerState,
+            page
+        );
         return result;
     }
 
@@ -135,6 +148,25 @@ export class ProfileService {
     ): Promise<any> {
         let result;
         result = await this.profileRepository.getAllNetworkReportIcds(
+            clientName,
+            contractId,
+            providerSpecialty,
+            region,
+            providerState,
+            page
+        );
+        return result;
+    }
+
+    async getTopIcdsNotInBottom25(
+        clientName: string,
+        contractId: string,
+        providerSpecialty: string,
+        region: string,
+        providerState: string,
+        page: number): Promise<any> {
+        let result;
+        result = await this.profileRepository.getTopIcdsNotInBottom25(
             clientName,
             contractId,
             providerSpecialty,

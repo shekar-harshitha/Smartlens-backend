@@ -166,7 +166,12 @@ export class ProfileController {
         description: 'ICD Reports Data for top 25%',
     })
     async getAudIcdReportsData(@Req() req: Request): Promise<any[]>{
-      return await this.profileService.getAudIcdReportsData(req.query.clientName, req.query.contractId)
+      return await this.profileService.getAudIcdReportsData(req.query.clientName
+        , req.query.contractId
+        , req.query.specialty
+        , req.query.region
+        , req.query.state
+        , req.query.page)
     }
 
     @Get('/reports/icd/client/all')
@@ -177,6 +182,21 @@ export class ProfileController {
     })
     async getAllNetworkReportIcds(@Req() req: Request): Promise<any[]>{
       return await this.profileService.getAllNetworkReportIcds(req.query.clientName
+        , req.query.contractId
+        , req.query.specialty
+        , req.query.region
+        , req.query.state
+        , req.query.page )
+    }
+
+    @Get('/reports/icd/bottom')
+    @Roles(RoleType.USER)
+    @ApiResponse({
+        status: 200,
+        description: 'Top ICDs not submitted in bottom 25%',
+    })
+    async getTopIcdsNotInBottom25(@Req() req: Request): Promise<any[]>{
+      return await this.profileService.getTopIcdsNotInBottom25(req.query.clientName
         , req.query.contractId
         , req.query.specialty
         , req.query.region
