@@ -567,7 +567,7 @@ export class ProfileRepository extends Repository<Profile> {
                 order by prov_count desc
               )g
           ) h
-          where pct_rank >= 0.75
+          where pct_rank >= 0.60
           order by prov_count desc nulls last
           limit 15
           offset ${page-1} * 15
@@ -616,7 +616,7 @@ export class ProfileRepository extends Repository<Profile> {
                     ) b
                  ) c
              ) d
-            where pct_rank >= 0.75
+            where pct_rank >= 0.60
             order by prov_count desc nulls last
             limit 15
             offset ${page-1} * 15;
@@ -718,7 +718,7 @@ export class ProfileRepository extends Repository<Profile> {
                     ) b
                  ) c
              ) d
-            where pct_rank >= 0.75)
+            where pct_rank >= 0.60)
             order by prov_count desc nulls last
             limit 15
             offset ${page-1} * 15`,
