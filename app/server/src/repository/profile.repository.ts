@@ -720,4 +720,66 @@ export class ProfileRepository extends Repository<Profile> {
             [clientName, contractId, providerSpecialty, region, providerState]
         )
     }
+
+    getHccRepoortData( clientName: string,
+        contractId: string,
+        providerSpecialty: string,
+        providerState: string,
+        region: string,
+        page: number) {
+        return this.query(
+            `select *, count(*) over () as total
+            from
+            (select *
+            , percent_rank() over (order by hcc_v21) pct_rank
+            from
+            (select distinct
+            hcc_v21 as hcc
+            ,case
+             when hcc_v21 is not null
+             then sum(bene_cnt) over (partition by hcc_v21)
+             else 0
+             end as hcc_v21
+            ,case
+             when hcc_v22 is not null
+             then sum(bene_cnt) over (partition by hcc_v22)
+             else 0
+             end as hcc_v22
+            ,case
+             when hcc_v23 is not null
+             then sum(bene_cnt) over (partition by hcc_v23)
+             else 0
+             end as hcc_v23
+            from
+                (select distinct provider_npi,
+                              icd.bene_cnt,
+                               hcc.hcc_v21,
+                               hcc.hcc_v22,
+                               hcc.hcc_v23
+                  from view_zscores a
+                  JOIN icd_npi_network icd
+                      on a.provider_npi = icd.fk_provider_id
+                       and icd.icd_code is not null
+                      and icd_desc is not null
+                      and icd.year = '2019'
+                  JOIN medicare_model_mapping hcc
+                       on icd.icd_code = hcc.diagnosis_code
+                      and hcc.diagnosis_code is not null
+                      and hcc.hcc_v21 is not null
+                       and hcc.year = '2019'
+                  where contract_org = $1
+                       and ($2::text is null or contract_id = $2::text)
+                       and ($3::text is null or provider_specialty = $3::text)
+                       and ($4::text is null or region = $4::text)
+                       and ($5::text is null or provider_state = $5::text)
+                ) b
+              ) c
+            ) d
+            where pct_rank >= 0.75
+            order by hcc_v21 desc nulls last
+            limit 15
+            offset ${page-1} * 15`,
+            [clientName, contractId, providerSpecialty, region, providerState]
+        )
+    }
 }

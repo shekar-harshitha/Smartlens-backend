@@ -204,6 +204,21 @@ export class ProfileController {
         , req.query.page )
     }
 
+    @Get('/reports/hcc/report')
+    @Roles(RoleType.USER)
+    @ApiResponse({
+        status: 200,
+        description: 'Top HCCs submitted by version',
+    })
+    async getHccRepoortData(@Req() req: Request): Promise<any[]>{
+        return await this.profileService.getHccRepoortData(req.query.clientName
+          , req.query.contractId
+          , req.query.specialty
+          , req.query.region
+          , req.query.state
+          , req.query.page )
+      }
+
     @Get('/client/potentialrevenue/region')
     @Roles(RoleType.USER)
     @ApiResponse({
