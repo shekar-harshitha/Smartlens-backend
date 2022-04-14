@@ -580,7 +580,10 @@ export class ProfileRepository extends Repository<Profile> {
                                 on e.provider_npi = icd.fk_provider_id
                                 where icd.icd_code is not null
                                 and icd_desc is not null
-                                and year = '2019'
+                                and icd_code in (
+                                    select distinct diagnosis_code from medicare_model_mapping
+                                    where year <= '2019')
+                                and year  <= '2019'
                  ) f
                 order by prov_count desc
               )g
@@ -630,7 +633,10 @@ export class ProfileRepository extends Repository<Profile> {
                               and ($5::text is null or provider_state = $5::text)
                               and icd.icd_code is not null
                               and icd_desc is not null
-                              and icd.year = '2019'
+                              and icd_code in (
+                                select distinct diagnosis_code from medicare_model_mapping
+                                where year <= '2019')
+                              and icd.year  <= '2019'
                     ) b
                  ) c
              ) d
@@ -677,7 +683,10 @@ export class ProfileRepository extends Repository<Profile> {
                               and ($5::text is null or provider_state = $5::text)
                               and icd.icd_code is not null
                               and icd_desc is not null
-                              and icd.year = '2019'
+                              and icd_code in (
+                                select distinct diagnosis_code from medicare_model_mapping
+                                where year <= '2019')
+                              and icd.year  <= '2019'
                     ) b
                  ) c
              ) d
@@ -734,12 +743,12 @@ export class ProfileRepository extends Repository<Profile> {
                       on a.provider_npi = icd.fk_provider_id
                        and icd.icd_code is not null
                       and icd_desc is not null
-                      and icd.year = '2019'
+                      and icd.year  <= '2019'
                   JOIN medicare_model_mapping hcc
                        on icd.icd_code = hcc.diagnosis_code
                       and hcc.diagnosis_code is not null
                       and hcc.hcc_v21 is not null
-                       and hcc.year = '2019'
+                       and hcc.year  <= '2019'
                   where contract_org = $1
                        and ($2::text is null or contract_id = $2::text)
                        and ($3::text is null or provider_specialty = $3::text)
