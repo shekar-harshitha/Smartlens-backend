@@ -78,7 +78,11 @@ export class ProfileController {
     })
     async findAdminRafScores(@Req() req: Request): Promise<any> {
         this.logger.log('This is the Client', JSON.stringify(req.query.contractOrg));
-      return await this.profileService.findAdminRafScores(req.query.contractOrg)
+      return await this.profileService.findAdminRafScores(
+          req.query.contractOrg,
+          req.query.isPCP,
+          req.query.isSpecialist
+        )
     }
 
     @Get('/scores/contracts')
@@ -88,7 +92,12 @@ export class ProfileController {
       description: 'Current & Suspect RAFs',
     })
     async findContractRaf(@Req() req: Request): Promise<any> {
-      return await this.profileService.findContractRaf(req.query.contractName, req.query.contractId)
+      return await this.profileService.findContractRaf(
+          req.query.contractName, 
+          req.query.contractId,
+          req.query.isPCP,
+          req.query.isSpecialist
+        )
     }
 
     @Get('/avghcc')
@@ -98,7 +107,11 @@ export class ProfileController {
         description: 'The found records',
     })
     async findAvgHccScores(@Req() req: Request): Promise<any[]>{
-      return await this.profileService.findAvgHccScores(req.query.contractName)
+      return await this.profileService.findAvgHccScores(
+          req.query.contractName,
+          req.query.isPCP,
+          req.query.isSpecialist
+        )
     }
 
     @Get('/client/riskofaudit')

@@ -1900,6 +1900,22 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "isPCP",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "isSpecialist",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -2085,7 +2101,9 @@
           "requestParameters": {
             "integration.request.header.Authorization": "method.request.header.Authorization",
             "integration.request.querystring.contractName": "method.request.querystring.contractName",
-            "integration.request.querystring.contractId": "method.request.querystring.contractId"
+            "integration.request.querystring.contractId": "method.request.querystring.contractId",
+            "integration.request.querystring.isPCP": "method.request.querystring.isPCP",
+            "integration.request.querystring.isSpecialist": "method.request.querystring.isSpecialist"
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
@@ -2161,6 +2179,22 @@
           },
           {
             "name": "contractName",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "isPCP",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "isSpecialist",
             "in": "query",
             "required": true,
             "schema": {
@@ -2350,7 +2384,9 @@
           },
           "requestParameters": {
             "integration.request.header.Authorization": "method.request.header.Authorization",
-            "integration.request.querystring.contractName": "method.request.querystring.contractName"
+            "integration.request.querystring.contractName": "method.request.querystring.contractName",
+            "integration.request.querystring.isPCP": "method.request.querystring.isPCP",
+            "integration.request.querystring.isSpecialist": "method.request.querystring.isSpecialist"
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
@@ -5324,6 +5360,22 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "isPCP",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "isSpecialist",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -5508,7 +5560,9 @@
           },
           "requestParameters": {
             "integration.request.header.Authorization": "method.request.header.Authorization",
-            "integration.request.querystring.contractOrg": "method.request.querystring.contractOrg"
+            "integration.request.querystring.contractOrg": "method.request.querystring.contractOrg",
+            "integration.request.querystring.isPCP": "method.request.querystring.isPCP",
+            "integration.request.querystring.isSpecialist": "method.request.querystring.isSpecialist"
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
