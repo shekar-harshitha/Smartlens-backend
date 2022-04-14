@@ -32,14 +32,7 @@ export class ProfileRepository extends Repository<Profile> {
             .getRawMany();
     }
 
-    findAvgHccScores(clientName) {
-        return this.query(
-            'SELECT AVG_HCC_SCORE FROM profile where contract_org = $1 ORDER BY avg_hcc_score desc'
-            , [clientName]
-        )
-    }
-
-    findAdminRafScores(contractOrg: string) {
+    findAdminRafScores(contractOrg: string, isPCP: string, isSpecialist: string) {
         return this.query(
             `select distinct dash.*,
             dash.suspect_raf_revenue - dash.current_raf_revenue as rev_diff
@@ -55,30 +48,38 @@ export class ProfileRepository extends Repository<Profile> {
         , suspected_raf_score
         , avg(aud_raf_diff) over () as aud_raf_diff
         from view_calc_aud_scores 
-          where contract_org = $1) aud
+          where contract_org = $1
+          and ($2::text is null or is_pcp = $2::boolean)
+          and ($3::text is null or is_specialist = $3::boolean)) aud
         ,
         (select distinct avg(rev_current_raf_score) as rev_current_raf_score
         , avg(rev_raf_diff) as rev_raf_diff
         from view_calc_rev_scores 
-          where contract_org = $1) rev
+          where contract_org = $1
+          and ($2::text is null or is_pcp = $2::boolean)
+          and ($3::text is null or is_specialist = $3::boolean)) rev
         ,
         (select sum_patients
          , average_pat_count as avg_pat_count
              from view_calc_patient_stats
-             where contract_org = $1) totpat
+             where contract_org = $1
+            and ($2::text is null or is_pcp = $2::boolean)
+            and ($3::text is null or is_specialist = $3::boolean)) totpat
         ,
         (select sum(distinct provider_count) as provider_count
          , avg_raf
             from view_raf_scores
             where contract_org = $1
+            and ($2::text is null or is_pcp = $2::boolean)
+            and ($3::text is null or is_specialist = $3::boolean)
             group by avg_raf) prov
          ) dash
             `,
-            [contractOrg]
+            [contractOrg, isPCP, isSpecialist]
         );  
     }
 
-    findContractRaf(clientName: string, contractId: string) {
+    findContractRaf(clientName: string, contractId: string, isPCP: string, isSpecialist: string) {
         return this.query(
             ` select distinct dash.current_raf_score
             , dash.suspected_raf_score
@@ -131,6 +132,8 @@ export class ProfileRepository extends Repository<Profile> {
                                    view_zscores a
                                    where contract_org = $1
                                    and ($2::text is null or contract_id = $2::text)
+                                   and ($3::text is null or is_pcp = $3::boolean)
+                                   and ($4::text is null or is_specialist = $4::boolean)
                                ) b
                                 where b.stddev != 0
                                 and b.glstddevpop != 0
@@ -172,6 +175,8 @@ export class ProfileRepository extends Repository<Profile> {
                                    view_zscores a
                                    where contract_org = $1
                                    and ($2::text is null or contract_id = $2::text)
+                                   and ($3::text is null or is_pcp = $3::boolean)
+                                   and ($4::text is null or is_specialist = $4::boolean)
                                ) b
                                 where b.stddev != 0
                                 and b.glstddevpop != 0
@@ -193,12 +198,25 @@ export class ProfileRepository extends Repository<Profile> {
                            view_patients b
                            where contract_org = $1
                            and ($2::text is null or contract_id = $2::text)
+                           and ($3::text is null or is_pcp = $3::boolean)
+                           and ($4::text is null or is_specialist = $4::boolean)
                         ) c
                ) patients
             )dash
             `,
-            [clientName, contractId]
+            [clientName, contractId, isPCP, isSpecialist]
         );  
+    }
+
+    findAvgHccScores(clientName, isPCP: string, isSpecialist: string) {
+        return this.query(
+            `SELECT AVG_HCC_SCORE FROM profile_vii inner join specialty on pr."specialtyId" = specialty.id
+                where contract_org = $1 
+                and ($2::text is null or specialty."isPcp" = $2::boolean)
+                and ($3::text is null or specialty."isSpecialist" = $3::boolean)
+                ORDER BY avg_hcc_score desc`
+            , [clientName, isPCP, isSpecialist]
+        )
     }
 
     getRiskOfAuditSpecialtyData(clientName: string, contractId: string, specialty: string, provider: string) {

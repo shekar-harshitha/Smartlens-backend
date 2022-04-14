@@ -29,9 +29,19 @@ export class ProfileService {
         return resultList;
     }
 
-    async findAdminRafScores(contractOrg: string): Promise<any> {
-        const result = await this.profileRepository.findAdminRafScores(contractOrg);
+    async findAdminRafScores(contractOrg: string, isPCP: string, isSpecialist: string): Promise<any> {
+        const result = await this.profileRepository.findAdminRafScores(contractOrg, isPCP, isSpecialist);
         return result;
+    }
+
+    async findContractRaf(clientName: string, contractId: string, isPCP: string, isSpecialist: string): Promise<any> {
+        const result = await this.profileRepository.findContractRaf(clientName, contractId, isPCP, isSpecialist);
+        return result;
+    }
+
+    async findAvgHccScores(clientName: string, isPCP: string, isSpecialist: string): Promise<any[]> {
+        const resultList = await this.profileRepository.findAvgHccScores(clientName, isPCP, isSpecialist);
+        return resultList;
     }
 
     async getClientRiskOfAuditTableData(
@@ -41,8 +51,7 @@ export class ProfileService {
         region: string,
         providerState: string,
     ): Promise<any> {
-        let result;
-        result = await this.profileRepository.getContractRiskOfAuditTableData(
+        const result = await this.profileRepository.getContractRiskOfAuditTableData(
             clientName,
             contractId,
             providerSpecialty,
@@ -58,8 +67,7 @@ export class ProfileService {
         specialty: string,
         provider: string,
     ): Promise<any> {
-        let result;
-        result = await this.profileRepository.getRiskOfAuditSpecialtyData(clientName, contractId, specialty, provider);
+        const result = await this.profileRepository.getRiskOfAuditSpecialtyData(clientName, contractId, specialty, provider);
         return result;
     }
 
@@ -69,8 +77,7 @@ export class ProfileService {
         region: string,
         provider: string,
     ): Promise<any> {
-        let result;
-        result = await this.profileRepository.getRiskOfAuditRegionData(clientName, contractId, region, provider);
+        const result = await this.profileRepository.getRiskOfAuditRegionData(clientName, contractId, region, provider);
         return result;
     }
 
@@ -81,8 +88,7 @@ export class ProfileService {
         region: string,
         providerState: string,
     ): Promise<any> {
-        let result;
-        result = await this.profileRepository.getContractPotentialRevenueTableData(
+        const result = await this.profileRepository.getContractPotentialRevenueTableData(
             clientName,
             contractId,
             providerSpecialty,
@@ -98,8 +104,7 @@ export class ProfileService {
         specialty: string,
         provider: string,
     ): Promise<any> {
-        let result;
-        result = await this.profileRepository.getPotentialRevenueSpecialtyData(
+        const result = await this.profileRepository.getPotentialRevenueSpecialtyData(
             clientName,
             contractId,
             specialty,
@@ -114,8 +119,7 @@ export class ProfileService {
         region: string,
         provider: string,
     ): Promise<any> {
-        let result;
-        result = await this.profileRepository.getPotentialRevenueRegionData(clientName, contractId, region, provider);
+        const result = await this.profileRepository.getPotentialRevenueRegionData(clientName, contractId, region, provider);
         return result;
     }
 
@@ -126,8 +130,7 @@ export class ProfileService {
         region: string,
         providerState: string,
         page: number): Promise<any> {
-        let result;
-        result = await this.profileRepository.getAudIcdReportsData(
+        const result = await this.profileRepository.getAudIcdReportsData(
             clientName,
             contractId,
             providerSpecialty,
@@ -146,8 +149,7 @@ export class ProfileService {
         providerState: string,
         page: number
     ): Promise<any> {
-        let result;
-        result = await this.profileRepository.getAllNetworkReportIcds(
+        const result = await this.profileRepository.getAllNetworkReportIcds(
             clientName,
             contractId,
             providerSpecialty,
@@ -165,8 +167,7 @@ export class ProfileService {
         region: string,
         providerState: string,
         page: number): Promise<any> {
-        let result;
-        result = await this.profileRepository.getTopIcdsNotInBottom25(
+        const result = await this.profileRepository.getTopIcdsNotInBottom25(
             clientName,
             contractId,
             providerSpecialty,
@@ -194,16 +195,6 @@ export class ProfileService {
             page
         );
         return result;
-    }
-
-    async findContractRaf(clientName: string, contractId: string): Promise<any> {
-        const result = await this.profileRepository.findContractRaf(clientName, contractId);
-        return result;
-    }
-
-    async findAvgHccScores(clientName: string): Promise<any[]> {
-        const resultList = await this.profileRepository.findAvgHccScores(clientName);
-        return resultList;
     }
 
     async findAllClients(): Promise<ProfileDTO[]> {
