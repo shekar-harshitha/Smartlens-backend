@@ -210,7 +210,7 @@ export class ProfileRepository extends Repository<Profile> {
 
     findAvgHccScores(clientName, isPCP: string, isSpecialist: string) {
         return this.query(
-            `SELECT AVG_HCC_SCORE FROM profile_vii inner join specialty on pr."specialtyId" = specialty.id
+            `SELECT AVG_HCC_SCORE FROM profile_v6 inner join specialty_v6 as specialty on "specialtyId" = specialty.id
                 where contract_org = $1 
                 and ($2::text is null or specialty."isPcp" = $2::boolean)
                 and ($3::text is null or specialty."isSpecialist" = $3::boolean)
