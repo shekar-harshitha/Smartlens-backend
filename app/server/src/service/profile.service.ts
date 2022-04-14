@@ -178,6 +178,25 @@ export class ProfileService {
         return result;
     }
 
+    async getHccRepoortData(
+        clientName: string,
+        contractId: string,
+        providerSpecialty: string,
+        region: string,
+        providerState: string,
+        page: number): Promise<any> {
+        let result;
+        result = await this.profileRepository.getHccRepoortData(
+            clientName,
+            contractId,
+            providerSpecialty,
+            region,
+            providerState,
+            page
+        );
+        return result;
+    }
+
     async findAllClients(): Promise<ProfileDTO[]> {
         const resultList = await this.profileRepository.findAllClients();
         return resultList;

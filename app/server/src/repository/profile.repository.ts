@@ -580,7 +580,10 @@ export class ProfileRepository extends Repository<Profile> {
                                 on e.provider_npi = icd.fk_provider_id
                                 where icd.icd_code is not null
                                 and icd_desc is not null
-                                and year = '2019'
+                                and icd_code in (
+                                    select distinct diagnosis_code from medicare_model_mapping
+                                    where year <= '2019')
+                                and year  <= '2019'
                  ) f
                 order by prov_count desc
               )g
@@ -630,7 +633,10 @@ export class ProfileRepository extends Repository<Profile> {
                               and ($5::text is null or provider_state = $5::text)
                               and icd.icd_code is not null
                               and icd_desc is not null
-                              and icd.year = '2019'
+                              and icd_code in (
+                                select distinct diagnosis_code from medicare_model_mapping
+                                where year <= '2019')
+                              and icd.year  <= '2019'
                     ) b
                  ) c
              ) d
@@ -653,61 +659,6 @@ export class ProfileRepository extends Repository<Profile> {
     ) {
         return this.query(
             `select *, count(*) over () as total
-            from
-                (select f.*
-                ,sum(bene_cnt) over (partition by icd_code) prov_bene_count
-                ,count(provider_npi) over (partition by icd_code) prov_count
-                from
-                        (select distinct provider_npi,
-                        provider_name,
-                        provider_specialty,
-                        icd.icd_code,
-                        icd.icd_desc,
-                        icd.bene_cnt
-                        from
-                            (
-                              select d.*
-                              from
-                                (
-                                  select c.*
-                                      ,percent_rank () over (order by netZScore) as pct_rank
-                                      ,percent_rank () over (order by globZScore) as glob_pct_rank
-                                  from
-                                  (
-                                      select b.*
-                                  ,((avg_hcc_score - mean)/stddev) as netZScore
-                                  ,((avg_hcc_score - glavg)/glstddevpop) as globZScore
-                                      from
-                                      (
-                                          select *
-                                              , avg(avg_hcc_score) OVER (partition by provider_specialty) AS mean
-                                              , stddev_pop(avg_hcc_score) OVER (partition by provider_specialty) AS stddev
-                                          from
-                                          view_zscores a
-                                          where contract_org = $1
-                                          and ($2::text is null or contract_id = $2::text)
-                                          and ($3::text is null or provider_specialty = $3::text)
-                                          and ($4::text is null or region = $4::text)
-                                          and ($5::text is null or provider_state = $5::text)
-                                      ) b
-                                      where b.stddev != 0
-                                      and b.glstddevpop != 0
-                                      order by netZScore
-                                  ) c
-                                ) d
-                            where pct_rank <= 0.25
-                            ) e
-                        JOIN icd_npi_network icd
-                        on e.provider_npi = icd.fk_provider_id
-                        where icd.icd_code is not null
-                        and icd.icd_desc is not null
-                        and icd.year = '2019'
-                        ) f
-                order by prov_count desc
-                )g
-            where icd_code not in
-            (
-            select distinct icd_code
             from
             (select *
             , percent_rank() over (order by prov_count) pct_rank
@@ -732,12 +683,83 @@ export class ProfileRepository extends Repository<Profile> {
                               and ($5::text is null or provider_state = $5::text)
                               and icd.icd_code is not null
                               and icd_desc is not null
-                              and icd.year = '2019'
+                              and icd_code in (
+                                select distinct diagnosis_code from medicare_model_mapping
+                                where year <= '2019')
+                              and icd.year  <= '2019'
                     ) b
                  ) c
              ) d
-            where pct_rank >= 0.60)
+            where pct_rank >= 0.60
             order by prov_count desc nulls last
+            limit 15
+            offset ${page-1} * 15`,
+            [clientName, contractId, providerSpecialty, region, providerState]
+        )
+    }
+
+    getHccRepoortData( clientName: string,
+        contractId: string,
+        providerSpecialty: string,
+        providerState: string,
+        region: string,
+        page: number) {
+        return this.query(
+            `select max(hcc) hcc
+            , max(hcc_v21) hcc_v21
+            , max(hcc_v22) hcc_v22
+            , max(hcc_v23) hcc_v23
+            , max(pct_rank) pct_rank
+            , count(*) over () as total
+            from
+            (select *
+            , percent_rank() over (order by hcc_v21) pct_rank
+            from
+            (select distinct
+            hcc_v21 as hcc
+            ,case
+             when hcc_v21 is not null
+             then sum(bene_cnt) over (partition by hcc_v21)
+             else 0
+             end as hcc_v21
+            ,case
+             when hcc_v22 is not null
+             then sum(bene_cnt) over (partition by hcc_v22)
+             else 0
+             end as hcc_v22
+            ,case
+             when hcc_v23 is not null
+             then sum(bene_cnt) over (partition by hcc_v23)
+             else 0
+             end as hcc_v23
+            from
+                (select distinct provider_npi,
+                              icd.bene_cnt,
+                               hcc.hcc_v21,
+                               hcc.hcc_v22,
+                               hcc.hcc_v23
+                  from view_zscores a
+                  JOIN icd_npi_network icd
+                      on a.provider_npi = icd.fk_provider_id
+                       and icd.icd_code is not null
+                      and icd_desc is not null
+                      and icd.year  <= '2019'
+                  JOIN medicare_model_mapping hcc
+                       on icd.icd_code = hcc.diagnosis_code
+                      and hcc.diagnosis_code is not null
+                      and hcc.hcc_v21 is not null
+                       and hcc.year  <= '2019'
+                  where contract_org = $1
+                       and ($2::text is null or contract_id = $2::text)
+                       and ($3::text is null or provider_specialty = $3::text)
+                       and ($4::text is null or region = $4::text)
+                       and ($5::text is null or provider_state = $5::text)
+                ) b
+              ) c
+            ) d
+            where pct_rank >= 0.60
+            group by hcc
+            order by hcc_v21 desc nulls last
             limit 15
             offset ${page-1} * 15`,
             [clientName, contractId, providerSpecialty, region, providerState]
