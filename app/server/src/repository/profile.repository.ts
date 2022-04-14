@@ -678,7 +678,12 @@ export class ProfileRepository extends Repository<Profile> {
         region: string,
         page: number) {
         return this.query(
-            `select *, count(*) over () as total
+            `select max(hcc) hcc
+            , max(hcc_v21) hcc_v21
+            , max(hcc_v22) hcc_v22
+            , max(hcc_v23) hcc_v23
+            , max(pct_rank) pct_rank
+            , count(*) over () as total
             from
             (select *
             , percent_rank() over (order by hcc_v21) pct_rank
@@ -726,6 +731,7 @@ export class ProfileRepository extends Repository<Profile> {
               ) c
             ) d
             where pct_rank >= 0.60
+            group by hcc
             order by hcc_v21 desc nulls last
             limit 15
             offset ${page-1} * 15`,
