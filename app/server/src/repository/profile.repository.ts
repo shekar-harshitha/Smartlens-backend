@@ -683,7 +683,7 @@ export class ProfileRepository extends Repository<Profile> {
                               and ($5::text is null or provider_state = $5::text)
                               and icd.icd_code is not null
                               and icd_desc is not null
-                              and icd.year = '2019'
+                              and icd.year <= '2019'
                     ) b
                  ) c
              ) d
@@ -738,7 +738,7 @@ export class ProfileRepository extends Repository<Profile> {
                 on e.provider_npi = icd.fk_provider_id
                 where icd.icd_code is not null
                 and icd.icd_desc is not null
-                and icd.year = '2019'
+                and icd.year <= '2019'
                 ) f
             order by prov_count desc
             )g)
