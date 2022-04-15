@@ -754,12 +754,15 @@ export class ProfileRepository extends Repository<Profile> {
         providerSpecialty: string,
         providerState: string,
         region: string,
+        year: Int32Array,
         page: number) {
         return this.query(
             `select max(hcc) hcc
+            , max(hccYear) hccYear
             , max(hcc_v21) hcc_v21
             , max(hcc_v22) hcc_v22
             , max(hcc_v23) hcc_v23
+            , max(hcc_v24) hcc_v24
             , max(pct_rank) pct_rank
             , count(*) over () as total
             from
@@ -783,12 +786,20 @@ export class ProfileRepository extends Repository<Profile> {
              then sum(bene_cnt) over (partition by hcc_v23)
              else 0
              end as hcc_v23
+            ,case
+            when hcc_v24 is not null
+            then sum(bene_cnt) over (partition by hcc_v24)
+            else 0
+            end as hcc_v24
+            ,hccYear
             from
                 (select distinct provider_npi,
                               icd.bene_cnt,
                                hcc.hcc_v21,
                                hcc.hcc_v22,
-                               hcc.hcc_v23
+                               hcc.hcc_v23,
+                               hcc.hcc_v24,
+                               hcc.year as hccYear
                   from view_zscores a
                   JOIN icd_npi_network icd
                       on a.provider_npi = icd.fk_provider_id
@@ -805,15 +816,16 @@ export class ProfileRepository extends Repository<Profile> {
                        and ($3::text is null or provider_specialty = $3::text)
                        and ($4::text is null or region = $4::text)
                        and ($5::text is null or provider_state = $5::text)
+                       and ($6::integer is null or hcc.year = $6::integer)
                 ) b
               ) c
             ) d
             where pct_rank >= 0.60
-            group by hcc
-            order by hcc_v21 desc nulls last
+            group by hcc, hccYear
+            order by hccYear, hcc nulls last
             limit 15
             offset ${page-1} * 15`,
-            [clientName, contractId, providerSpecialty, region, providerState]
+            [clientName, contractId, providerSpecialty, region, providerState,year]
         )
     }
 }

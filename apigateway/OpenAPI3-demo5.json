@@ -6613,6 +6613,14 @@
             "schema": {
               "type": "number"
             }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
           }
         ],
         "responses": {
@@ -6802,7 +6810,8 @@
             "integration.request.querystring.specialty": "method.request.querystring.specialty",
             "integration.request.querystring.region": "method.request.querystring.region",
             "integration.request.querystring.state": "method.request.querystring.state",
-            "integration.request.querystring.page": "method.request.querystring.page"
+            "integration.request.querystring.page": "method.request.querystring.page",
+            "integration.request.querystring.year": "method.request.querystring.year"
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",

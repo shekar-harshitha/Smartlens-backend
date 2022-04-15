@@ -229,6 +229,7 @@ export class ProfileController {
           , req.query.specialty
           , req.query.region
           , req.query.state
+          , req.query.year
           , req.query.page )
       }
 
