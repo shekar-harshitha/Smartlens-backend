@@ -524,9 +524,15 @@ export class ProfileRepository extends Repository<Profile> {
         providerSpecialty: string,
         providerState: string,
         region: string,
+        year: string,
         page: number) {
         return this.query(
-          `select *, count(*) over () as total
+          `select distinct icd_code
+          , icd_desc
+          , year
+          , prov_count
+          , prov_bene_count
+          , count(*) over () as total
           from
           (select *
            ,percent_rank() over (order by prov_count) as pct_rank
@@ -540,6 +546,7 @@ export class ProfileRepository extends Repository<Profile> {
                         provider_specialty,
                         provider_state,
                         region,
+                        icd.year,
                         icd.icd_code,
                         icd.icd_desc,
                            icd.bene_cnt
@@ -589,6 +596,7 @@ export class ProfileRepository extends Repository<Profile> {
               )g
           ) h
           where pct_rank >= 0.60
+          and year = '${year}'
           order by prov_count desc nulls last
           limit 15
           offset ${page-1} * 15
@@ -603,10 +611,16 @@ export class ProfileRepository extends Repository<Profile> {
         providerSpecialty: string,
         providerState: string,
         region: string,
+        year: string,
         page: number,
     ) {
         return this.query(
-            `select *, count(*) over () as total
+            `select distinct icd_code
+            , icd_desc
+            , year
+            , prov_count
+            , prov_bene_count
+            , count(*) over () as total
             from
             (select *
             , percent_rank() over (order by prov_count) pct_rank
@@ -620,6 +634,7 @@ export class ProfileRepository extends Repository<Profile> {
                                   provider_specialty,
                                   provider_state,
                                   region,
+                                  icd.year,
                                   icd.icd_code,
                                   icd.icd_desc,
                                   icd.bene_cnt
@@ -641,6 +656,7 @@ export class ProfileRepository extends Repository<Profile> {
                  ) c
              ) d
             where pct_rank >= 0.60
+            and year = '${year}'
             order by prov_count desc nulls last
             limit 15
             offset ${page-1} * 15;
@@ -655,10 +671,16 @@ export class ProfileRepository extends Repository<Profile> {
         providerSpecialty: string,
         providerState: string,
         region: string,
+        year: string,
         page: number,
     ) {
         return this.query(
-            `select *, count(*) over () as total
+            `select distinct icd_code
+            , icd_desc
+            , year
+            , prov_count
+            , prov_bene_count
+            , count(*) over () as total
             from
             (select *
             , percent_rank() over (order by prov_count) pct_rank
@@ -670,6 +692,8 @@ export class ProfileRepository extends Repository<Profile> {
                     (select distinct provider_npi,
                                   provider_name,
                                   provider_specialty,
+                                  region,
+                                  icd.year,
                                   icd.icd_code,
                                   icd.icd_desc,
                                   icd.bene_cnt
@@ -688,6 +712,7 @@ export class ProfileRepository extends Repository<Profile> {
                  ) c
              ) d
             where pct_rank >= 0.60
+            and year = ${year}
             and icd_code not in
             (select distinct icd_code
             from
@@ -740,6 +765,7 @@ export class ProfileRepository extends Repository<Profile> {
                 and icd.icd_desc is not null
                 and icd.year <= '2019'
                 ) f
+            where year = ${year}
             order by prov_count desc
             )g)
             order by prov_count desc nulls last
@@ -754,7 +780,7 @@ export class ProfileRepository extends Repository<Profile> {
         providerSpecialty: string,
         providerState: string,
         region: string,
-        year: Int32Array,
+        year: number,
         page: number) {
         return this.query(
             `select max(hcc) hcc
