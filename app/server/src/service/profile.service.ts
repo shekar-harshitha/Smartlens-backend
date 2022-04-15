@@ -191,7 +191,7 @@ export class ProfileService {
         providerSpecialty: string,
         region: string,
         providerState: string,
-        year: number,
+        year: string,
         page: number): Promise<any> {
         let result;
         result = await this.profileRepository.getHccRepoortData(
