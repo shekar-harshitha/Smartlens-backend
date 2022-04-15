@@ -754,7 +754,7 @@ export class ProfileRepository extends Repository<Profile> {
         providerSpecialty: string,
         providerState: string,
         region: string,
-        year: Int32Array,
+        year: number,
         page: number) {
         return this.query(
             `select max(hcc) hcc
