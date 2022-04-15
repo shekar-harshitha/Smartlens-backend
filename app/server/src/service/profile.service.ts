@@ -129,6 +129,7 @@ export class ProfileService {
         providerSpecialty: string,
         region: string,
         providerState: string,
+        year: string,
         page: number): Promise<any> {
         const result = await this.profileRepository.getAudIcdReportsData(
             clientName,
@@ -136,6 +137,7 @@ export class ProfileService {
             providerSpecialty,
             region,
             providerState,
+            year,
             page
         );
         return result;
@@ -147,6 +149,7 @@ export class ProfileService {
         providerSpecialty: string,
         region: string,
         providerState: string,
+        year: string,
         page: number
     ): Promise<any> {
         const result = await this.profileRepository.getAllNetworkReportIcds(
@@ -155,6 +158,7 @@ export class ProfileService {
             providerSpecialty,
             region,
             providerState,
+            year,
             page
         );
         return result;
@@ -166,13 +170,16 @@ export class ProfileService {
         providerSpecialty: string,
         region: string,
         providerState: string,
-        page: number): Promise<any> {
+        year: string,
+        page: number
+        ): Promise<any> {
         const result = await this.profileRepository.getTopIcdsNotInBottom25(
             clientName,
             contractId,
             providerSpecialty,
             region,
             providerState,
+            year,
             page
         );
         return result;
@@ -184,7 +191,7 @@ export class ProfileService {
         providerSpecialty: string,
         region: string,
         providerState: string,
-        year: number,
+        year: string,
         page: number): Promise<any> {
         let result;
         result = await this.profileRepository.getHccRepoortData(
