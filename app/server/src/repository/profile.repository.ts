@@ -721,11 +721,13 @@ export class ProfileRepository extends Repository<Profile> {
             ,count(provider_npi) over (partition by icd_code) prov_count
             from
                 (select distinct provider_npi,
-                provider_name,
-                provider_specialty,
-                icd.icd_code,
-                icd.icd_desc,
-                icd.bene_cnt
+                    provider_name,
+                    provider_specialty,
+                    region,
+                    icd.year,
+                    icd.icd_code,
+                    icd.icd_desc,
+                    icd.bene_cnt
                 from
                     (
                       select d.*
