@@ -596,12 +596,12 @@ export class ProfileRepository extends Repository<Profile> {
               )g
           ) h
           where pct_rank >= 0.60
-          and year = '${year}'
-          order by prov_count desc nulls last
+          and ($6::integer is null or year = $6::integer)
+          order by year, prov_count desc nulls last
           limit 15
           offset ${page-1} * 15
           `,
-          [clientName, contractId, providerSpecialty, region, providerState]
+          [clientName, contractId, providerSpecialty, region, providerState, year]
         ); 
     }
 
@@ -656,12 +656,12 @@ export class ProfileRepository extends Repository<Profile> {
                  ) c
              ) d
             where pct_rank >= 0.60
-            and year = '${year}'
-            order by prov_count desc nulls last
+            and ($6::integer is null or year = $6::integer)
+            order by year, prov_count desc nulls last
             limit 15
             offset ${page-1} * 15;
             `
-            ,[clientName, contractId, providerSpecialty, region, providerState]
+            ,[clientName, contractId, providerSpecialty, region, providerState, year]
         )
     }
 
@@ -712,7 +712,7 @@ export class ProfileRepository extends Repository<Profile> {
                  ) c
              ) d
             where pct_rank >= 0.60
-            and year = ${year}
+            and ($6::integer is null or year = $6::integer)
             and icd_code not in
             (select distinct icd_code
             from
@@ -721,11 +721,13 @@ export class ProfileRepository extends Repository<Profile> {
             ,count(provider_npi) over (partition by icd_code) prov_count
             from
                 (select distinct provider_npi,
-                provider_name,
-                provider_specialty,
-                icd.icd_code,
-                icd.icd_desc,
-                icd.bene_cnt
+                    provider_name,
+                    provider_specialty,
+                    region,
+                    icd.year,
+                    icd.icd_code,
+                    icd.icd_desc,
+                    icd.bene_cnt
                 from
                     (
                       select d.*
@@ -765,13 +767,13 @@ export class ProfileRepository extends Repository<Profile> {
                 and icd.icd_desc is not null
                 and icd.year <= '2019'
                 ) f
-            where year = ${year}
+            where ($6::integer is null or year = $6::integer)
             order by prov_count desc
             )g)
-            order by prov_count desc nulls last
+            order by year, prov_count desc nulls last
             limit 15
             offset ${page-1} * 15`,
-            [clientName, contractId, providerSpecialty, region, providerState]
+            [clientName, contractId, providerSpecialty, region, providerState, year]
         )
     }
 
@@ -846,12 +848,12 @@ export class ProfileRepository extends Repository<Profile> {
               ) c
             ) d
             where pct_rank >= 0.60
-            and hccYear = ${year}
+            and ($6::integer is null or hccYear = $6::integer)
             group by hcc, hccYear
             order by hccYear, hcc nulls last
             limit 15
             offset ${page-1} * 15`,
-            [clientName, contractId, providerSpecialty, region, providerState]
+            [clientName, contractId, providerSpecialty, region, providerState, year]
         )
     }
 }
