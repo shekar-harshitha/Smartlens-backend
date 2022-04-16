@@ -932,7 +932,7 @@ export class ProfileRepository extends Repository<Profile> {
           ) h
           where pct_rank >= 0.60
           and ($6::integer is null or year = $6::integer)
-          and icd_code = ${icdCode}
+          and icd_code = '${icdCode}'
           order by year, prov_count desc nulls last
           limit 15
           offset ${page-1} * 15
