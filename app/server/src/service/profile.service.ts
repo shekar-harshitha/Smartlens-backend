@@ -206,6 +206,28 @@ export class ProfileService {
         return result;
     }
 
+    async getOneAudIcd(
+        clientName: string,
+        contractId: string,
+        providerSpecialty: string,
+        region: string,
+        providerState: string,
+        year: string,
+        icdCode: string,
+        page: number): Promise<any> {
+        const result = await this.profileRepository.getOneAudIcd(
+            clientName,
+            contractId,
+            providerSpecialty,
+            region,
+            providerState,
+            year,
+            icdCode,
+            page
+        );
+        return result;
+    }
+
     async findAllClients(): Promise<ProfileDTO[]> {
         const resultList = await this.profileRepository.findAllClients();
         return resultList;
