@@ -574,7 +574,6 @@ export class ProfileRepository extends Repository<Profile> {
                                             and ($3::text is null or provider_specialty = $3::text)
                                             and ($4::text is null or region = $4::text)
                                             and ($5::text is null or provider_state = $5::text)
-                                            and ($6::integer is null or year = $6::integer)
                                         ) b
                                         where b.stddev != 0
                                         and b.glstddevpop != 0
@@ -591,6 +590,7 @@ export class ProfileRepository extends Repository<Profile> {
                                     select distinct diagnosis_code from medicare_model_mapping
                                     where year <= '2019')
                                 and year  <= '2019'
+                                and ($6::integer is null or year = $6::integer)
                  ) f
                 order by prov_count desc
               )g
@@ -644,13 +644,13 @@ export class ProfileRepository extends Repository<Profile> {
                               and ($3::text is null or provider_specialty = $3::text)
                               and ($4::text is null or region = $4::text)
                               and ($5::text is null or provider_state = $5::text)
-                              and ($6::integer is null or year = $6::integer)
                               and icd.icd_code is not null
                               and icd_desc is not null
                               and icd_code in (
                                 select distinct diagnosis_code from medicare_model_mapping
                                 where year <= '2019')
                               and icd.year  <= '2019'
+                              and ($6::integer is null or year = $6::integer)
                     ) b
                  ) c
              ) d
@@ -702,10 +702,13 @@ export class ProfileRepository extends Repository<Profile> {
                               and ($3::text is null or provider_specialty = $3::text)
                               and ($4::text is null or region = $4::text)
                               and ($5::text is null or provider_state = $5::text)
-                              and ($6::integer is null or year = $6::integer)
                               and icd.icd_code is not null
                               and icd_desc is not null
+                              and icd_code in (
+                                select distinct diagnosis_code from medicare_model_mapping
+                                where year <= '2019')
                               and icd.year <= '2019'
+                              and ($6::integer is null or year = $6::integer)
                     ) b
                  ) c
              ) d
@@ -750,7 +753,6 @@ export class ProfileRepository extends Repository<Profile> {
                                   and ($3::text is null or provider_specialty = $3::text)
                                   and ($4::text is null or region = $4::text)
                                   and ($5::text is null or provider_state = $5::text)
-                                  and ($6::integer is null or year = $6::integer)
                               ) b
                               where b.stddev != 0
                               and b.glstddevpop != 0
@@ -763,6 +765,9 @@ export class ProfileRepository extends Repository<Profile> {
                 on e.provider_npi = icd.fk_provider_id
                 where icd.icd_code is not null
                 and icd.icd_desc is not null
+                and icd_code in (
+                    select distinct diagnosis_code from medicare_model_mapping
+                    where year <= '2019')
                 and icd.year <= '2019'
                 ) f
             order by prov_count desc
@@ -907,7 +912,6 @@ export class ProfileRepository extends Repository<Profile> {
                                             and ($3::text is null or provider_specialty = $3::text)
                                             and ($4::text is null or region = $4::text)
                                             and ($5::text is null or provider_state = $5::text)
-                                            and ($6::integer is null or year = $6::integer)
                                         ) b
                                         where b.stddev != 0
                                         and b.glstddevpop != 0
@@ -924,6 +928,7 @@ export class ProfileRepository extends Repository<Profile> {
                                     select distinct diagnosis_code from medicare_model_mapping
                                     where year <= '2019')
                                 and year  <= '2019'
+                                and ($6::integer is null or year = $6::integer)
                  ) f
                 order by prov_count desc
               )g
@@ -975,13 +980,13 @@ export class ProfileRepository extends Repository<Profile> {
                               and ($3::text is null or provider_specialty = $3::text)
                               and ($4::text is null or region = $4::text)
                               and ($5::text is null or provider_state = $5::text)
-                              and ($6::integer is null or year = $6::integer)
                               and icd.icd_code is not null
                               and icd_desc is not null
                               and icd_code in (
                                 select distinct diagnosis_code from medicare_model_mapping
                                 where year <= '2019')
                               and icd.year  <= '2019'
+                              and ($6::integer is null or year = $6::integer)
                     ) b
                  ) c
              ) d
