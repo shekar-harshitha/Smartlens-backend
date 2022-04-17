@@ -253,6 +253,23 @@ export class ProfileController {
           , req.query.page)
       }
 
+      @Get('/reports/icd/client/findOne')
+      @Roles(RoleType.USER)
+      @ApiResponse({
+          status: 200,
+          description: 'ICD Reports Data for top 25%',
+      })
+      async getOneIcdfromAllNetworks(@Req() req: Request): Promise<any[]>{
+        return await this.profileService.getOneIcdfromAllNetworks(req.query.clientName
+          , req.query.contractId
+          , req.query.specialty
+          , req.query.region
+          , req.query.state
+          , req.query.year
+          , req.query.icdCode
+          , req.query.page)
+      }
+
     @Get('/client/potentialrevenue/region')
     @Roles(RoleType.USER)
     @ApiResponse({
