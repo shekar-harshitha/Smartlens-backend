@@ -846,7 +846,7 @@ export class ProfileRepository extends Repository<Profile> {
                        and ($3::text is null or provider_specialty = $3::text)
                        and ($4::text is null or region = $4::text)
                        and ($5::text is null or provider_state = $5::text)
-                       and ($6::integer is null or hccYear = $6::integer)
+                       and ($6::integer is null or hcc.year = $6::integer)
                 ) b
               ) c
             ) d
