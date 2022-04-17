@@ -527,15 +527,14 @@ export class ProfileRepository extends Repository<Profile> {
         year: string,
         page: number) {
         return this.query(
-          `select distinct icd_code
-          , icd_desc
-          , year
-          , prov_count
-          , prov_bene_count
-          , count(*) over () as total
+          `select *, count(*) over () as total
           from
-          (select *
-           ,percent_rank() over (order by prov_count) as pct_rank
+          (select distinct icd_code
+            , icd_desc
+            , year
+            , prov_count
+            , prov_bene_count
+            , percent_rank() over (order by prov_count) as pct_rank
           from
               (select f.*
               ,sum(bene_cnt) over (partition by icd_code) prov_bene_count
@@ -615,15 +614,14 @@ export class ProfileRepository extends Repository<Profile> {
         page: number,
     ) {
         return this.query(
-            `select distinct icd_code
-            , icd_desc
-            , year
-            , prov_count
-            , prov_bene_count
-            , count(*) over () as total
+            `select *, count(*) over () as total
             from
-            (select *
-            , percent_rank() over (order by prov_count) pct_rank
+            (select distinct icd_code
+              , icd_desc
+              , year
+              , prov_count
+              , prov_bene_count
+              , percent_rank() over (order by prov_count) as pct_rank
             from
                 (select *
                 ,sum(bene_cnt) over (partition by icd_code) prov_bene_count
@@ -675,15 +673,14 @@ export class ProfileRepository extends Repository<Profile> {
         page: number,
     ) {
         return this.query(
-            `select distinct icd_code
-            , icd_desc
-            , year
-            , prov_count
-            , prov_bene_count
-            , count(*) over () as total
+            `select *, count(*) over () as total
             from
-            (select *
-            , percent_rank() over (order by prov_count) pct_rank
+            (select distinct icd_code
+              , icd_desc
+              , year
+              , prov_count
+              , prov_bene_count
+              , percent_rank() over (order by prov_count) as pct_rank
             from
                 (select *
                 ,sum(bene_cnt) over (partition by icd_code) prov_bene_count
@@ -873,7 +870,7 @@ export class ProfileRepository extends Repository<Profile> {
            ,percent_rank() over (order by prov_count) as pct_rank
           from
               (select f.*
-              ,sum(bene_cnt) over (partition by icd_code) prov_bene_count
+              ,bene_cnt as prov_bene_count
               ,count(provider_npi) over (partition by icd_code) prov_count
                 from
                 (select distinct provider_npi,
