@@ -57,6 +57,9 @@ async function getProviderData(provider_npi) {
       console.error(error);
     }
   }
+
+const query_limit = 150000
+const query_offset = 0
 // job 1
 // const query_limit = 100000
 // const query_offset = 0
@@ -79,11 +82,11 @@ async function getProviderData(provider_npi) {
 // const query_limit = 200000
 // const query_offset = 900000
 // job 8
- const query_limit = 200000
- const query_offset = 1100000
+// const query_limit = 200000
+// const query_offset = 1100000
 
 ;(async () => {
-    const { rows } = await pool.query(`SELECT distinct provider_npi from profile_vii where provider_npi is not null order by provider_npi limit ${query_limit} offset ${query_offset}`)
+    const { rows } = await pool.query(`SELECT distinct provider_npi from profile_v6 where provider_npi is not null and provider_specialty is null order by provider_npi limit ${query_limit} offset ${query_offset}`)
     /*const { rows } = await pool.query(`
         select pr.provider_npi from profile_vii pr left join npi_registry nr on pr.provider_npi = nr.npi 
         where nr.code is null and pr.provider_npi is not null

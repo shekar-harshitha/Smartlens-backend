@@ -26,6 +26,7 @@ export class SpecialtyService {
 
     async findAndCount(options: FindManyOptions<SpecialtyDTO>): Promise<[SpecialtyDTO[], number]> {
         options.relations = relationshipNames;
+        options.where = { acceptable: true };
         const resultList = await this.specialtyRepository.findAndCount(options);
         const specialtyDTO: SpecialtyDTO[] = [];
         if (resultList && resultList[0]) {

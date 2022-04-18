@@ -24,8 +24,8 @@ export class ProfileService {
         return resultList;
     }
 
-    async findByClient(clientName: string): Promise<ProfileDTO[]> {
-        const resultList = await this.profileRepository.findByClient(clientName);
+    async findDistinctContractsByClient(clientName: string): Promise<any[]> {
+        const resultList = await this.profileRepository.findDistinctContractsByClientUsingView(clientName);
         return resultList;
     }
 
@@ -40,7 +40,7 @@ export class ProfileService {
     }
 
     async findAvgHccScores(clientName: string, isPCP: string, isSpecialist: string): Promise<any[]> {
-        const resultList = await this.profileRepository.findAvgHccScores(clientName, isPCP, isSpecialist);
+        const resultList = await this.profileRepository.findAvgHccScoresUsingView(clientName, isPCP, isSpecialist);
         return resultList;
     }
 
@@ -49,7 +49,9 @@ export class ProfileService {
         contractId: string,
         providerSpecialty: string,
         region: string,
-        providerState: string,
+        providerState: string, 
+        isPCP: string, 
+        isSpecialist: string
     ): Promise<any> {
         const result = await this.profileRepository.getContractRiskOfAuditTableData(
             clientName,
@@ -57,27 +59,9 @@ export class ProfileService {
             providerSpecialty,
             region,
             providerState,
+            isPCP,
+            isSpecialist
         );
-        return result;
-    }
-
-    async getRiskOfAuditSpecialtyData(
-        clientName: string,
-        contractId: string,
-        specialty: string,
-        provider: string,
-    ): Promise<any> {
-        const result = await this.profileRepository.getRiskOfAuditSpecialtyData(clientName, contractId, specialty, provider);
-        return result;
-    }
-
-    async getRiskOfAuditRegionData(
-        clientName: string,
-        contractId: string,
-        region: string,
-        provider: string,
-    ): Promise<any> {
-        const result = await this.profileRepository.getRiskOfAuditRegionData(clientName, contractId, region, provider);
         return result;
     }
 
@@ -86,40 +70,19 @@ export class ProfileService {
         contractId: string,
         providerSpecialty: string,
         region: string,
-        providerState: string,
+        providerState: string, 
+        isPCP: string, 
+        isSpecialist: string
     ): Promise<any> {
         const result = await this.profileRepository.getContractPotentialRevenueTableData(
             clientName,
             contractId,
             providerSpecialty,
             region,
-            providerState,
+            providerState, 
+            isPCP, 
+            isSpecialist
         );
-        return result;
-    }
-
-    async getPotentialRevenueSpecialtyData(
-        clientName: string,
-        contractId: string,
-        specialty: string,
-        provider: string,
-    ): Promise<any> {
-        const result = await this.profileRepository.getPotentialRevenueSpecialtyData(
-            clientName,
-            contractId,
-            specialty,
-            provider,
-        );
-        return result;
-    }
-
-    async getPotentialRevenueRegionData(
-        clientName: string,
-        contractId: string,
-        region: string,
-        provider: string,
-    ): Promise<any> {
-        const result = await this.profileRepository.getPotentialRevenueRegionData(clientName, contractId, region, provider);
         return result;
     }
 
@@ -216,6 +179,28 @@ export class ProfileService {
         icdCode: string,
         page: number): Promise<any> {
         const result = await this.profileRepository.getOneAudIcd(
+            clientName,
+            contractId,
+            providerSpecialty,
+            region,
+            providerState,
+            year,
+            icdCode,
+            page
+        );
+        return result;
+    }
+
+    async getOneIcdfromAllNetworks(
+        clientName: string,
+        contractId: string,
+        providerSpecialty: string,
+        region: string,
+        providerState: string,
+        year: string,
+        icdCode: string,
+        page: number): Promise<any> {
+        const result = await this.profileRepository.getOneIcdfromAllNetworks(
             clientName,
             contractId,
             providerSpecialty,

@@ -6,7 +6,7 @@ import { BaseEntity } from './base/base.entity';
 /**
  * A IcdNpiNetwork.
  */
-@Entity('icd_npi_network')
+@Entity('temp_icd_npi_network')
 export class IcdNpiNetwork extends BaseEntity  {
 
 

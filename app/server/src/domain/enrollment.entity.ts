@@ -8,7 +8,7 @@ import { BaseEntity } from './base/base.entity';
 /**
  * A Enrollment.
  */
-@Entity('enrollment')
+@Entity('temp_enrollment')
 export class Enrollment extends BaseEntity  {
 
 

@@ -5,7 +5,7 @@ import { BaseEntity } from './base/base.entity';
 /**
  * A Taxonomy.
  */
-@Entity('taxonomy')
+@Entity('temp_taxonomy')
 export class Taxonomy extends BaseEntity {
     @Column({ type: 'bigint', name: 'npi' })
     npi: number;

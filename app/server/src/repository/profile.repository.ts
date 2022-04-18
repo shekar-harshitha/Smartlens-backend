@@ -3,33 +3,46 @@ import { Profile } from '../domain/profile.entity';
 
 @EntityRepository(Profile)
 export class ProfileRepository extends Repository<Profile> {
-    findByClient(clientName: string) {
-        return this.createQueryBuilder('profile')
-            .select('profile.contract_id as contractId, profile.contract_name as contractName')
-            .where('profile.contract_org like :clientName', { clientName: clientName })
-            .andWhere(`profile.plan_type != 'FFS'`)
-            .andWhere('profile.contract_id is not null')
-            .andWhere('profile.contract_name is not null')
-            .distinctOn(['profile.contract_id'])
-            .getRawMany();
+
+    findDistinctContractsByClient(clientName) {
+        return this.query(
+            `SELECT DISTINCT ON (contract_id) contract_id as contractId, contract_name as contractName from profile_v6 inner join specialty_v6 as specialty on "specialtyId" = specialty.id
+                where contract_org = $1 
+                and specialty.acceptable = true
+                and corrected_hcc = true
+                and contract_id is not null
+                and contract_name is not null`
+            , [clientName]
+        )
+    }
+
+    findDistinctContractsByClientUsingView(clientName) {
+        return this.query(
+            `SELECT contract_id as contractId, contract_name as contractName from view_client_contracts
+                where contract_org = $1 `
+            , [clientName]
+        )
     }
 
     findAllClients() {
-        return this.createQueryBuilder('profile')
-            .select('profile.contract_org as contractOrg')
-            .where('profile.contract_org IS NOT NULL')
-            .distinctOn(['profile.contract_org'])
-            .getRawMany();
+        return this.query(
+            `SELECT DISTINCT ON (contract_org) contract_org as contractOrg from profile_v6 
+                inner join specialty_v6 as specialty on "specialtyId" = specialty.id
+                WHERE specialty.acceptable = true
+                AND contract_org IS NOT NULL`
+            , []
+        )
     }
 
     findDistinctContracts() {
-        return this.createQueryBuilder('profile')
-            .select("profile.contract_id, profile.contract_name,  profile.plan_type")
-            .where(`profile.plan_type != 'FFS'`)
-            .andWhere('profile.contract_id is not null')
-            .andWhere('profile.contract_name is not null')
-            .distinctOn(['profile.contract_name'])
-            .getRawMany();
+        return this.query(
+            `SELECT DISTINCT ON (contract_name) contract_name, contract_id, plan_type from profile_v6 
+                inner join specialty_v6 as specialty on "specialtyId" = specialty.id
+                WHERE specialty.acceptable = true
+                AND contract_id is not null
+                AND contract_name is not null`
+            , []
+        )
     }
 
     findAdminRafScores(contractOrg: string, isPCP: string, isSpecialist: string) {
@@ -61,10 +74,16 @@ export class ProfileRepository extends Repository<Profile> {
         ,
         (select sum_patients
          , average_pat_count as avg_pat_count
-             from view_calc_patient_stats
+             from (
+                SELECT sum(totpat.sum_patients) OVER (PARTITION BY totpat.contract_org) AS sum_patients,
+                totpat.average_pat_count,
+                totpat.cont_average_pat_count,
+                totpat.sum_patients AS cont_sum_patients,
+                totpat.contract_org,
+                totpat.contract_id
+               FROM view_calc_patient_stats
              where contract_org = $1
-            and ($2::text is null or is_pcp = $2::boolean)
-            and ($3::text is null or is_specialist = $3::boolean)) totpat
+            ) totpat
         ,
         (select sum(distinct provider_count) as provider_count
          , avg_raf
@@ -210,8 +229,12 @@ export class ProfileRepository extends Repository<Profile> {
 
     findAvgHccScores(clientName, isPCP: string, isSpecialist: string) {
         return this.query(
-            `SELECT AVG_HCC_SCORE FROM profile_v6 inner join specialty_v6 as specialty on "specialtyId" = specialty.id
+            `SELECT AVG_HCC_SCORE FROM profile_v6 profile inner join specialty_v6 as specialty on "specialtyId" = specialty.id
                 where contract_org = $1 
+                and specialty.acceptable = true
+                and corrected_hcc = true
+                AND provider_specialty IS NOT NULL 
+                AND "specialtyId" IS NOT NULL
                 and ($2::text is null or specialty."isPcp" = $2::boolean)
                 and ($3::text is null or specialty."isSpecialist" = $3::boolean)
                 ORDER BY avg_hcc_score desc`
@@ -219,37 +242,15 @@ export class ProfileRepository extends Repository<Profile> {
         )
     }
 
-    getRiskOfAuditSpecialtyData(clientName: string, contractId: string, specialty: string, provider: string) {
+    findAvgHccScoresUsingView(clientName, isPCP: string, isSpecialist: string) {
         return this.query(
-            `
-            select
-                Zscores.provider_npi as provider_npi
-                , upper(Zscores.provider_name) as provider_name
-                , Zscores.avg_hcc_score as avg_hcc_score
-                , upper(Zscores.provider_specialty) as provider_specialty
-                , upper(Zscores.provider_state) as provider_state
-                , ((avg_hcc_score - mean)/stddev) as netZScore
-                , ((avg_hcc_score - glavg)/glstddevpop) as globZScore
-                , Zscores.mean as mean
-                , Zscores.stddev as stddev
-                , upper(Zscores.region) as region
-                , Zscores.pct_rank
-                from
-                    (select *
-                    , avg(hcc_mean) over () as mean
-                    , avg(stddevpop) over () as stddev
-                    , hcc_score as avg_hcc_score
-                    from view_zscore_specialty
-                    where contract_org = $1
-                    and ($2::text is null or contract_id = $2::text)
-                    and ($3::text is null or provider_specialty = $3::text)
-                    ) Zscores
-                where pct_rank >= 0.75
-                and ($4::text is null or upper(provider_name) like $4::text)
-                order by hcc_score desc
-            `,
-            [clientName, contractId, specialty, provider ]
-        );  
+            `SELECT AVG_HCC_SCORE FROM view_avg_hcc_scores 
+                where contract_org = $1 
+                and ($2::text is null or is_pcp = $2::boolean)
+                and ($3::text is null or is_specialist = $3::boolean)
+                ORDER BY avg_hcc_score desc`
+            , [clientName, isPCP, isSpecialist]
+        )
     }
 
     getContractRiskOfAuditTableData(
@@ -258,6 +259,8 @@ export class ProfileRepository extends Repository<Profile> {
         providerSpecialty: string,
         region: string,
         providerState: string,
+        isPCP: string, 
+        isSpecialist: string
     ) {
         return this.query(
             `select e.*
@@ -288,6 +291,8 @@ export class ProfileRepository extends Repository<Profile> {
                             and ($3::text is null or provider_specialty = $3::text)
                             and ($4::text is null or region = $4::text)
                             and ($5::text is null or provider_state = $5::text)
+                            and ($6::text is null or is_pcp = $6::boolean)
+                            and ($7::text is null or is_specialist = $7::boolean)
                         ) b
                         where b.stddev != 0
                         and b.glstddevpop != 0
@@ -298,73 +303,7 @@ export class ProfileRepository extends Repository<Profile> {
             ) e
             order by avg_hcc_score desc
             `,
-            [clientName, contractId, providerSpecialty, region, providerState]
-        );  
-    }
-
-    getRiskOfAuditRegionData(clientName: string, contractId: string, region: string, provider: string) {
-        return this.query(
-            `
-            select
-                Zscores.provider_npi as provider_npi
-                , upper(Zscores.provider_name) as provider_name
-                , Zscores.avg_hcc_score as avg_hcc_score
-                , upper(Zscores.provider_specialty) as provider_specialty
-                , upper(Zscores.provider_state) as provider_state
-                , ((avg_hcc_score - mean)/stddev) as netZScore
-                , ((avg_hcc_score - glavg)/glstddevpop) as globZScore
-                , Zscores.mean as mean
-                , Zscores.stddev as stddev
-                , upper(Zscores.region) as region
-                , Zscores.pct_rank
-                from
-                    (select *
-                    , avg(hcc_mean) over () as mean
-                    , avg(stddevpop) over () as stddev
-                    , hcc_score as avg_hcc_score
-                    from view_zscore_region
-                    where contract_org = $1
-                    and ($2::text is null or contract_id = $2::text)
-                    and ($3::text is null or region = $3::text)
-                    ) Zscores
-                where pct_rank >= 0.75
-                and ($4::text is null or upper(provider_name) like $4::text)
-                order by hcc_score desc
-            `,
-            [clientName, contractId, region, provider ]
-        );  
-    }
-
-    getRiskOfAuditStateData(clientName: string, contractId: string, state: string, provider: string) {
-        return this.query(
-            `
-            select
-                Zscores.provider_npi as provider_npi
-                , Zscores.provider_name as provider_name
-                , Zscores.avg_hcc_score as avg_hcc_score
-                , Zscores.provider_specialty as provider_specialty
-                , Zscores.provider_state as provider_state
-                , ((avg_hcc_score - mean)/stddev) as netZScore
-                , ((avg_hcc_score - glavg)/glstddevpop) as globZScore
-                , Zscores.mean as mean
-                , Zscores.stddev as stddev
-                , Zscores.region as region
-                , Zscores.pct_rank
-                from
-                    (select *
-                    , avg(hcc_mean) over () as mean
-                    , avg(stddevpop) over () as stddev
-                    , hcc_score as avg_hcc_score
-                    from view_zscore_state
-                    where contract_org = $1
-                    and ($2::text is null or contract_id = $2::text)
-                    and ($3::text is null or provider_state = $3::text)
-                    ) Zscores
-                where pct_rank >= 0.75
-                and ($4::text is null or upper(provider_name) like $4::text)
-                order by hcc_score desc
-            `,
-            [clientName, contractId, state, provider ]
+            [clientName, contractId, providerSpecialty, region, providerState, isPCP, isSpecialist]
         );  
     }
 
@@ -374,6 +313,8 @@ export class ProfileRepository extends Repository<Profile> {
         providerSpecialty: string,
         region: string,
         providerState: string,
+        isPCP: string, 
+        isSpecialist: string
     ) {
         return this.query(
             `
@@ -405,6 +346,8 @@ export class ProfileRepository extends Repository<Profile> {
                             and ($3::text is null or provider_specialty = $3::text)
                             and ($4::text is null or region = $4::text)
                             and ($5::text is null or provider_state = $5::text)
+                            and ($6::text is null or is_pcp = $6::boolean)
+                            and ($7::text is null or is_specialist = $7::boolean)
                         ) b
                         where b.stddev != 0
                         and b.glstddevpop != 0
@@ -415,106 +358,7 @@ export class ProfileRepository extends Repository<Profile> {
             ) e
             order by avg_hcc_score desc
             `,
-            [clientName, contractId, providerSpecialty, region, providerState]
-        );  
-    }
-
-    getPotentialRevenueSpecialtyData(clientName: string, contractId: string, specialty: string, provider: string) {
-        return this.query(
-            `
-            select
-                Zscores.provider_npi as provider_npi
-                , upper(Zscores.provider_name) as provider_name
-                , Zscores.avg_hcc_score as avg_hcc_score
-                , upper(Zscores.provider_specialty) as provider_specialty
-                , upper(Zscores.provider_state) as provider_state
-                , ((avg_hcc_score - mean)/stddev) as netZScore
-                , ((avg_hcc_score - glavg)/glstddevpop) as globZScore
-                , Zscores.mean as mean
-                , Zscores.stddev as stddev
-                , upper(Zscores.region) as region
-                , Zscores.pct_rank
-                from
-                    (select *
-                    , avg(hcc_mean) over () as mean
-                    , avg(stddevpop) over () as stddev
-                    , hcc_score as avg_hcc_score
-                    from view_zscore_specialty
-                    where contract_org = $1
-                    and ($2::text is null or contract_id = $2::text)
-                    and ($3::text is null or provider_specialty = $3::text)
-                    ) Zscores
-                where pct_rank <= 0.25
-                and ($4::text is null or upper(provider_name) like $4::text)
-                order by hcc_score desc
-            `,
-            [clientName, contractId, specialty, provider ]
-        );  
-    }
-
-    getPotentialRevenueRegionData(clientName: string, contractId: string, region: string, provider: string) {
-        return this.query(
-            `
-            select
-                Zscores.provider_npi as provider_npi
-                , upper(Zscores.provider_name) as provider_name
-                , Zscores.avg_hcc_score as avg_hcc_score
-                , upper(Zscores.provider_specialty) as provider_specialty
-                , upper(Zscores.provider_state) as provider_state
-                , ((avg_hcc_score - mean)/stddev) as netZScore
-                , ((avg_hcc_score - glavg)/glstddevpop) as globZScore
-                , Zscores.mean as mean
-                , Zscores.stddev as stddev
-                , upper(Zscores.region) as region
-                , Zscores.pct_rank
-                from
-                    (select *
-                    , avg(hcc_mean) over () as mean
-                    , avg(stddevpop) over () as stddev
-                    , hcc_score as avg_hcc_score
-                    from view_zscore_region
-                    where contract_org = $1
-                    and ($2::text is null or contract_id = $2::text)
-                    and ($3::text is null or region = $3::text)
-                    ) Zscores
-                where pct_rank <= 0.25
-                and ($4::text is null or upper(provider_name) like $4::text)
-                order by hcc_score desc
-            `,
-            [clientName, contractId, region, provider ]
-        );  
-    }
-
-    getPotentialRevenueStateData(clientName: string, contractId: string, state: string, provider: string) {
-        return this.query(
-            `
-            select
-                Zscores.provider_npi as provider_npi
-                , Zscores.provider_name as provider_name
-                , Zscores.avg_hcc_score as avg_hcc_score
-                , Zscores.provider_specialty as provider_specialty
-                , Zscores.provider_state as provider_state
-                , ((avg_hcc_score - mean)/stddev) as netZScore
-                , ((avg_hcc_score - glavg)/glstddevpop) as globZScore
-                , Zscores.mean as mean
-                , Zscores.stddev as stddev
-                , Zscores.region as region
-                , Zscores.pct_rank
-                from
-                    (select *
-                    , avg(hcc_mean) over () as mean
-                    , avg(stddevpop) over () as stddev
-                    , hcc_score as avg_hcc_score
-                    from view_zscore_state
-                    where contract_org = $1
-                    and ($2::text is null or contract_id = $2::text)
-                    and ($3::text is null or provider_state = $3::text)
-                    ) Zscores
-                where pct_rank <= 0.25
-                and ($4::text is null or upper(provider_name) like $4::text)
-                order by hcc_score desc
-            `,
-            [clientName, contractId, state, provider ]
+            [clientName, contractId, providerSpecialty, region, providerState, isPCP, isSpecialist]
         );  
     }
 
@@ -590,12 +434,12 @@ export class ProfileRepository extends Repository<Profile> {
                                     select distinct diagnosis_code from medicare_model_mapping
                                     where year <= '2019')
                                 and year  <= '2019'
+                                and ($6::integer is null or year = $6::integer)
                  ) f
                 order by prov_count desc
               )g
           ) h
           where pct_rank >= 0.60
-          and ($6::integer is null or year = $6::integer)
           order by year, prov_count desc nulls last
           limit 15
           offset ${page-1} * 15
@@ -650,11 +494,11 @@ export class ProfileRepository extends Repository<Profile> {
                                 select distinct diagnosis_code from medicare_model_mapping
                                 where year <= '2019')
                               and icd.year  <= '2019'
+                              and ($6::integer is null or year = $6::integer)
                     ) b
                  ) c
              ) d
             where pct_rank >= 0.60
-            and ($6::integer is null or year = $6::integer)
             order by year, prov_count desc nulls last
             limit 15
             offset ${page-1} * 15;
@@ -704,12 +548,15 @@ export class ProfileRepository extends Repository<Profile> {
                               and ($5::text is null or provider_state = $5::text)
                               and icd.icd_code is not null
                               and icd_desc is not null
+                              and icd_code in (
+                                select distinct diagnosis_code from medicare_model_mapping
+                                where year <= '2019')
                               and icd.year <= '2019'
+                              and ($6::integer is null or year = $6::integer)
                     ) b
                  ) c
              ) d
             where pct_rank >= 0.60
-            and ($6::integer is null or year = $6::integer)
             and icd_code not in
             (select distinct icd_code
             from
@@ -762,9 +609,11 @@ export class ProfileRepository extends Repository<Profile> {
                 on e.provider_npi = icd.fk_provider_id
                 where icd.icd_code is not null
                 and icd.icd_desc is not null
+                and icd_code in (
+                    select distinct diagnosis_code from medicare_model_mapping
+                    where year <= '2019')
                 and icd.year <= '2019'
                 ) f
-            where ($6::integer is null or year = $6::integer)
             order by prov_count desc
             )g)
             order by year, prov_count desc nulls last
@@ -844,11 +693,11 @@ export class ProfileRepository extends Repository<Profile> {
                        and ($3::text is null or provider_specialty = $3::text)
                        and ($4::text is null or region = $4::text)
                        and ($5::text is null or provider_state = $5::text)
+                       and ($6::integer is null or hcc.year = $6::integer)
                 ) b
               ) c
             ) d
             where pct_rank >= 0.60
-            and ($6::integer is null or hccYear = $6::integer)
             group by hcc, hccYear
             order by hccYear, hcc nulls last
             limit 15
@@ -926,12 +775,12 @@ export class ProfileRepository extends Repository<Profile> {
                                     select distinct diagnosis_code from medicare_model_mapping
                                     where year <= '2019')
                                 and year  <= '2019'
+                                and ($6::integer is null or year = $6::integer)
                  ) f
                 order by prov_count desc
               )g
           ) h
           where pct_rank >= 0.60
-          and ($6::integer is null or year = $6::integer)
           and icd_code = '${icdCode}'
           order by year, prov_count desc nulls last
           limit 15
@@ -939,5 +788,62 @@ export class ProfileRepository extends Repository<Profile> {
           `,
           [clientName, contractId, providerSpecialty, region, providerState, year]
         ); 
+    }
+
+    getOneIcdfromAllNetworks(
+        clientName: string,
+        contractId: string,
+        providerSpecialty: string,
+        providerState: string,
+        region: string,
+        year: string,
+        icdCode: string,
+        page: number
+    ) {
+        return this.query(
+            `select *, count(*) over () as total
+            from
+            (select *
+              , percent_rank() over (order by prov_count) as pct_rank
+            from
+                (select *
+                ,bene_cnt as prov_bene_count
+                ,count(provider_npi) over (partition by icd_code) prov_count
+                from
+                    (select distinct provider_npi,
+                                  provider_name,
+                                  provider_specialty,
+                                  provider_state,
+                                  region,
+                                  icd.year,
+                                  icd.icd_code,
+                                  icd.icd_desc,
+                                  icd.bene_cnt
+                      from view_zscores a
+                      JOIN icd_npi_network icd
+                              on a.provider_npi = icd.fk_provider_id
+                              where contract_org = $1
+                               and ($2::text is null or contract_id = $2::text)
+                              and ($3::text is null or provider_specialty = $3::text)
+                              and ($4::text is null or region = $4::text)
+                              and ($5::text is null or provider_state = $5::text)
+                              and icd.icd_code is not null
+                              and icd_desc is not null
+                              and icd_code in (
+                                select distinct diagnosis_code from medicare_model_mapping
+                                where year <= '2019')
+                              and icd.year  <= '2019'
+                              and ($6::integer is null or year = $6::integer)
+                    ) b
+                 ) c
+             ) d
+            where pct_rank >= 0.60
+            and icd_code = '${icdCode}'
+            order by year, prov_count desc nulls last
+            limit 15
+            offset ${page-1} * 15;
+            `
+            ,[clientName, contractId, providerSpecialty, region, providerState, year]
+        )
     }
 }
