@@ -440,7 +440,7 @@ export class ProfileRepository extends Repository<Profile> {
               )g
           ) h
           where pct_rank >= 0.60
-          order by year, prov_count desc nulls last
+          order by year desc, prov_count desc nulls last
           limit 15
           offset ${page-1} * 15
           `,
@@ -499,7 +499,7 @@ export class ProfileRepository extends Repository<Profile> {
                  ) c
              ) d
             where pct_rank >= 0.60
-            order by year, prov_count desc nulls last
+            order by year desc, prov_count desc nulls last
             limit 15
             offset ${page-1} * 15;
             `
@@ -616,7 +616,7 @@ export class ProfileRepository extends Repository<Profile> {
                 ) f
             order by prov_count desc
             )g)
-            order by year, prov_count desc nulls last
+            order by year desc, prov_count desc nulls last
             limit 15
             offset ${page-1} * 15`,
             [clientName, contractId, providerSpecialty, region, providerState, year]
@@ -699,7 +699,7 @@ export class ProfileRepository extends Repository<Profile> {
             ) d
             where pct_rank >= 0.60
             group by hcc, hccYear
-            order by hccYear, hcc nulls last
+            order by hccYear desc, hcc nulls last
             limit 15
             offset ${page-1} * 15`,
             [clientName, contractId, providerSpecialty, region, providerState, year]
@@ -782,7 +782,7 @@ export class ProfileRepository extends Repository<Profile> {
           ) h
           where pct_rank >= 0.60
           and icd_code = '${icdCode}'
-          order by year, prov_count desc nulls last
+          order by year desc, prov_count desc nulls last
           limit 15
           offset ${page-1} * 15
           `,
@@ -839,7 +839,7 @@ export class ProfileRepository extends Repository<Profile> {
              ) d
             where pct_rank >= 0.60
             and icd_code = '${icdCode}'
-            order by year, prov_count desc nulls last
+            order by year desc, prov_count desc nulls last
             limit 15
             offset ${page-1} * 15;
             `
