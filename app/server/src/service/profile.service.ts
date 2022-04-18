@@ -49,7 +49,9 @@ export class ProfileService {
         contractId: string,
         providerSpecialty: string,
         region: string,
-        providerState: string,
+        providerState: string, 
+        isPCP: string, 
+        isSpecialist: string
     ): Promise<any> {
         const result = await this.profileRepository.getContractRiskOfAuditTableData(
             clientName,
@@ -57,27 +59,9 @@ export class ProfileService {
             providerSpecialty,
             region,
             providerState,
+            isPCP,
+            isSpecialist
         );
-        return result;
-    }
-
-    async getRiskOfAuditSpecialtyData(
-        clientName: string,
-        contractId: string,
-        specialty: string,
-        provider: string,
-    ): Promise<any> {
-        const result = await this.profileRepository.getRiskOfAuditSpecialtyData(clientName, contractId, specialty, provider);
-        return result;
-    }
-
-    async getRiskOfAuditRegionData(
-        clientName: string,
-        contractId: string,
-        region: string,
-        provider: string,
-    ): Promise<any> {
-        const result = await this.profileRepository.getRiskOfAuditRegionData(clientName, contractId, region, provider);
         return result;
     }
 
@@ -86,40 +70,19 @@ export class ProfileService {
         contractId: string,
         providerSpecialty: string,
         region: string,
-        providerState: string,
+        providerState: string, 
+        isPCP: string, 
+        isSpecialist: string
     ): Promise<any> {
         const result = await this.profileRepository.getContractPotentialRevenueTableData(
             clientName,
             contractId,
             providerSpecialty,
             region,
-            providerState,
+            providerState, 
+            isPCP, 
+            isSpecialist
         );
-        return result;
-    }
-
-    async getPotentialRevenueSpecialtyData(
-        clientName: string,
-        contractId: string,
-        specialty: string,
-        provider: string,
-    ): Promise<any> {
-        const result = await this.profileRepository.getPotentialRevenueSpecialtyData(
-            clientName,
-            contractId,
-            specialty,
-            provider,
-        );
-        return result;
-    }
-
-    async getPotentialRevenueRegionData(
-        clientName: string,
-        contractId: string,
-        region: string,
-        provider: string,
-    ): Promise<any> {
-        const result = await this.profileRepository.getPotentialRevenueRegionData(clientName, contractId, region, provider);
         return result;
     }
 
