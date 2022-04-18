@@ -5,7 +5,7 @@ import { BaseEntity } from './base/base.entity';
 /**
  * An EgmNpiNetwork.
  */
-@Entity('egm_npi_network')
+@Entity('temp_egm_npi_network')
 export class EgmNpiNetwork extends BaseEntity {
     @Column({ type: 'bigint', name: 'fk_provider_id', nullable: true })
     fkProviderId: number;
