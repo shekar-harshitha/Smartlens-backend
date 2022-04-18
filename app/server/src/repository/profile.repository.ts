@@ -789,6 +789,7 @@ export class ProfileRepository extends Repository<Profile> {
             , max(hcc_v23) hcc_v23
             , max(hcc_v24) hcc_v24
             , max(pct_rank) pct_rank
+            , max(description) description
             , count(*) over () as total
             from
             (select *
@@ -817,6 +818,7 @@ export class ProfileRepository extends Repository<Profile> {
             else 0
             end as hcc_v24
             ,hccYear
+            ,description
             from
                 (select distinct provider_npi,
                               icd.bene_cnt,
@@ -824,7 +826,8 @@ export class ProfileRepository extends Repository<Profile> {
                                hcc.hcc_v22,
                                hcc.hcc_v23,
                                hcc.hcc_v24,
-                               hcc.year as hccYear
+                               hcc.year as hccYear,
+                               hcc.hcc_description as description
                   from view_zscores a
                   JOIN icd_npi_network icd
                       on a.provider_npi = icd.fk_provider_id
