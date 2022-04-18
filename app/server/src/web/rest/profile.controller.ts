@@ -59,15 +59,14 @@ export class ProfileController {
       return await this.profileService.getDistinctContracts();
     }
     
-    @Get('/client')
+    @Get('/contracts/client')
     @Roles(RoleType.USER)
     @ApiResponse({
         status: 200,
-        description: 'The found records',
-        type: ProfileDTO,
+        description: 'The Contract IDs and Names'
     })
-    async findByClient(@Req() req: Request): Promise<ProfileDTO[]> {
-        return await this.profileService.findByClient(req.query.contractName);
+    async findDistinctContractsByClient(@Req() req: Request): Promise<any[]> {
+        return await this.profileService.findDistinctContractsByClient(req.query.contractName);
     }
 
     @Get('/admin/scores')

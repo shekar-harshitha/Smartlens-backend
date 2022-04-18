@@ -3,33 +3,38 @@ import { Profile } from '../domain/profile.entity';
 
 @EntityRepository(Profile)
 export class ProfileRepository extends Repository<Profile> {
-    findByClient(clientName: string) {
-        return this.createQueryBuilder('profile')
-            .select('profile.contract_id as contractId, profile.contract_name as contractName')
-            .where('profile.contract_org like :clientName', { clientName: clientName })
-            .andWhere(`profile.plan_type != 'FFS'`)
-            .andWhere('profile.contract_id is not null')
-            .andWhere('profile.contract_name is not null')
-            .distinctOn(['profile.contract_id'])
-            .getRawMany();
+
+    findDistinctContractsByClient(clientName) {
+        return this.query(
+            `SELECT DISTINCT ON (contract_id) contract_id as contractId, contract_name as contractName from profile_v6 inner join specialty_v6 as specialty on "specialtyId" = specialty.id
+                where contract_org = $1 
+                and specialty.acceptable = true
+                and corrected_hcc = true
+                and contract_id is not null
+                and contract_name is not null`
+            , [clientName]
+        )
     }
 
     findAllClients() {
-        return this.createQueryBuilder('profile')
-            .select('profile.contract_org as contractOrg')
-            .where('profile.contract_org IS NOT NULL')
-            .distinctOn(['profile.contract_org'])
-            .getRawMany();
+        return this.query(
+            `SELECT DISTINCT ON (contract_org) contract_org as contractOrg from profile_v6 
+                inner join specialty_v6 as specialty on "specialtyId" = specialty.id
+                WHERE specialty.acceptable = true
+                AND contract_org IS NOT NULL`
+            , []
+        )
     }
 
     findDistinctContracts() {
-        return this.createQueryBuilder('profile')
-            .select("profile.contract_id, profile.contract_name,  profile.plan_type")
-            .where(`profile.plan_type != 'FFS'`)
-            .andWhere('profile.contract_id is not null')
-            .andWhere('profile.contract_name is not null')
-            .distinctOn(['profile.contract_name'])
-            .getRawMany();
+        return this.query(
+            `SELECT DISTINCT ON (contract_name) contract_name, contract_id, plan_type from profile_v6 
+                inner join specialty_v6 as specialty on "specialtyId" = specialty.id
+                WHERE specialty.acceptable = true
+                AND contract_id is not null
+                AND contract_name is not null`
+            , []
+        )
     }
 
     findAdminRafScores(contractOrg: string, isPCP: string, isSpecialist: string) {
@@ -61,10 +66,37 @@ export class ProfileRepository extends Repository<Profile> {
         ,
         (select sum_patients
          , average_pat_count as avg_pat_count
-             from view_calc_patient_stats
+             from (
+                SELECT sum(totpat.sum_patients) OVER (PARTITION BY totpat.contract_org) AS sum_patients,
+                totpat.average_pat_count,
+                totpat.cont_average_pat_count,
+                totpat.sum_patients AS cont_sum_patients,
+                totpat.contract_org,
+                totpat.contract_id
+               FROM ( SELECT sum(DISTINCT avgenr.avg_enrollment) AS sum_patients,
+                        avgenr.contract_id,
+                        avgenr.average_pat_count,
+                        avgenr.cont_average_pat_count,
+                        avgenr.contract_org
+                       FROM ( SELECT pl.contract_id,
+                                a.contract_org,
+                                avg(pl.enrollment) OVER (PARTITION BY pl.county, a.contract_id) AS avg_enrollment,
+                                avg(pl.enrollment) OVER (PARTITION BY a.contract_id) AS cont_average_pat_count,
+                                avg(pl.enrollment) OVER (PARTITION BY a.contract_org) AS average_pat_count,
+                                pl.county
+                               FROM plan_enrollment pl
+                                 JOIN ( SELECT profile.contract_id,
+                                        profile.contract_org,
+                                       FROM profile_v6 profile
+                                       JOIN specialty_v6 specialty ON profile."specialtyId" = specialty.id
+                                      WHERE specialty.acceptable = true AND profile.corrected_hcc = true
+                                      and ($2::text is null or is_pcp = $2::boolean)
+                                      and ($3::text is null or is_specialist = $3::boolean)
+                                      GROUP BY profile.contract_org, profile.contract_id) a ON pl.contract_id::text = a.contract_id::text) avgenr
+                      GROUP BY avgenr.contract_id, avgenr.average_pat_count, avgenr.contract_org, avgenr.cont_average_pat_count, avgenr.is_pcp, avgenr.is_specialist) totpat;
+             )
              where contract_org = $1
-            and ($2::text is null or is_pcp = $2::boolean)
-            and ($3::text is null or is_specialist = $3::boolean)) totpat
+            ) totpat
         ,
         (select sum(distinct provider_count) as provider_count
          , avg_raf
@@ -212,6 +244,8 @@ export class ProfileRepository extends Repository<Profile> {
         return this.query(
             `SELECT AVG_HCC_SCORE FROM profile_v6 inner join specialty_v6 as specialty on "specialtyId" = specialty.id
                 where contract_org = $1 
+                and specialty.acceptable = true
+                and corrected_hcc = true
                 and ($2::text is null or specialty."isPcp" = $2::boolean)
                 and ($3::text is null or specialty."isSpecialist" = $3::boolean)
                 ORDER BY avg_hcc_score desc`

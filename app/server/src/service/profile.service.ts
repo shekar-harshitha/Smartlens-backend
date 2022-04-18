@@ -24,8 +24,8 @@ export class ProfileService {
         return resultList;
     }
 
-    async findByClient(clientName: string): Promise<ProfileDTO[]> {
-        const resultList = await this.profileRepository.findByClient(clientName);
+    async findDistinctContractsByClient(clientName: string): Promise<any[]> {
+        const resultList = await this.profileRepository.findDistinctContractsByClient(clientName);
         return resultList;
     }
 
