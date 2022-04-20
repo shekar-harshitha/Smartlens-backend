@@ -227,17 +227,60 @@ export class ProfileRepository extends Repository<Profile> {
         );  
     }
 
-    findAvgHccScores(clientName, isPCP: string, isSpecialist: string) {
+    findAvgHccScores(clientName: string, isPCP: string, isSpecialist: string) {
         return this.query(
-            `SELECT AVG_HCC_SCORE FROM profile_v6 profile inner join specialty_v6 as specialty on "specialtyId" = specialty.id
-                where contract_org = $1 
-                and specialty.acceptable = true
-                and corrected_hcc = true
-                AND provider_specialty IS NOT NULL 
-                AND "specialtyId" IS NOT NULL
-                and ($2::text is null or specialty."isPcp" = $2::boolean)
-                and ($3::text is null or specialty."isSpecialist" = $3::boolean)
-                ORDER BY avg_hcc_score desc`
+            `select avg_aud.*, netZScores.*
+            from
+            (
+                select avg(netZScore) over () as avg_score
+                from
+                (
+                    select c.*
+                        ,percent_rank () over (order by netZScore) as pct_rank
+                    from
+                    (
+                        select b.*
+                    ,((avg_hcc_score - mean)/stddev) as netZScore
+                        from
+                        (
+                            select *
+                                , avg(avg_hcc_score) OVER (partition by provider_specialty) AS mean
+                                , stddev_pop(avg_hcc_score) OVER (partition by provider_specialty) AS stddev
+                            from
+                            view_zscores a
+                            where contract_org = $1
+                            and ($2::text is null or is_pcp = $2::boolean)
+                            and ($3::text is null or is_specialist = $3::boolean)
+                        ) b
+                        where b.stddev != 0
+                        order by netZScore
+                    ) c
+                ) d
+                where pct_rank >= 0.75
+                limit 1
+            ) avg_aud
+            ,
+            (
+                select c.*
+                from
+                (
+                    select ((avg_hcc_score - mean)/stddev) as netZScore
+                    from
+                    (
+                        select avg_hcc_score
+                            , avg(avg_hcc_score) OVER (partition by provider_specialty) AS mean
+                            , stddev_pop(avg_hcc_score) OVER (partition by provider_specialty) AS stddev
+                        from
+                        view_zscores a
+                        where contract_org = $1
+                        and ($2::text is null or is_pcp = $2::boolean)
+                        and ($3::text is null or is_specialist = $3::boolean)
+                    ) b
+                    where b.stddev != 0
+                    order by netZScore
+                ) c
+                order by netZScore desc
+            ) netZScores`
             , [clientName, isPCP, isSpecialist]
         )
     }
