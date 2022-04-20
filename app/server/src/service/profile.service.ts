@@ -40,7 +40,7 @@ export class ProfileService {
     }
 
     async findAvgHccScores(clientName: string, isPCP: string, isSpecialist: string): Promise<any[]> {
-        const resultList = await this.profileRepository.findAvgHccScoresUsingView(clientName, isPCP, isSpecialist);
+        const resultList = await this.profileRepository.findAvgHccScores(clientName, isPCP, isSpecialist);
         return resultList;
     }
 
