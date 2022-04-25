@@ -247,6 +247,40 @@ export class ProfileController {
           , req.query.page)
       }
 
+    @Get('/reports/overlap/provider')
+    @Roles(RoleType.USER)
+    @ApiResponse({
+        status: 200,
+        description: 'Get Unique Providers in Top 25%',
+    })
+    async getProvOverlap(@Req() req: Request): Promise<any[]>{
+        return await this.profileService.getProvOverlap(req.query.clientName
+        , req.query.contractId
+        , req.query.specialty
+        , req.query.region
+        , req.query.state
+        , req.query.year
+        , req.query.page )
+    }
+
+    @Get('/reports/overlap/provider/icds')
+    @Roles(RoleType.USER)
+    @ApiResponse({
+        status: 200,
+        description: `Get Overlapping ICDs for Provider in
+        other healthplans`,
+    })
+    async getProvOverlapIcds(@Req() req: Request): Promise<any[]>{
+        return await this.profileService.getProvOverlapIcds(req.query.clientName
+        , req.query.contractId
+        , req.query.specialty
+        , req.query.region
+        , req.query.state
+        , req.query.year
+        , req.query.providerNpi
+        , req.query.page )
+    }
+
     @Get('/client/all')
     @Roles(RoleType.ADMIN)
     @ApiResponse({

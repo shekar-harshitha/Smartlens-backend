@@ -213,6 +213,48 @@ export class ProfileService {
         return result;
     }
 
+    async getProvOverlap(
+        clientName: string,
+        contractId: string,
+        providerSpecialty: string,
+        region: string,
+        providerState: string,
+        year: string,
+        page: number): Promise<any> {
+        const result = await this.profileRepository.getProvOverlap(
+            clientName,
+            contractId,
+            providerSpecialty,
+            region,
+            providerState,
+            year,
+            page
+        );
+        return result;
+    }
+
+    async getProvOverlapIcds(
+        clientName: string,
+        contractId: string,
+        providerSpecialty: string,
+        region: string,
+        providerState: string,
+        year: string,
+        providerNpi: string,
+        page: number): Promise<any> {
+        const result = await this.profileRepository.getProvOverlapIcds(
+            clientName,
+            contractId,
+            providerSpecialty,
+            region,
+            providerState,
+            year,
+            providerNpi,
+            page
+        );
+        return result;
+    }
+
     async findAllClients(): Promise<ProfileDTO[]> {
         const resultList = await this.profileRepository.findAllClients();
         return resultList;
