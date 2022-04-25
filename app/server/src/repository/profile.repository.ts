@@ -116,7 +116,7 @@ export class ProfileRepository extends Repository<Profile> {
             , sum(suspect_raf_revenue) over () - sum(current_raf_revenue) over () as rev_diff
             from
             (
-               select aud.*, rev.*, patients.*
+               select aud.*, rev.*, patients.*, client_contracts_and_providers.*
                  , 750 * rev.total_patients * 10.5 * rev_current_raf_score as current_raf_revenue
                  , 750 * rev.total_patients * 10.5 * rev_suspected_raf_score as suspect_raf_revenue
                from
@@ -206,13 +206,11 @@ export class ProfileRepository extends Repository<Profile> {
                ) rev
                ,
                (
-                   select distinct c.pat_count as avg_pat_count, c.tot_patients as sum_patients, c.providers as provider_count, c.contracts as num_contracts
+                   select distinct c.pat_count as avg_pat_count, c.tot_patients as sum_patients
                        from
                        (select b.*
                            ,avg(avg_pat_count) over () as pat_count
                            ,sum(sum_patients) over () as tot_patients
-                           ,sum(provider_count) over () as providers
-                           ,sum(num_contracts) over () as contracts
                        from
                            view_patients b
                            where contract_org = $1
@@ -220,7 +218,17 @@ export class ProfileRepository extends Repository<Profile> {
                            and ($3::text is null or is_pcp = $3::boolean)
                            and ($4::text is null or is_specialist = $4::boolean)
                         ) c
-               ) patients
+               ) patients,
+               (
+                SELECT 
+                    count(DISTINCT provider_npi) AS provider_count,
+                    count(DISTINCT contract_id) AS num_contracts
+                FROM view_client_contracts_and_providers
+                WHERE contract_org = $1
+                AND ($2::text is null or contract_id = $2::text)
+                AND ($3::text is null or is_pcp = $3::boolean)
+                AND ($4::text is null or is_specialist = $4::boolean)
+               )client_contracts_and_providers 
             )dash
             `,
             [clientName, contractId, isPCP, isSpecialist]
