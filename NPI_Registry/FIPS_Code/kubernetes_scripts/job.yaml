@@ -38,11 +38,11 @@ spec:
                 key: API_KEY
         resources:
           limits:
-            memory: "2Gi"
-            cpu: "1"
+            memory: "3Gi"
+            cpu: "2"
           requests:
-            memory: "1Gi"
-            cpu: "1"
+            memory: "3Gi"
+            cpu: "2"
         livenessProbe:
           exec:
             command:
