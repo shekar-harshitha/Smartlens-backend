@@ -162,6 +162,7 @@ export class ProfileController {
         , req.query.region
         , req.query.state
         , req.query.year
+        , req.query.providerNpi
         , req.query.page)
     }
 

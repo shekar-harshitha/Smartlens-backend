@@ -3951,6 +3951,14 @@
             }
           },
           {
+            "name": "providerNpi",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "required": true,
@@ -4147,6 +4155,7 @@
             "integration.request.querystring.region": "method.request.querystring.region",
             "integration.request.querystring.state": "method.request.querystring.state",
             "integration.request.querystring.year": "method.request.querystring.year",
+            "integration.request.querystring.providerNpi": "method.request.querystring.providerNpi",
             "integration.request.querystring.page": "method.request.querystring.page"
           },
           "passthroughBehavior": "when_no_match",

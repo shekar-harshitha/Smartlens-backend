@@ -446,6 +446,7 @@ export class ProfileRepository extends Repository<Profile> {
         providerState: string,
         region: string,
         year: string,
+        providerNpi: string,
         page: number) {
         return this.query(
           `select *, count(*) over () as total
@@ -491,13 +492,14 @@ export class ProfileRepository extends Repository<Profile> {
                  ) f
                 order by prov_count desc
               )g
+              where ($7::bigint is null or provider_npi = $7::bigint)
           ) h
           where pct_rank >= 0.60
           order by year desc, prov_count desc nulls last
           limit 15
           offset ${page-1} * 15
           `,
-          [clientName, contractId, providerSpecialty, region, providerState, year]
+          [clientName, contractId, providerSpecialty, region, providerState, year, providerNpi]
         ); 
     }
 
@@ -931,9 +933,11 @@ export class ProfileRepository extends Repository<Profile> {
               (select distinct icd_code
               , icd_desc
               , year
-              , sum(bene_cnt) over (partition by icd_code, icd_desc) bene_cnt 
+              , contract_org
+              , sum(bene_cnt) over (partition by icd_code, icd_desc, year) bene_cnt 
               from vw_contract_icds
-              where ($1::text is null or contract_org != $1::text) 
+              where contract_org != $1 
+              and ($6::integer is null or year = $6::integer)
               and ($7::bigint is null or provider_npi = $7::bigint)
               and icd_code not in
               (select distinct icd_code
@@ -979,7 +983,7 @@ export class ProfileRepository extends Repository<Profile> {
                 where pct_rank >= 0.60
               ) 
           ) i
-          order by year desc
+          order by year desc nulls last, contract_org nulls last
           limit 15
           offset ${page-1} * 15
           `,
