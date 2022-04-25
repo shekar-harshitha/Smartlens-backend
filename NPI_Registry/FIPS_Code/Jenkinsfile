@@ -1,7 +1,7 @@
 pipeline {
     agent any
     environment {
-        ECR_REPO    = "${env.ENV}-${env.TEAM}-smartlens-fips-code"
+        ECR_REPO    = "${env.ENV}-${env.TEAM}-smartlens-npi-registry"
         IMAGE_TAG   = "${env.BUILD_NUMBER}"
     }
     stages {
