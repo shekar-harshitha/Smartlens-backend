@@ -53,11 +53,11 @@ async function updateFipsCode(provider_npi, address) {
 //const query_limit = 200000
 // const query_offset = 300000
 // job 5
-  const query_limit = 200000
-  const query_offset = 500000
+//const query_limit = 200000
+//const query_offset = 500000
 // job 6
-// const query_limit = 200000
-// const query_offset = 700000
+  const query_limit = 200000
+  const query_offset = 700000
 // job 7
 // const query_limit = 200000
 // const query_offset = 900000
