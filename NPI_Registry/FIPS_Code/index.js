@@ -59,11 +59,11 @@ async function updateFipsCode(provider_npi, address) {
 //const query_limit = 200000
 //const query_offset = 700000
 // job 7
-  const query_limit = 200000
-  const query_offset = 900000
+//const query_limit = 200000
+//const query_offset = 900000
 // job 8
-// const query_limit = 200000
-// const query_offset = 1100000
+  const query_limit = 200000
+  const query_offset = 1100000
 
 ;(async () => {
     const { rows } = await pool.query(`select npi, address || ', '||city||' '||state as address from npi_registry_address where fips_code is null order by npi limit ${query_limit} offset ${query_offset}`)
