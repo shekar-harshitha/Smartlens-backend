@@ -286,10 +286,24 @@ export class ProfileController {
     @Roles(RoleType.USER)
     @ApiResponse({
         status: 200,
-        description: `Get FIPs Codes and Provider count`,
+        description: `Get FIPs Codes and Provider count for top 25%`,
     })
     async getAudHeatMapData(@Req() req: Request): Promise<any[]>{
         return await this.profileService.getAudHeatMapData(req.query.clientName
+        , req.query.contractId
+        , req.query.specialty
+        , req.query.region
+        , req.query.state)
+    }
+
+    @Get('/reports/heatmap/client/all')
+    @Roles(RoleType.USER)
+    @ApiResponse({
+        status: 200,
+        description: `Get FIPs Codes and Provider count`,
+    })
+    async getClientProvHeatMapData(@Req() req: Request): Promise<any[]>{
+        return await this.profileService.getClientProvHeatMapData(req.query.clientName
         , req.query.contractId
         , req.query.specialty
         , req.query.region

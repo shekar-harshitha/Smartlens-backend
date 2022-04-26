@@ -1052,4 +1052,34 @@ export class ProfileRepository extends Repository<Profile> {
             [clientName, contractId, providerSpecialty, region, providerState]
         )
     }
+
+    getClientProvHeatMapData (
+        clientName: string,
+        contractId: string,
+        providerSpecialty: string,
+        providerState: string,
+        region: string,
+    ) {
+        return this.query(
+            `select *
+            from
+            (select distinct fips_code,
+                count(provider_npi) over (partition by fips_code) prov_count
+                from
+                view_zscores a
+                JOIN npi_registry_address addr
+                on a.provider_npi = addr.npi
+                and addr.fips_code is not null
+                and addr.fips_code != '0'
+                where contract_org = $1
+                and ($2::text is null or contract_id = $2::text)
+                and ($3::text is null or provider_specialty = $3::text)
+                and ($4::text is null or region = $4::text)
+                and ($5::text is null or provider_state = $5::text)
+             ) b
+            order by prov_count desc
+            `,
+            [clientName, contractId, providerSpecialty, region, providerState]
+        )
+    }
 }
