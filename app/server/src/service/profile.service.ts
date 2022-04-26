@@ -257,6 +257,22 @@ export class ProfileService {
         return result;
     }
 
+    async getAudHeatMapData(
+        clientName: string,
+        contractId: string,
+        providerSpecialty: string,
+        region: string,
+        providerState: string): Promise<any> {
+        const result = await this.profileRepository.getAudHeatMapData(
+            clientName,
+            contractId,
+            providerSpecialty,
+            region,
+            providerState
+        );
+        return result;
+    }
+
     async findAllClients(): Promise<ProfileDTO[]> {
         const resultList = await this.profileRepository.findAllClients();
         return resultList;

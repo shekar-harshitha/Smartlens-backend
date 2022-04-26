@@ -282,6 +282,20 @@ export class ProfileController {
         , req.query.page )
     }
 
+    @Get('/reports/heatmap/auditRisk')
+    @Roles(RoleType.USER)
+    @ApiResponse({
+        status: 200,
+        description: `Get FIPs Codes and Provider count`,
+    })
+    async getAudHeatMapData(@Req() req: Request): Promise<any[]>{
+        return await this.profileService.getAudHeatMapData(req.query.clientName
+        , req.query.contractId
+        , req.query.specialty
+        , req.query.region
+        , req.query.state)
+    }
+
     @Get('/client/all')
     @Roles(RoleType.ADMIN)
     @ApiResponse({
