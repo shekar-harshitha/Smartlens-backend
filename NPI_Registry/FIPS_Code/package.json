@@ -1,0 +1,16 @@
+{
+  "name": "fips_code",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^16.0.0",
+    "geocodio-library-node": "^1.4.0",
+    "pg": "^8.7.3"
+  }
+}

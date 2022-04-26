@@ -1,0 +1,54 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: fips-code-job-<BUILD-NUMBER>
+spec:
+  template:
+    metadata:
+      labels:
+        component: fips-code-pod
+    spec:
+      containers:
+      - image: <ACCOUNT>.dkr.ecr.<REGION>.amazonaws.com/<REPO>:<TAG>
+        name: fips-code-container
+        ports:
+          - containerPort: 8080
+        env:
+          - name: POSTGRES_HOST
+            value: postgresql.<ENV>.svc.cluster.local
+          - name: POSTGRES_DB
+            valueFrom:
+              configMapKeyRef:
+                name: postgres-config
+                key: POSTGRES_DB
+          - name: POSTGRES_USER
+            valueFrom:
+              configMapKeyRef:
+                name: postgres-config
+                key: POSTGRES_DB
+          - name: POSTGRES_PASSWORD
+            valueFrom:
+              configMapKeyRef:
+                name: postgres-config
+                key: POSTGRES_PASSWORD
+          - name: API_KEY
+            valueFrom:
+              configMapKeyRef:
+                name: postgres-config
+                key: API_KEY
+        resources:
+          limits:
+            memory: "2Gi"
+            cpu: "1"
+          requests:
+            memory: "1Gi"
+            cpu: "1"
+        livenessProbe:
+          exec:
+            command:
+            - cat
+            - /home/smartlens/index.js
+          initialDelaySeconds: 10
+          periodSeconds: 5
+      restartPolicy: Never
+  backoffLimit: 5

@@ -1,9 +1,10 @@
+require('dotenv').config();
 const axios = require('axios');
 var sleep = require('sleep');
+const Geocodio = require('geocodio-library-node');
+const geocoder = new Geocodio(process.env.API_KEY);
 
 const { Pool } = require('pg')
-
-require('dotenv').config()
 
 // pools will use environment variables
 // for connection information
@@ -31,14 +32,34 @@ async function saveTaxonomyData(provider_npi, taxonomies) {
 
 // insert values into npi registry address table
 async function saveAddressData(provider_npi, address) {
-    const text = 'INSERT INTO npi_registry_address(npi, address_type, address, state, city, postal_code) VALUES($1, $2, $3, $4, $5, $6)'
+    let fips_code;
+    const text = 'INSERT INTO npi_registry_address(npi, address_type, address, state, city, postal_code, fips_code) VALUES($1, $2, $3, $4, $5, $6, $7)'
+    fips_code = await getFipsCode(address, provider_npi);
     const values = [provider_npi,
-        address.address_type, 
-        address.address_1, 
-        address.state, 
-        address.city,
-        address.postal_code]
+                address.address_type, 
+                address.address_1, 
+                address.state, 
+                address.city,
+                address.postal_code,
+                fips_code];
     await pool.query(text, values);          
+}
+
+//Fetch the FIPs Code for each address
+async function getFipsCode(address, provider_npi) {
+    let fips_code;
+    try {
+        const response = await geocoder.geocode(`${address.address_1}, ${address.city} ${address.state}`, ['census2010', 'census']);
+        if (response.results.length > 0) {
+            fips_code = response.results[response.results.length - 1].fields.census['2021'].county_fips;
+        } else {
+            console.log(`No FIPs Response for ${provider_npi}`);
+            fips_code = '0';
+        }
+    } catch (error) {
+        console.error(error);
+    }
+    return fips_code;
 }
 
 async function getProviderData(provider_npi) {

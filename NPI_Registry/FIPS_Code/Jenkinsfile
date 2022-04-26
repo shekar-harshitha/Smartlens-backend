@@ -1,0 +1,28 @@
+pipeline {
+    agent any
+    environment {
+        ECR_REPO    = "${env.ENV}-${env.TEAM}-smartlens-npi-registry"
+        IMAGE_TAG   = "${env.BUILD_NUMBER}"
+    }
+    stages {
+        stage('Build') {
+            steps {
+                sh 'ECR=$(aws ecr get-login --no-include-email --region $AWS_REGION) && $ECR'
+                sh 'docker build -t $AWS_ACCOUNT.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO:$IMAGE_TAG NPI_Registry/FIPS_Code'
+                sh 'docker push $AWS_ACCOUNT.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO:$IMAGE_TAG'
+            }
+        }
+        stage('Deploy') {
+            steps {
+            	echo "Deploying"
+				sh "sed -i 's@<ACCOUNT>@$AWS_ACCOUNT@g' NPI_Registry/FIPS_Code/kubernetes_scripts/job.yaml"
+				sh "sed -i 's@<REGION>@$AWS_REGION@g' NPI_Registry/FIPS_Code/kubernetes_scripts/job.yaml"
+				sh "sed -i 's@<REPO>@$ECR_REPO@g' NPI_Registry/FIPS_Code/kubernetes_scripts/job.yaml"
+				sh "sed -i 's@<TAG>@$IMAGE_TAG@g' NPI_Registry/FIPS_Code/kubernetes_scripts/job.yaml"
+                sh "sed -i 's@<ENV>@$ENV@g' NPI_Registry/FIPS_Code/kubernetes_scripts/job.yaml"
+                sh "sed -i 's@<BUILD-NUMBER>@$BUILD_NUMBER@g' NPI_Registry/FIPS_Code/kubernetes_scripts/job.yaml"
+                sh 'kubectl apply -f NPI_Registry/FIPS_Code/kubernetes_scripts/job.yaml -n $ENV'
+            }
+        }        
+    }
+}

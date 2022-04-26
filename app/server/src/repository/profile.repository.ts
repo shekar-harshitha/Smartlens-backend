@@ -990,4 +990,96 @@ export class ProfileRepository extends Repository<Profile> {
             [clientName, contractId, providerSpecialty, region, providerState, year, providerNpi]
         )
     }
+
+    getAudHeatMapData (
+        clientName: string,
+        contractId: string,
+        providerSpecialty: string,
+        providerState: string,
+        region: string,
+    ) {
+        return this.query(
+            `select distinct fips_code
+            , count(provider_npi) over (partition by fips_code) prov_count
+            from
+            (select distinct provider_npi,
+                    provider_name,
+                    provider_specialty,
+                    provider_state,
+                    region,
+                    addr.fips_code
+                        from
+                            (
+                                select d.*
+                                from
+                            (
+                               select c.*
+                            ,percent_rank () over (order by netZScore) as pct_rank
+                            ,percent_rank () over (order by globZScore) as glob_pct_rank
+                                from
+                                (
+                                    select b.*
+                                ,((avg_hcc_score - mean)/stddev) as netZScore
+                                ,((avg_hcc_score - glavg)/glstddevpop) as globZScore
+                                    from
+                                    (
+                                        select *
+                                            , avg(avg_hcc_score) OVER (partition by provider_specialty) AS mean
+                                            , stddev_pop(avg_hcc_score) OVER (partition by provider_specialty) AS stddev
+                                        from
+                                        view_zscores a
+                                        where contract_org = $1
+                                        and ($2::text is null or contract_id = $2::text)
+                                        and ($3::text is null or provider_specialty = $3::text)
+                                        and ($4::text is null or region = $4::text)
+                                        and ($5::text is null or provider_state = $5::text)
+                                    ) b
+                                    where b.stddev != 0
+                                    and b.glstddevpop != 0
+                                    order by netZScore desc
+                                ) c
+                                order by netZScore desc
+                            ) d
+                        where pct_rank >= 0.75
+                        ) e
+                        JOIN npi_registry_address addr
+                            on e.provider_npi = addr.npi
+                            where addr.fips_code is not null
+                            and addr.fips_code != '0'
+             ) f
+            order by prov_count desc
+          `,
+            [clientName, contractId, providerSpecialty, region, providerState]
+        )
+    }
+
+    getClientProvHeatMapData (
+        clientName: string,
+        contractId: string,
+        providerSpecialty: string,
+        providerState: string,
+        region: string,
+    ) {
+        return this.query(
+            `select *
+            from
+            (select distinct fips_code,
+                count(provider_npi) over (partition by fips_code) prov_count
+                from
+                view_zscores a
+                JOIN npi_registry_address addr
+                on a.provider_npi = addr.npi
+                and addr.fips_code is not null
+                and addr.fips_code != '0'
+                where contract_org = $1
+                and ($2::text is null or contract_id = $2::text)
+                and ($3::text is null or provider_specialty = $3::text)
+                and ($4::text is null or region = $4::text)
+                and ($5::text is null or provider_state = $5::text)
+             ) b
+            order by prov_count desc
+            `,
+            [clientName, contractId, providerSpecialty, region, providerState]
+        )
+    }
 }
