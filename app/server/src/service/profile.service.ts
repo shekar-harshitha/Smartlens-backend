@@ -262,13 +262,17 @@ export class ProfileService {
         contractId: string,
         providerSpecialty: string,
         region: string,
-        providerState: string): Promise<any> {
+        providerState: string,
+        isPCP: string, 
+        isSpecialist: string): Promise<any> {
         const result = await this.profileRepository.getAudHeatMapData(
             clientName,
             contractId,
             providerSpecialty,
             region,
-            providerState
+            providerState,
+            isPCP,
+            isSpecialist
         );
         return result;
     }
