@@ -1092,4 +1092,76 @@ export class ProfileRepository extends Repository<Profile> {
             [clientName, contractId, providerSpecialty, region, providerState]
         )
     }
+
+    getRevLossHeatMapData (
+        clientName: string,
+        contractId: string,
+        providerSpecialty: string,
+        providerState: string,
+        region: string,
+        isPCP: string, 
+        isSpecialist: string
+    ) {
+        return this.query(
+            `select distinct fips_code,
+            count(provider_npi) over (partition by fips_code) prov_count
+            , net_zscore as value
+            from
+            (select distinct fips_code
+                , provider_npi
+                 , avg(netZScore) over (partition by fips_code) net_zscore
+                from
+                (select distinct provider_npi,
+                        provider_name,
+                        provider_specialty,
+                        provider_state,
+                        region,
+                        addr.fips_code,
+                         netZScore
+                            from
+                                (
+                                    select d.*
+                                    from
+                                (
+                                   select c.*
+                                    ,percent_rank () over (order by netZScore) as pct_rank
+                                    ,percent_rank () over (order by globZScore) as glob_pct_rank
+                                    from
+                                    (
+                                        select b.*
+                                    ,((avg_hcc_score - mean)/stddev) as netZScore
+                                    ,((avg_hcc_score - glavg)/glstddevpop) as globZScore
+                                        from
+                                        (
+                                            select *
+                                                , avg(avg_hcc_score) OVER (partition by provider_specialty) AS mean
+                                                , stddev_pop(avg_hcc_score) OVER (partition by provider_specialty) AS stddev
+                                            from
+                                            view_zscores a
+                                            where contract_org = $1
+                                            and ($2::text is null or contract_id = $2::text)
+                                            and ($3::text is null or provider_specialty = $3::text)
+                                            and ($4::text is null or region = $4::text)
+                                            and ($5::text is null or provider_state = $5::text)
+                                            and ($6::text is null or is_pcp = $6::boolean)
+                                            and ($7::text is null or is_specialist = $7::boolean)
+                                        ) b
+                                        where b.stddev != 0
+                                        and b.glstddevpop != 0
+                                        order by netZScore desc
+                                    ) c
+                                ) d
+                            where pct_rank <= 0.25
+                            ) e
+                            JOIN npi_registry_address addr
+                             on e.provider_npi = addr.npi
+                             where addr.fips_code is not null
+                             and addr.fips_code != '0'
+                 ) f
+             ) g
+             order by net_zscore
+             `,
+            [clientName, contractId, providerSpecialty, region, providerState, isPCP, isSpecialist]
+        )
+    }
 }
