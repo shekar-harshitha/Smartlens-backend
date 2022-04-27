@@ -1003,7 +1003,7 @@ export class ProfileRepository extends Repository<Profile> {
         return this.query(
             `select distinct fips_code,
             count(provider_npi) over (partition by fips_code) prov_count
-            , net_zscore
+            , net_zscore as value
             from
             (select distinct fips_code
                 , provider_npi
@@ -1074,7 +1074,7 @@ export class ProfileRepository extends Repository<Profile> {
             `select *
             from
             (select distinct fips_code,
-                count(provider_npi) over (partition by fips_code) prov_count
+                count(provider_npi) over (partition by fips_code) value
                 from
                 view_zscores a
                 JOIN npi_registry_address addr
