@@ -6529,6 +6529,22 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "isPCP",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "isSpecialist",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }         
         ],
         "responses": {
@@ -6717,7 +6733,9 @@
             "integration.request.querystring.contractId": "method.request.querystring.contractId",
             "integration.request.querystring.specialty": "method.request.querystring.specialty",
             "integration.request.querystring.region": "method.request.querystring.region",
-            "integration.request.querystring.state": "method.request.querystring.state"
+            "integration.request.querystring.state": "method.request.querystring.state",
+            "integration.request.querystring.isPCP": "method.request.querystring.isPCP",
+            "integration.request.querystring.isSpecialist": "method.request.querystring.isSpecialist"
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",

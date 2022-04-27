@@ -293,7 +293,9 @@ export class ProfileController {
         , req.query.contractId
         , req.query.specialty
         , req.query.region
-        , req.query.state)
+        , req.query.state
+        , req.query.isPCP
+        , req.query.isSpecialist)
     }
 
     @Get('/reports/heatmap/client/all')
