@@ -29,11 +29,6 @@ export class ProfileService {
         return resultList;
     }
 
-    async findAdminRafScores(contractOrg: string, isPCP: string, isSpecialist: string): Promise<any> {
-        const result = await this.profileRepository.findAdminRafScores(contractOrg, isPCP, isSpecialist);
-        return result;
-    }
-
     async findContractRaf(clientName: string, contractId: string, isPCP: string, isSpecialist: string): Promise<any> {
         const result = await this.profileRepository.findContractRaf(clientName, contractId, isPCP, isSpecialist);
         return result;
@@ -158,8 +153,7 @@ export class ProfileService {
         providerState: string,
         year: string,
         page: number): Promise<any> {
-        let result;
-        result = await this.profileRepository.getHccRepoortData(
+        const result = await this.profileRepository.getHccRepoortData(
             clientName,
             contractId,
             providerSpecialty,
@@ -375,4 +369,10 @@ export class ProfileService {
         }
         return;
     }
+
+    async getYearOverYearRafScores(contractOrg: string, contractId: string, isPCP: string, isSpecialist: string): Promise<any> {
+        const result = await this.profileRepository.getYearOverYearRafScores(contractOrg, contractId, isPCP, isSpecialist);
+        return result;
+    }
+    
 }

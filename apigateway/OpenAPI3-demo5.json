@@ -3609,7 +3609,7 @@
         }
       }
     },
-    "/api/profiles/admin/scores": {
+    "/api/profiles/yearoveryear/scores": {
       "get": {
         "parameters": [
           {
@@ -3621,6 +3621,14 @@
           },
           {
             "name": "contractOrg",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "contractId",
             "in": "query",
             "required": true,
             "schema": {
@@ -3779,7 +3787,7 @@
         "x-amazon-apigateway-integration": {
           "connectionId": "k6k99v",
           "httpMethod": "GET",
-          "uri": "http://demo5-iquartic-nlb-7c35365a68614ced.elb.us-east-1.amazonaws.com:8080/api/profiles/admin/scores",
+          "uri": "http://demo5-iquartic-nlb-7c35365a68614ced.elb.us-east-1.amazonaws.com:8080/api/profiles/yearoveryear/scores",
           "responses": {
             "200": {
               "statusCode": "200",
@@ -3827,6 +3835,7 @@
           "requestParameters": {
             "integration.request.header.Authorization": "method.request.header.Authorization",
             "integration.request.querystring.contractOrg": "method.request.querystring.contractOrg",
+            "integration.request.querystring.contractId": "method.request.querystring.contractId",
             "integration.request.querystring.isPCP": "method.request.querystring.isPCP",
             "integration.request.querystring.isSpecialist": "method.request.querystring.isSpecialist"
           },

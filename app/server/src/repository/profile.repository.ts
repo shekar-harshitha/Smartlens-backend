@@ -71,59 +71,6 @@ export class ProfileRepository extends Repository<Profile> {
         )
     }
 
-    findAdminRafScores(contractOrg: string, isPCP: string, isSpecialist: string) {
-        return this.query(
-            `select distinct dash.*,
-            dash.suspect_raf_revenue - dash.current_raf_revenue as rev_diff
-         from
-        (select aud.*
-        , rev.*
-        , totpat.*
-        , prov.*
-        , (750 * totpat.sum_patients * 10.5 * rev.rev_current_raf_score) as current_raf_revenue
-        , (750 * totpat.sum_patients * 10.5 * aud.suspected_raf_score) as suspect_raf_revenue
-        from
-        (select distinct avg(current_raf_score) over () as current_raf_score
-        , suspected_raf_score
-        , avg(aud_raf_diff) over () as aud_raf_diff
-        from view_calc_aud_scores 
-          where contract_org = $1
-          and ($2::text is null or is_pcp = $2::boolean)
-          and ($3::text is null or is_specialist = $3::boolean)) aud
-        ,
-        (select distinct avg(rev_current_raf_score) as rev_current_raf_score
-        , avg(rev_raf_diff) as rev_raf_diff
-        from view_calc_rev_scores 
-          where contract_org = $1
-          and ($2::text is null or is_pcp = $2::boolean)
-          and ($3::text is null or is_specialist = $3::boolean)) rev
-        ,
-        (select sum_patients
-         , average_pat_count as avg_pat_count
-             from (
-                SELECT sum(totpat.sum_patients) OVER (PARTITION BY totpat.contract_org) AS sum_patients,
-                totpat.average_pat_count,
-                totpat.cont_average_pat_count,
-                totpat.sum_patients AS cont_sum_patients,
-                totpat.contract_org,
-                totpat.contract_id
-               FROM view_calc_patient_stats
-             where contract_org = $1
-            ) totpat
-        ,
-        (select sum(distinct provider_count) as provider_count
-         , avg_raf
-            from view_raf_scores
-            where contract_org = $1
-            and ($2::text is null or is_pcp = $2::boolean)
-            and ($3::text is null or is_specialist = $3::boolean)
-            group by avg_raf) prov
-         ) dash
-            `,
-            [contractOrg, isPCP, isSpecialist]
-        );  
-    }
-
     findContractRaf(clientName: string, contractId: string, isPCP: string, isSpecialist: string) {
         return this.query(
             ` select distinct dash.current_raf_score
@@ -1163,5 +1110,30 @@ export class ProfileRepository extends Repository<Profile> {
              `,
             [clientName, contractId, providerSpecialty, region, providerState, isPCP, isSpecialist]
         )
+    }
+
+    getYearOverYearRafScores(contractOrg: string, contractId: string, isPCP: string, isSpecialist: string) {
+        return this.query(
+            `
+            select dash.* from(
+                select aud.year, aud.aud_current_raf_score, rev.rev_current_raf_score,aud.avg_raf from
+                (
+                    select distinct year, avg(current_raf_score) over (PARTITION BY contract_org, year) as aud_current_raf_score,avg_raf
+                    from view_calc_aud_scores_multiyear 
+                    where contract_org = $1
+                    and ($2::text is null or is_pcp = $2::boolean)
+                    and ($3::text is null or is_specialist = $3::boolean)
+                ) aud inner join 
+                (
+                    select distinct year, avg(rev_current_raf_score) over (PARTITION BY contract_org, year) as rev_current_raf_score,avg_raf
+                    from view_calc_rev_scores_multiyear 
+                    where contract_org = $1
+                    and ($2::text is null or is_pcp = $2::boolean)
+                    and ($3::text is null or is_specialist = $3::boolean)
+                ) rev on aud.year = rev.year order by aud.year asc
+            ) dash;
+            `,
+            [contractOrg, isPCP, isSpecialist]
+        );  
     }
 }

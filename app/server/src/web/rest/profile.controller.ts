@@ -69,26 +69,11 @@ export class ProfileController {
         return await this.profileService.findDistinctContractsByClient(req.query.contractName);
     }
 
-    @Get('/admin/scores')
-    @Roles(RoleType.USER)
-    @ApiResponse({
-      status: 200,
-      description: 'Current & Suspect RAFs',
-    })
-    async findAdminRafScores(@Req() req: Request): Promise<any> {
-        this.logger.log('This is the Client', JSON.stringify(req.query.contractOrg));
-      return await this.profileService.findAdminRafScores(
-          req.query.contractOrg,
-          req.query.isPCP,
-          req.query.isSpecialist
-        )
-    }
-
     @Get('/scores/contracts')
     @Roles(RoleType.USER)
     @ApiResponse({
       status: 200,
-      description: 'Current & Suspect RAFs',
+      description: 'Current & Suspect Contracts RAFs',
     })
     async findContractRaf(@Req() req: Request): Promise<any> {
       return await this.profileService.findContractRaf(
@@ -423,5 +408,21 @@ export class ProfileController {
     async deleteById(@Req() req: Request, @Param('id') id: number): Promise<void> {
         HeaderUtil.addEntityDeletedHeaders(req.res, 'Profile', id);
         return await this.profileService.deleteById(id);
+    }
+
+    @Get('/yearoveryear/scores')
+    @Roles(RoleType.USER)
+    @ApiResponse({
+      status: 200,
+      description: 'Year over Year Current & Suspect RAFs',
+    })
+    async getYearOverYearRafScores(@Req() req: Request): Promise<any> {
+        this.logger.log('This is the Client', JSON.stringify(req.query.contractOrg));
+      return await this.profileService.getYearOverYearRafScores(
+          req.query.contractOrg,
+          req.query.contractId,
+          req.query.isPCP,
+          req.query.isSpecialist
+        )
     }
 }
