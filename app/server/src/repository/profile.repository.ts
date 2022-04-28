@@ -89,7 +89,7 @@ export class ProfileRepository extends Repository<Profile> {
             , sum(suspect_raf_revenue) over () - sum(current_raf_revenue) over () as rev_diff
             from
             (
-               select aud.*, rev.*, patients.*, client_contracts_and_providers.*
+               select aud.*, pat.*, rev.*, patients.*, client_contracts_and_providers.*
                  , 750 * rev.total_patients * 10.5 * rev_current_raf_score as current_raf_revenue
                  , 750 * rev.total_patients * 10.5 * rev_suspected_raf_score as suspect_raf_revenue
                from
@@ -178,11 +178,19 @@ export class ProfileRepository extends Repository<Profile> {
                     ) e
                ) rev
                ,
+               (select avg(total_patients) as avg_pat_count
+                from
+                view_zscores b
+                    where contract_org = $1
+                    and ($2::text is null or contract_id = $2::text)
+                    and ($3::text is null or is_pcp = $3::boolean)
+                    and ($4::text is null or is_specialist = $4::boolean)
+                ) pat
+               ,
                (
-                   select distinct c.pat_count as avg_pat_count, c.tot_patients as sum_patients
+                   select distinct c.tot_patients as sum_patients
                        from
                        (select b.*
-                           ,avg(avg_pat_count) over () as pat_count
                            ,sum(sum_patients) over () as tot_patients
                        from
                            view_patients b
@@ -1121,19 +1129,21 @@ export class ProfileRepository extends Repository<Profile> {
                     select distinct year, avg(current_raf_score) over (PARTITION BY contract_org, year) as aud_current_raf_score,avg_raf
                     from view_calc_aud_scores_multiyear 
                     where contract_org = $1
-                    and ($2::text is null or is_pcp = $2::boolean)
-                    and ($3::text is null or is_specialist = $3::boolean)
+                    and ($2::text is null or contract_id = $2::text)
+                    and ($3::text is null or is_pcp = $3::boolean)
+                    and ($4::text is null or is_specialist = $4::boolean)
                 ) aud inner join 
                 (
                     select distinct year, avg(rev_current_raf_score) over (PARTITION BY contract_org, year) as rev_current_raf_score,avg_raf
                     from view_calc_rev_scores_multiyear 
                     where contract_org = $1
-                    and ($2::text is null or is_pcp = $2::boolean)
-                    and ($3::text is null or is_specialist = $3::boolean)
+                    and ($2::text is null or contract_id = $2::text)
+                    and ($3::text is null or is_pcp = $3::boolean)
+                    and ($4::text is null or is_specialist = $4::boolean)
                 ) rev on aud.year = rev.year order by aud.year asc
             ) dash;
             `,
-            [contractOrg, isPCP, isSpecialist]
+            [contractOrg, contractId, isPCP, isSpecialist]
         );  
     }
 }
