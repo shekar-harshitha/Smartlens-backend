@@ -293,6 +293,26 @@ export class ProfileService {
         return result;
     }
 
+    async getRevLossHeatMapData(
+        clientName: string,
+        contractId: string,
+        providerSpecialty: string,
+        region: string,
+        providerState: string,
+        isPCP: string, 
+        isSpecialist: string): Promise<any> {
+        const result = await this.profileRepository.getRevLossHeatMapData(
+            clientName,
+            contractId,
+            providerSpecialty,
+            region,
+            providerState,
+            isPCP,
+            isSpecialist
+        );
+        return result;
+    }
+
     async findAllClients(): Promise<ProfileDTO[]> {
         const resultList = await this.profileRepository.findAllClients();
         return resultList;
