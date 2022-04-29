@@ -10,13 +10,19 @@ export class ProfileRepository extends Repository<Profile> {
                             from
                             (
                                 select b.*
-                            ,((avg_hcc_score - mean)/stddev) as netZScore
-                            ,((avg_hcc_score - glavg)/glstddevpop) as globZScore
+                                ,case 
+                                    when stddev = 0 then 0
+                                    else CAST((avg_hcc_score - mean)/stddev as DECIMAL(18, 10)) 
+                                end as netZScore
+                                ,case
+                                    when glstddevpop = 0. then 0
+                                    else CAST((avg_hcc_score - glavg)/glstddevpop as DECIMAL(18, 10)) 
+                                end as globZScore
                                 from
                                 (
                                     select *
-                                        , avg(avg_hcc_score) OVER (partition by provider_specialty) AS mean
-                                        , stddev_pop(avg_hcc_score) OVER (partition by provider_specialty) AS stddev
+                                        , CAST(avg(avg_hcc_score) OVER (partition by provider_specialty) as DECIMAL(18, 10)) as mean
+                                        , CAST(stddev_pop(avg_hcc_score) OVER (partition by provider_specialty) as DECIMAL(18, 10)) AS stddev
                                     from
                                     view_zscores a
                                     where contract_org = $1
@@ -25,8 +31,6 @@ export class ProfileRepository extends Repository<Profile> {
                                     and ($4::text is null or region = $4::text)
                                     and ($5::text is null or provider_state = $5::text)
                                 ) b
-                                where b.stddev != 0
-                                and b.glstddevpop != 0
                                 order by netZScore
                             ) c`;
 
@@ -90,12 +94,12 @@ export class ProfileRepository extends Repository<Profile> {
             from
             (
                select aud.*, pat.*, rev.*, patients.*, client_contracts_and_providers.*
-                 , 750 * rev.total_patients * 10.5 * rev_current_raf_score as current_raf_revenue
-                 , 750 * rev.total_patients * 10.5 * rev_suspected_raf_score as suspect_raf_revenue
+                 , 800 * rev.total_patients * 10.5 * rev.avg_hcc_score as current_raf_revenue
+                 , 800 * rev.total_patients * 10.5 * rev.glavg as suspect_raf_revenue
                from
                (select distinct
-                   avg(e.avg_hcc_score) over () as current_raf_score
-                   ,sum(e.mean) over () / count(e.provider_specialty) over () as suspected_raf_score
+                   	CAST(avg(e.avg_hcc_score) over () as DECIMAL(18,10)) as current_raf_score
+                   ,CAST(sum(e.mean) over () / count(e.provider_specialty) over () as DECIMAL(18,10)) as suspected_raf_score
                    ,avg_raf
                    from
                        (
@@ -108,8 +112,14 @@ export class ProfileRepository extends Repository<Profile> {
                            from
                             (
                                select b.*
-                               ,((avg_hcc_score - mean)/stddev) as netZScore
-                               ,((avg_hcc_score - glavg)/glstddevpop) as globZScore
+                               ,case 
+									when stddev = 0 then 0
+									else CAST((avg_hcc_score - mean)/stddev as DECIMAL(18, 10)) 
+								 end as netZScore
+								,case
+									when glstddevpop = 0. then 0
+									else CAST((avg_hcc_score - glavg)/glstddevpop as DECIMAL(18, 10)) 
+								 end as globZScore
                                from
                                (
                                    select
@@ -117,8 +127,8 @@ export class ProfileRepository extends Repository<Profile> {
                                        , glavg
                                        , glstddevpop
                                        , provider_specialty
-                                       , avg(avg_hcc_score) OVER (partition by provider_specialty) AS mean
-                                       , stddev_pop(avg_hcc_score) OVER (partition by provider_specialty) AS stddev
+                                       , CAST(avg(avg_hcc_score) OVER (partition by provider_specialty) as DECIMAL(18, 10)) as mean
+                                	   , CAST(stddev_pop(avg_hcc_score) OVER (partition by provider_specialty) as DECIMAL(18, 10)) AS stddev
                                        , avg(avg_hcc_score) over () as avg_raf
                                    from
                                    view_zscores a
@@ -127,8 +137,6 @@ export class ProfileRepository extends Repository<Profile> {
                                    and ($3::text is null or is_pcp = $3::boolean)
                                    and ($4::text is null or is_specialist = $4::boolean)
                                ) b
-                                where b.stddev != 0
-                                and b.glstddevpop != 0
                            ) c
                        ) d
                        where pct_rank >= 0.75
@@ -137,8 +145,8 @@ export class ProfileRepository extends Repository<Profile> {
                ,
                (
                    select e.*
-                       , avg(e.avg_hcc_score) over () as rev_current_raf_score
-                       , sum(e.mean) over () / count(e.provider_specialty) over () as rev_suspected_raf_score
+                       , CAST(avg(e.avg_hcc_score) over () as DECIMAL(18,10)) as rev_current_raf_score
+                       , CAST(sum(e.mean) over () / count(e.provider_specialty) over () as DECIMAL(18,10)) as rev_suspected_raf_score
                    from
                        (
                            select d.*
@@ -150,8 +158,14 @@ export class ProfileRepository extends Repository<Profile> {
                            from
                             (
                                select b.*
-                               ,((avg_hcc_score - mean)/stddev) as netZScore
-                               ,((avg_hcc_score - glavg)/glstddevpop) as globZScore
+                               ,case 
+									when stddev = 0 then 0
+									else CAST((avg_hcc_score - mean)/stddev as DECIMAL(18, 10)) 
+								 end as netZScore
+								,case
+									when glstddevpop = 0. then 0
+									else CAST((avg_hcc_score - glavg)/glstddevpop as DECIMAL(18, 10)) 
+								 end as globZScore
                                from
                                (
                                    select
@@ -161,8 +175,8 @@ export class ProfileRepository extends Repository<Profile> {
                                        , provider_specialty
                                        , provider_npi
                                        , total_patients
-                                       , avg(avg_hcc_score) OVER (partition by provider_specialty) AS mean
-                                       , stddev_pop(avg_hcc_score) OVER (partition by provider_specialty) AS stddev
+                                       , CAST(avg(avg_hcc_score) OVER (partition by provider_specialty) as DECIMAL(18, 10)) as mean
+                                	   , CAST(stddev_pop(avg_hcc_score) OVER (partition by provider_specialty) as DECIMAL(18, 10)) AS stddev
                                    from
                                    view_zscores a
                                    where contract_org = $1
@@ -170,8 +184,6 @@ export class ProfileRepository extends Repository<Profile> {
                                    and ($3::text is null or is_pcp = $3::boolean)
                                    and ($4::text is null or is_specialist = $4::boolean)
                                ) b
-                                where b.stddev != 0
-                                and b.glstddevpop != 0
                            ) c
                        ) d
                    where pct_rank <= 0.25
@@ -221,7 +233,7 @@ export class ProfileRepository extends Repository<Profile> {
             `select avg_aud.*, netZScores.*
             from
             (
-                select avg(netZScore) over () as avg_score
+                select CAST(avg(netZScore) over () as DECIMAL(18,10)) as avg_score
                 from
                 (
                     select c.*
@@ -229,19 +241,21 @@ export class ProfileRepository extends Repository<Profile> {
                     from
                     (
                         select b.*
-                    ,((avg_hcc_score - mean)/stddev) as netZScore
+                    		,case
+								when stddev = 0 then 0
+								else CAST((avg_hcc_score - mean)/stddev as DECIMAL(18, 10)) 
+							 end as netZScore
                         from
                         (
                             select *
-                                , avg(avg_hcc_score) OVER (partition by provider_specialty) AS mean
-                                , stddev_pop(avg_hcc_score) OVER (partition by provider_specialty) AS stddev
+                                , CAST(avg(avg_hcc_score) OVER (partition by provider_specialty) as DECIMAL(18, 10)) as mean
+                                , CAST(stddev_pop(avg_hcc_score) OVER (partition by provider_specialty) as DECIMAL(18, 10)) AS stddev
                             from
                             view_zscores a
                             where contract_org = $1
                             and ($2::text is null or is_pcp = $2::boolean)
                             and ($3::text is null or is_specialist = $3::boolean)
                         ) b
-                        where b.stddev != 0
                         order by netZScore
                     ) c
                 ) d
@@ -253,19 +267,22 @@ export class ProfileRepository extends Repository<Profile> {
                 select c.*
                 from
                 (
-                    select ((avg_hcc_score - mean)/stddev) as netZScore
+                    select 
+						case 
+							when stddev = 0 then 0
+							else CAST((avg_hcc_score - mean)/stddev as DECIMAL(18, 10)) 
+						 end as netZScore
                     from
                     (
                         select avg_hcc_score
-                            , avg(avg_hcc_score) OVER (partition by provider_specialty) AS mean
-                            , stddev_pop(avg_hcc_score) OVER (partition by provider_specialty) AS stddev
+                            , CAST(avg(avg_hcc_score) OVER (partition by provider_specialty) as DECIMAL(18, 10)) as mean
+                            , CAST(stddev_pop(avg_hcc_score) OVER (partition by provider_specialty) as DECIMAL(18, 10)) AS stddev
                         from
                         view_zscores a
                         where contract_org = $1
                         and ($2::text is null or is_pcp = $2::boolean)
                         and ($3::text is null or is_specialist = $3::boolean)
                     ) b
-                    where b.stddev != 0
                     order by netZScore
                 ) c
                 order by netZScore desc
@@ -309,13 +326,19 @@ export class ProfileRepository extends Repository<Profile> {
                     from
                     (
                         select b.*
-                    ,((avg_hcc_score - mean)/stddev) as netZScore
-                    ,((avg_hcc_score - glavg)/glstddevpop) as globZScore
+						,case 
+							when stddev = 0 then 0
+							else CAST((avg_hcc_score - mean)/stddev as DECIMAL(18, 10)) 
+						 end as netZScore
+						,case
+							when glstddevpop = 0. then 0
+							else CAST((avg_hcc_score - glavg)/glstddevpop as DECIMAL(18, 10)) 
+						 end as globZScore
                         from
                         (
                             select *
-                                , avg(avg_hcc_score) OVER (partition by provider_specialty) AS mean
-                                , stddev_pop(avg_hcc_score) OVER (partition by provider_specialty) AS stddev
+                                , CAST(avg(avg_hcc_score) OVER (partition by provider_specialty) as DECIMAL(18, 10)) as mean
+                                , CAST(stddev_pop(avg_hcc_score) OVER (partition by provider_specialty) as DECIMAL(18, 10)) AS stddev
                             from
                             view_zscores a
                             where contract_org = $1
@@ -326,8 +349,6 @@ export class ProfileRepository extends Repository<Profile> {
                             and ($6::text is null or is_pcp = $6::boolean)
                             and ($7::text is null or is_specialist = $7::boolean)
                         ) b
-                        where b.stddev != 0
-                        and b.glstddevpop != 0
                         order by netZScore
                     ) c
                 ) d
@@ -349,8 +370,7 @@ export class ProfileRepository extends Repository<Profile> {
         isSpecialist: string
     ) {
         return this.query(
-            `
-            select e.*
+            `select e.*
             ,avg(e.avg_hcc_score) over () as current_raf_score
             ,sum(e.mean) over () / count(e.provider_specialty) over () as suspected_raf_score
             from
@@ -364,13 +384,19 @@ export class ProfileRepository extends Repository<Profile> {
                     from
                     (
                         select b.*
-                    ,((avg_hcc_score - mean)/stddev) as netZScore
-                    ,((avg_hcc_score - glavg)/glstddevpop) as globZScore
+						,case 
+							when stddev = 0 then 0
+							else CAST((avg_hcc_score - mean)/stddev as DECIMAL(18, 10)) 
+						 end as netZScore
+						,case
+							when glstddevpop = 0. then 0
+							else CAST((avg_hcc_score - glavg)/glstddevpop as DECIMAL(18, 10)) 
+						 end as globZScore
                         from
                         (
                             select *
-                                , avg(avg_hcc_score) OVER (partition by provider_specialty) AS mean
-                                , stddev_pop(avg_hcc_score) OVER (partition by provider_specialty) AS stddev
+                                , CAST(avg(avg_hcc_score) OVER (partition by provider_specialty) as DECIMAL(18, 10)) as mean
+                                , CAST(stddev_pop(avg_hcc_score) OVER (partition by provider_specialty) as DECIMAL(18, 10)) AS stddev
                             from
                             view_zscores a
                             where contract_org = $1
@@ -381,8 +407,6 @@ export class ProfileRepository extends Repository<Profile> {
                             and ($6::text is null or is_pcp = $6::boolean)
                             and ($7::text is null or is_specialist = $7::boolean)
                         ) b
-                        where b.stddev != 0
-                        and b.glstddevpop != 0
                         order by netZScore
                     ) c
                 ) d
@@ -982,13 +1006,19 @@ export class ProfileRepository extends Repository<Profile> {
                                     from
                                     (
                                         select b.*
-                                    ,((avg_hcc_score - mean)/stddev) as netZScore
-                                    ,((avg_hcc_score - glavg)/glstddevpop) as globZScore
+                                        ,case 
+                                            when stddev = 0 then 0
+                                            else CAST((avg_hcc_score - mean)/stddev as DECIMAL(18, 10)) 
+                                        end as netZScore
+                                        ,case
+                                            when glstddevpop = 0. then 0
+                                            else CAST((avg_hcc_score - glavg)/glstddevpop as DECIMAL(18, 10)) 
+                                        end as globZScore
                                         from
                                         (
                                             select *
-                                                , avg(avg_hcc_score) OVER (partition by provider_specialty) AS mean
-                                                , stddev_pop(avg_hcc_score) OVER (partition by provider_specialty) AS stddev
+                                                , CAST(avg(avg_hcc_score) OVER (partition by provider_specialty) as DECIMAL(18, 10)) as mean
+                                                , CAST(stddev_pop(avg_hcc_score) OVER (partition by provider_specialty) as DECIMAL(18, 10)) AS stddev
                                             from
                                             view_zscores a
                                             where contract_org = $1
@@ -999,8 +1029,6 @@ export class ProfileRepository extends Repository<Profile> {
                                             and ($6::text is null or is_pcp = $6::boolean)
                                             and ($7::text is null or is_specialist = $7::boolean)
                                         ) b
-                                        where b.stddev != 0
-                                        and b.glstddevpop != 0
                                         order by netZScore desc
                                     ) c
                                 ) d
@@ -1084,13 +1112,19 @@ export class ProfileRepository extends Repository<Profile> {
                                     from
                                     (
                                         select b.*
-                                    ,((avg_hcc_score - mean)/stddev) as netZScore
-                                    ,((avg_hcc_score - glavg)/glstddevpop) as globZScore
+                                        ,case 
+                                            when stddev = 0 then 0
+                                            else CAST((avg_hcc_score - mean)/stddev as DECIMAL(18, 10)) 
+                                        end as netZScore
+                                        ,case
+                                            when glstddevpop = 0. then 0
+                                            else CAST((avg_hcc_score - glavg)/glstddevpop as DECIMAL(18, 10)) 
+                                        end as globZScore
                                         from
                                         (
                                             select *
-                                                , avg(avg_hcc_score) OVER (partition by provider_specialty) AS mean
-                                                , stddev_pop(avg_hcc_score) OVER (partition by provider_specialty) AS stddev
+                                                , CAST(avg(avg_hcc_score) OVER (partition by provider_specialty) as DECIMAL(18, 10)) as mean
+                                                , CAST(stddev_pop(avg_hcc_score) OVER (partition by provider_specialty) as DECIMAL(18, 10)) AS stddev
                                             from
                                             view_zscores a
                                             where contract_org = $1
@@ -1101,8 +1135,6 @@ export class ProfileRepository extends Repository<Profile> {
                                             and ($6::text is null or is_pcp = $6::boolean)
                                             and ($7::text is null or is_specialist = $7::boolean)
                                         ) b
-                                        where b.stddev != 0
-                                        and b.glstddevpop != 0
                                         order by netZScore desc
                                     ) c
                                 ) d
