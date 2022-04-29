@@ -265,6 +265,7 @@ export class ProfileRepository extends Repository<Profile> {
             ,
             (
                 select c.*
+                , percent_rank() over (order by netZScore) as pct_rank
                 from
                 (
                     select 
