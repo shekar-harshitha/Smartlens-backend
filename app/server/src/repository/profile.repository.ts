@@ -986,7 +986,7 @@ export class ProfileRepository extends Repository<Profile> {
             from
             (select distinct fips_code
                 , provider_npi
-                 , avg(netZScore) over (partition by fips_code) net_zscore
+                , CAST(avg(netZScore) over (partition by fips_code) as DECIMAL(18,2)) net_zscore
                 from
                 (select distinct provider_npi,
                         provider_name,
@@ -1057,7 +1057,7 @@ export class ProfileRepository extends Repository<Profile> {
             `select *
             from
             (select distinct fips_code,
-                count(provider_npi) over (partition by fips_code) value
+                count(provider_npi) over (partition by fips_code) as value
                 from
                 view_zscores a
                 JOIN npi_registry_address addr
@@ -1070,7 +1070,7 @@ export class ProfileRepository extends Repository<Profile> {
                 and ($4::text is null or region = $4::text)
                 and ($5::text is null or provider_state = $5::text)
              ) b
-            order by prov_count desc
+            order by value desc
             `,
             [clientName, contractId, providerSpecialty, region, providerState]
         )
@@ -1092,7 +1092,7 @@ export class ProfileRepository extends Repository<Profile> {
             from
             (select distinct fips_code
                 , provider_npi
-                 , avg(netZScore) over (partition by fips_code) net_zscore
+                , CAST(avg(netZScore) over (partition by fips_code) as DECIMAL(18,2)) net_zscore
                 from
                 (select distinct provider_npi,
                         provider_name,
