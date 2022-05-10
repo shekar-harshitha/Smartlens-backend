@@ -148,6 +148,8 @@ export class ProfileController {
         , req.query.state
         , req.query.year
         , req.query.providerNpi
+        , req.query.orderBy
+        , req.query.order
         , req.query.page)
     }
 
@@ -164,6 +166,8 @@ export class ProfileController {
         , req.query.region
         , req.query.state
         , req.query.year
+        , req.query.orderBy
+        , req.query.order
         , req.query.page )
     }
 
