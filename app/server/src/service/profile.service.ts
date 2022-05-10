@@ -152,7 +152,9 @@ export class ProfileService {
         region: string,
         providerState: string,
         year: string,
-        page: number): Promise<any> {
+        page: number,
+        order: string,
+        orderBy: string): Promise<any> {
         const result = await this.profileRepository.getHccRepoortData(
             clientName,
             contractId,
@@ -160,7 +162,9 @@ export class ProfileService {
             region,
             providerState,
             year,
-            page
+            page,
+            order,
+            orderBy
         );
         return result;
     }
