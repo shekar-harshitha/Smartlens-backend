@@ -3968,6 +3968,22 @@
             }
           },
           {
+            "name": "orderBy",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "required": true,
@@ -4165,6 +4181,8 @@
             "integration.request.querystring.state": "method.request.querystring.state",
             "integration.request.querystring.year": "method.request.querystring.year",
             "integration.request.querystring.providerNpi": "method.request.querystring.providerNpi",
+            "integration.request.querystring.orderBy": "method.request.querystring.orderBy",
+            "integration.request.querystring.order": "method.request.querystring.order",
             "integration.request.querystring.page": "method.request.querystring.page"
           },
           "passthroughBehavior": "when_no_match",
@@ -4281,6 +4299,22 @@
           },
           {
             "name": "year",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orderBy",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "order",
             "in": "query",
             "required": true,
             "schema": {
@@ -4484,6 +4518,8 @@
             "integration.request.querystring.region": "method.request.querystring.region",
             "integration.request.querystring.state": "method.request.querystring.state",
             "integration.request.querystring.year": "method.request.querystring.year",
+            "integration.request.querystring.orderBy": "method.request.querystring.orderBy",
+            "integration.request.querystring.order": "method.request.querystring.order",
             "integration.request.querystring.page": "method.request.querystring.page"
           },
           "passthroughBehavior": "when_no_match",
