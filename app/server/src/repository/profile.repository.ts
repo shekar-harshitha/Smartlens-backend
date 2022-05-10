@@ -644,7 +644,9 @@ export class ProfileRepository extends Repository<Profile> {
         providerState: string,
         region: string,
         year: string,
-        page: number) {
+        page: number,
+        order: string,
+        orderBy: string) {
         return this.query(
             `select max(hcc) hcc
             , max(hccYear) hccYear
@@ -714,7 +716,7 @@ export class ProfileRepository extends Repository<Profile> {
             ) d
             where pct_rank >= 0.60
             group by hcc, hccYear
-            order by hccYear desc, hcc nulls last
+            order by ${order} ${orderBy}, hcc nulls last
             limit 15
             offset ${page-1} * 15`,
             [clientName, contractId, providerSpecialty, region, providerState, year]
