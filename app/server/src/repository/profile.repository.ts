@@ -427,6 +427,8 @@ export class ProfileRepository extends Repository<Profile> {
         region: string,
         year: string,
         providerNpi: string,
+        orderBy: string,
+        order: string,
         page: number) {
         return this.query(
           `select *, count(*) over () as total
@@ -475,7 +477,7 @@ export class ProfileRepository extends Repository<Profile> {
               where ($7::bigint is null or provider_npi = $7::bigint)
           ) h
           where pct_rank >= 0.60
-          order by year desc, prov_count desc nulls last
+          order by ${order} ${orderBy} nulls last
           limit 15
           offset ${page-1} * 15
           `,
@@ -490,6 +492,8 @@ export class ProfileRepository extends Repository<Profile> {
         providerState: string,
         region: string,
         year: string,
+        orderBy: string,
+        order: string,
         page: number,
     ) {
         return this.query(
@@ -534,7 +538,7 @@ export class ProfileRepository extends Repository<Profile> {
                  ) c
              ) d
             where pct_rank >= 0.60
-            order by year desc, prov_count desc nulls last
+            order by ${order} ${orderBy} nulls last
             limit 15
             offset ${page-1} * 15;
             `

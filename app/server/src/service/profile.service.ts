@@ -89,6 +89,8 @@ export class ProfileService {
         providerState: string,
         year: string,
         providerNpi: string,
+        orderBy: string,
+        order: string,
         page: number): Promise<any> {
         const result = await this.profileRepository.getAudIcdReportsData(
             clientName,
@@ -98,6 +100,8 @@ export class ProfileService {
             providerState,
             year,
             providerNpi,
+            orderBy,
+            order,
             page
         );
         return result;
@@ -110,6 +114,8 @@ export class ProfileService {
         region: string,
         providerState: string,
         year: string,
+        orderBy: string,
+        order: string,
         page: number
     ): Promise<any> {
         const result = await this.profileRepository.getAllNetworkReportIcds(
@@ -119,6 +125,8 @@ export class ProfileService {
             region,
             providerState,
             year,
+            orderBy,
+            order,
             page
         );
         return result;
