@@ -184,7 +184,9 @@ export class ProfileController {
         , req.query.region
         , req.query.state
         , req.query.year
-        , req.query.page )
+        , req.query.page
+        , req.query.order
+        , req.query.orderBy )
     }
 
     @Get('/reports/hcc/report')
@@ -252,7 +254,9 @@ export class ProfileController {
         , req.query.region
         , req.query.state
         , req.query.year
-        , req.query.page )
+        , req.query.page
+        , req.query.order
+        , req.query.orderBy   )
     }
 
     @Get('/reports/overlap/provider/icds')
