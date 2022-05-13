@@ -477,6 +477,7 @@ export class ProfileRepository extends Repository<Profile> {
               where ($7::bigint is null or provider_npi = $7::bigint)
           ) h
           where pct_rank >= 0.60
+          and icd_code not in (select icd_code from overcoded_icds)
           order by ${order} ${orderBy} nulls last
           limit 15
           offset ${page-1} * 15
@@ -538,6 +539,7 @@ export class ProfileRepository extends Repository<Profile> {
                  ) c
              ) d
             where pct_rank >= 0.60
+            and icd_code not in (select icd_code from overcoded_icds)
             order by ${order} ${orderBy} nulls last
             limit 15
             offset ${page-1} * 15;
@@ -634,6 +636,7 @@ export class ProfileRepository extends Repository<Profile> {
             order by prov_count desc
             )g)
             order by ${order} ${orderBy} nulls last
+            and icd_code not in (select icd_code from overcoded_icds)
             limit 15
             offset ${page-1} * 15`,
             [clientName, contractId, providerSpecialty, region, providerState, year]
@@ -973,6 +976,7 @@ export class ProfileRepository extends Repository<Profile> {
                 where pct_rank >= 0.60
               ) 
           ) i
+          where icd_code not in (select icd_code from overcoded_icds)
           order by year desc nulls last, contract_org nulls last
           limit 15
           offset ${page-1} * 15
