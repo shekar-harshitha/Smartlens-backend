@@ -635,8 +635,8 @@ export class ProfileRepository extends Repository<Profile> {
                 ) f
             order by prov_count desc
             )g)
+            where icd_code not in (select icd_code from overcoded_icds)
             order by ${order} ${orderBy} nulls last
-            and icd_code not in (select icd_code from overcoded_icds)
             limit 15
             offset ${page-1} * 15`,
             [clientName, contractId, providerSpecialty, region, providerState, year]
