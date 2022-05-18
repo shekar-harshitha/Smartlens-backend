@@ -651,7 +651,9 @@ export class ProfileRepository extends Repository<Profile> {
         year: string,
         page: number,
         order: string,
-        orderBy: string) {
+        orderBy: string,
+        isPCP: string, 
+        isSpecialist: string) {
         return this.query(
             `select max(hcc) hcc
             , max(hccYear) hccYear
@@ -716,6 +718,8 @@ export class ProfileRepository extends Repository<Profile> {
                        and ($4::text is null or region = $4::text)
                        and ($5::text is null or provider_state = $5::text)
                        and ($6::integer is null or hcc.year = $6::integer)
+                       and ($7::text is null or is_pcp = $7::boolean)
+                       and ($8::text is null or is_specialist = $8::boolean)
                 ) b
               ) c
             ) d
@@ -724,7 +728,7 @@ export class ProfileRepository extends Repository<Profile> {
             order by ${order} ${orderBy}, hcc nulls last
             limit 15
             offset ${page-1} * 15`,
-            [clientName, contractId, providerSpecialty, region, providerState, year]
+            [clientName, contractId, providerSpecialty, region, providerState, year,  isPCP, isSpecialist]
         )
     }
 
