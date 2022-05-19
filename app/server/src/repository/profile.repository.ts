@@ -1176,7 +1176,7 @@ export class ProfileRepository extends Repository<Profile> {
             return this.query(
                 `
                 select dash.* from(
-                    select aud.year, aud.aud_current_raf_score, rev.rev_current_raf_score,aud.avg_raf_contract as avg_raf from
+                    select aud.year, aud.aud_current_raf_score, rev.rev_current_raf_score, aud.avg_raf_contract as avg_raf, rev.rev_diff from
                     (
                         select distinct year, avg(current_raf_score) over (PARTITION BY contract_id, year) as aud_current_raf_score,avg_raf_contract
                         from view_calc_aud_scores_multiyear 
@@ -1186,7 +1186,11 @@ export class ProfileRepository extends Repository<Profile> {
                         and ($4::text is null or is_specialist = $4::boolean)
                     ) aud inner join 
                     (
-                        select distinct year, avg(rev_current_raf_score) over (PARTITION BY contract_id, year) as rev_current_raf_score,avg_raf_contract
+                        select distinct 
+                            year, 
+                            avg(rev_current_raf_score) over (PARTITION BY contract_id, year) as rev_current_raf_score,
+                            avg_raf_contract,
+                            sum(suspect_raf_revenue) over (partition by year) - sum(current_raf_revenue) over (partition by year) as rev_diff
                         from view_calc_rev_scores_multiyear 
                         where contract_org = $1
                         and ($2::text is null or contract_id = $2::text)
@@ -1201,7 +1205,7 @@ export class ProfileRepository extends Repository<Profile> {
         return this.query(
             `
             select dash.* from(
-                select aud.year, aud.aud_current_raf_score, rev.rev_current_raf_score,aud.avg_raf from
+                select aud.year, aud.aud_current_raf_score, rev.rev_current_raf_score, aud.avg_raf, rev.rev_diff from
                 (
                     select distinct year, avg(current_raf_score) over (PARTITION BY contract_org, year) as aud_current_raf_score,avg_raf
                     from view_calc_aud_scores_multiyear 
@@ -1210,15 +1214,52 @@ export class ProfileRepository extends Repository<Profile> {
                     and ($3::text is null or is_specialist = $3::boolean)
                 ) aud inner join 
                 (
-                    select distinct year, avg(rev_current_raf_score) over (PARTITION BY contract_org, year) as rev_current_raf_score,avg_raf
-                    from view_calc_rev_scores_multiyear 
-                    where contract_org = $1
-                    and ($2::text is null or is_pcp = $2::boolean)
-                    and ($3::text is null or is_specialist = $3::boolean)
+                    select distinct year
+                    , rev_current_raf_score
+                    , sum(suspect_raf_revenue) over (partition by year) - sum(current_raf_revenue) over (partition by year) as rev_diff
+                    from
+                        (
+                            select year
+                            , 800 * d.total_patients * 10.5 * d.avg_hcc_score as current_raf_revenue
+                            , 800 * d.total_patients * 10.5 * d.glavg as suspect_raf_revenue
+                            , avg(d.avg_hcc_score) over (partition by year) as rev_current_raf_score
+                            , CAST(sum(d.mean) over (partition by year) / count(d.provider_specialty) over (partition by year) as DECIMAL(18,10)) as rev_suspected_raf_score
+                            from
+                          (
+                            select c.*
+                                ,percent_rank () over (order by netZScore) as pct_rank
+                            from
+                            (
+                                select b.*
+                                ,case 
+                                     when stddev = 0 then 0
+                                     else CAST((avg_hcc_score - mean)/stddev as DECIMAL(18, 10)) 
+                                  end as netZScore
+                                from
+                                (
+                                    select
+                                         year
+                                        , avg_hcc_score
+                                        , glavg
+                                        , provider_specialty
+                                        , total_patients
+                                        , CAST(avg(avg_hcc_score) OVER (partition by provider_specialty, year) as DECIMAL(18, 10)) as mean
+                                        , CAST(stddev_pop(avg_hcc_score) OVER (partition by provider_specialty, year) as DECIMAL(18, 10)) AS stddev
+                                    from
+                                    view_raf_scores_multiyear a
+                                    where contract_org = $1
+                                    and ($2::text is null or is_pcp = $2::boolean)
+                                    and ($3::text is null or is_specialist = $3::boolean)
+                                ) b
+                            ) c
+                        ) d
+                        where pct_rank <= 0.25
+                     ) e
                 ) rev on aud.year = rev.year order by aud.year asc
             ) dash;
             `,
             [contractOrg, isPCP, isSpecialist]
         );  
     }
+    
 }
