@@ -653,43 +653,26 @@ export class ProfileRepository extends Repository<Profile> {
         order: string,
         orderBy: string,
         isPCP: string, 
-        isSpecialist: string) {
+        isSpecialist: string,
+        version: string) {
         return this.query(
             `select max(hcc) hcc
             , max(hccYear) hccYear
-            , max(hcc_v21) hcc_v21
-            , max(hcc_v22) hcc_v22
-            , max(hcc_v23) hcc_v23
-            , max(hcc_v24) hcc_v24
+            , max(${version}) as hcc_vcount
             , max(pct_rank) pct_rank
             , max(description) description
             , count(*) over () as total
             from
             (select *
-            , percent_rank() over (order by hcc_v21) pct_rank
+            , percent_rank() over (order by ${version}) pct_rank
             from
             (select distinct
             hcc_v21 as hcc
             ,case
-             when hcc_v21 is not null
-             then sum(bene_cnt) over (partition by hcc_v21)
+             when ${version} is not null
+             then sum(bene_cnt) over (partition by ${version})
              else 0
-             end as hcc_v21
-            ,case
-             when hcc_v22 is not null
-             then sum(bene_cnt) over (partition by hcc_v22)
-             else 0
-             end as hcc_v22
-            ,case
-             when hcc_v23 is not null
-             then sum(bene_cnt) over (partition by hcc_v23)
-             else 0
-             end as hcc_v23
-            ,case
-            when hcc_v24 is not null
-            then sum(bene_cnt) over (partition by hcc_v24)
-            else 0
-            end as hcc_v24
+             end as ${version}
             ,hccYear
             ,description
             from
