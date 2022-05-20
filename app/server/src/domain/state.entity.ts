@@ -2,6 +2,7 @@
 import { Entity, Column, JoinColumn, OneToOne, ManyToOne, OneToMany, ManyToMany, JoinTable } from 'typeorm';
 import { BaseEntity } from './base/base.entity';
 
+import { County } from './county.entity';
 import { Region } from './region.entity';
 
 /**
@@ -14,6 +15,9 @@ export class State extends BaseEntity {
 
     @Column({ name: 'abbreviation', length: 5 })
     abbreviation: string;
+
+    @OneToMany(type => County, other => other.state)
+    counties: County[];
 
     @ManyToOne(type => Region)
     region: Region;

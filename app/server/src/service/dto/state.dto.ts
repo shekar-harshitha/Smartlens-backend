@@ -3,6 +3,7 @@ import { ApiModelProperty } from '@nestjs/swagger';
 import { IsNotEmpty, MinLength, MaxLength, Length, Min, Max, Matches } from 'class-validator';
 import { BaseDTO } from './base.dto';
 
+import { CountyDTO } from './county.dto';
 import { RegionDTO } from './region.dto';
 
 /**
@@ -18,6 +19,9 @@ export class StateDTO extends BaseDTO {
     @MaxLength(5)
     @ApiModelProperty({ description: 'abbreviation field' })
     abbreviation: string;
+
+    @ApiModelProperty({ type: CountyDTO, isArray: true,description: 'counties relationship'})
+    counties: CountyDTO[];
 
     @ApiModelProperty({ type: RegionDTO, description: 'region relationship' })
     region: RegionDTO;

@@ -5,7 +5,7 @@ import { BaseDTO } from './base.dto';
 
 import { ClientDTO } from './client.dto';
 import { ContractDTO } from './contract.dto';
-import { RegionDTO } from './region.dto';
+import { CountyDTO } from './county.dto';
 import { StateDTO } from './state.dto';
 import { SpecialtyDTO } from './specialty.dto';
 
@@ -14,7 +14,7 @@ import { SpecialtyDTO } from './specialty.dto';
  */
 export class ProfileDTO extends BaseDTO {
     @IsNotEmpty()
-    @ApiModelProperty({ description: 'providerNpi field' })
+    @ApiModelProperty({ description: 'providerNpi field', required: false })
     providerNpi: number;
 
     @MaxLength(100)
@@ -28,6 +28,18 @@ export class ProfileDTO extends BaseDTO {
     @MaxLength(100)
     @ApiModelProperty({ description: 'providerCbsa field', required: false })
     providerCbsa: string;
+
+    @MaxLength(50)
+    @ApiModelProperty({ description: 'providerZip field', required: false })
+    providerZip: string;
+
+    @MaxLength(100)
+    @ApiModelProperty({ description: 'providerCity field', required: false })
+    providerCity: string;
+
+    @MaxLength(100)
+    @ApiModelProperty({ description: 'providerCounty field', required: false })
+    providerCounty: string;
 
     @MaxLength(100)
     @ApiModelProperty({ description: 'providerState field', required: false })
@@ -55,7 +67,7 @@ export class ProfileDTO extends BaseDTO {
 
     @IsNotEmpty()
     @Max(10)
-    @ApiModelProperty({ description: 'planType field', required: false  })
+    @ApiModelProperty({ description: 'planType field', required: true  })
     planType: string;
 
     @IsNotEmpty()
@@ -64,20 +76,24 @@ export class ProfileDTO extends BaseDTO {
     @ApiModelProperty({ description: 'year field' })
     year: number;
 
-    @ApiModelProperty({ example: 'true', description: 'Eligible for risk adjustment', required: false })
-    acceptable?: boolean;
-    
+    @Max(30)
+    @ApiModelProperty({ description: 'filename field', required: false  })
+    filename: string;
+
+    @ApiModelProperty({description: 'correctedHcc field', required: false})
+    correctedHcc: boolean;
+
     @ApiModelProperty({ type: ClientDTO, description: 'client relationship' })
     client: ClientDTO;
 
     @ApiModelProperty({ type: ContractDTO, description: 'contract relationship' })
     contract: ContractDTO;
 
+    @ApiModelProperty({ type: CountyDTO, description: 'county relationship' })
+    county: CountyDTO;
+
     @ApiModelProperty({ type: StateDTO, description: 'state relationship' })
     state: StateDTO;
-
-    @ApiModelProperty({ type: RegionDTO, description: 'region relationship' })
-    region: RegionDTO;
 
     @ApiModelProperty({ type: SpecialtyDTO, description: 'specialty relationship' })
     specialty: SpecialtyDTO;

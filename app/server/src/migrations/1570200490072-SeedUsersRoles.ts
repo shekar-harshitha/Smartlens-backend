@@ -39,7 +39,7 @@ export class SeedUsersRoles1570200490072 implements MigrationInterface {
             const region: Region = { name: regionStates.region, states: [] };
             const savedRegion = await regionRepository.save(region);
             for (const regionState of regionStates.states) {
-                const newState: State = { name: regionState.name, region: savedRegion, abbreviation: '' };
+                const newState: State = { name: regionState.name, region: savedRegion, abbreviation: '', counties: [] };
                 await stateRepository.save(newState);
             }
         }

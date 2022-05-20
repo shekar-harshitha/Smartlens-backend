@@ -4,16 +4,16 @@ import { BaseEntity } from './base/base.entity';
 
 import { Client } from './client.entity';
 import { Contract } from './contract.entity';
-import { Region } from './region.entity';
+import { County } from './county.entity';
 import { State } from './state.entity';
 import { Specialty } from './specialty.entity';
 
 /**
  * A Profile.
  */
-@Entity('profile_vii')
+@Entity('profile_v7')
 export class Profile extends BaseEntity {
-    @Column({ type: 'bigint', name: 'provider_npi' })
+    @Column({ type: 'bigint', name: 'provider_npi', nullable: true })
     providerNpi: number;
 
     @Column({ name: 'provider_name', length: 100, nullable: true })
@@ -24,6 +24,15 @@ export class Profile extends BaseEntity {
 
     @Column({ name: 'provider_cbsa', length: 100, nullable: true })
     providerCbsa: string;
+
+    @Column({ name: 'provider_zip', length: 50, nullable: true })
+    providerZip: string;
+
+    @Column({ name: 'provider_city', length: 100, nullable: true })
+    providerCity: string;
+
+    @Column({ name: 'provider_county', length: 100, nullable: true })
+    providerCounty: string;
 
     @Column({ name: 'provider_state', length: 100, nullable: true })
     providerState: string;
@@ -48,21 +57,24 @@ export class Profile extends BaseEntity {
 
     @Column({ type: 'integer', name: 'year' })
     year: number;
-
-    @Column({ default: true })
-    acceptable?: boolean;
     
+    @Column({ name: 'filename', length: 50, nullable: true })
+    filename: string;
+
+    @Column({type: 'boolean' ,name: "corrected_hcc", nullable: true})
+    correctedHcc: boolean;
+
     @ManyToOne(type => Client)
     client: Client;
 
     @ManyToOne(type => Contract)
     contract: Contract;
 
+    @ManyToOne(type => County)
+    county: County;
+
     @ManyToOne(type => State)
     state: State;
-
-    @ManyToOne(type => Region)
-    region: Region;
 
     @ManyToOne(type => Specialty)
     specialty:  Specialty;
