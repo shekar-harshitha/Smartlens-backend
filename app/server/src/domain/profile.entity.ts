@@ -11,7 +11,7 @@ import { Specialty } from './specialty.entity';
 /**
  * A Profile.
  */
-@Entity('profile_v7')
+@Entity('temp_profile_v7')
 export class Profile extends BaseEntity {
     @Column({ type: 'bigint', name: 'provider_npi', nullable: true })
     providerNpi: number;
