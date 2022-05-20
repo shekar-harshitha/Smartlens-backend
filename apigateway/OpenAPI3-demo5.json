@@ -5002,6 +5002,30 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "isPCP",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "isSpecialist",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -5194,7 +5218,10 @@
             "integration.request.querystring.page": "method.request.querystring.page",
             "integration.request.querystring.year": "method.request.querystring.year",
             "integration.request.querystring.order": "method.request.querystring.order",
-            "integration.request.querystring.orderBy": "method.request.querystring.orderBy"
+            "integration.request.querystring.orderBy": "method.request.querystring.orderBy",
+            "integration.request.querystring.isPCP": "method.request.querystring.isPCP",
+            "integration.request.querystring.isSpecialist": "method.request.querystring.isSpecialist",
+            "integration.request.querystring.version": "method.request.querystring.version"
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
