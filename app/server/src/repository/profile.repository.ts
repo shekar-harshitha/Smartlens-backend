@@ -442,6 +442,8 @@ export class ProfileRepository extends Repository<Profile> {
             , total_org_providers
             , total_bene_count
             , prov_bene_count
+            , (prov_count::float / total_org_providers::float)*100 as prov_pct
+		    , (prov_bene_count::float / total_bene_count::float)*100 as bene_pct
             , percent_rank() over (order by prov_count) as pct_rank
           from
               (select f.*
@@ -513,6 +515,8 @@ export class ProfileRepository extends Repository<Profile> {
               , prov_bene_count
               , total_org_providers
 			  , total_bene_count
+              , (prov_count::float / total_org_providers::float)*100 as prov_pct
+		      , (prov_bene_count::float / total_bene_count::float)*100 as bene_pct
               , percent_rank() over (order by prov_count) as pct_rank
             from
                 (select *
@@ -581,6 +585,8 @@ export class ProfileRepository extends Repository<Profile> {
               , prov_bene_count
               , total_org_providers
 			  , total_bene_count
+              , (prov_count::float / total_org_providers::float)*100 as prov_pct
+		      , (prov_bene_count::float / total_bene_count::float)*100 as bene_pct
               , percent_rank() over (order by prov_count) as pct_rank
             from
                 (select *
