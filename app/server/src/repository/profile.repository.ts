@@ -64,7 +64,7 @@ ${otherFilters}`;
             JOIN medicare_model_mapping hcc
             on icd.icd_code = hcc.diagnosis_code
             and hcc.diagnosis_code is not null
-            and hcc.hcc_v21 is not null
+            and ${version} is not null
             and hcc.year  <= '2019'
             where contract_org  = '${clientName}'
             ${filters}
@@ -730,7 +730,7 @@ ${otherFilters}`;
              end as pct_rank
             from
             (select distinct hcc_version as hcc
-                ,sum(bene_cnt) over (partition by hcc_version) as hcc_vcount
+                 ,sum(bene_cnt) over (partition by hcc_version) as hcc_vcount
                  ,sum(bene_cnt_peer) over (partition by hcc_version) as hcc_vcount_peer
                 ,hccYear
                 ,description
