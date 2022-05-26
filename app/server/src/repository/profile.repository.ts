@@ -23,9 +23,12 @@ export class ProfileRepository extends Repository<Profile> {
                                     select *
                                         , CAST(avg(avg_hcc_score) OVER (partition by provider_specialty) as DECIMAL(18, 10)) as mean
                                         , CAST(stddev_pop(avg_hcc_score) OVER (partition by provider_specialty) as DECIMAL(18, 10)) AS stddev
-                                    from
-                                    view_zscores a
-                                    where contract_org = $1
+                                        , p.total_providers as total_org_providers
+                                        from
+                                    view_zscores a 
+                                    inner join view_provider_count p 
+										on a.contract_org = p.contract_org
+                                    where a.contract_org = $1
                                     and ($2::text is null or contract_id = $2::text)
                                     and ($3::text is null or provider_specialty = $3::text)
                                     and ($4::text is null or region = $4::text)
@@ -437,10 +440,15 @@ export class ProfileRepository extends Repository<Profile> {
             , icd_desc
             , year
             , prov_count
+            , total_org_providers
+            , total_bene_count
             , prov_bene_count
+            , (prov_count::float / total_org_providers::float)*100 as prov_pct
+		    , (prov_bene_count::float / total_bene_count::float)*100 as bene_pct
             , percent_rank() over (order by prov_count) as pct_rank
           from
               (select f.*
+              ,sum(bene_cnt) over () total_bene_count
               ,sum(bene_cnt) over (partition by icd_code) prov_bene_count
               ,count(provider_npi) over (partition by icd_code) prov_count
                 from
@@ -452,6 +460,7 @@ export class ProfileRepository extends Repository<Profile> {
                         icd.year,
                         icd.icd_code,
                         icd.icd_desc,
+                        e.total_org_providers,
                            icd.bene_cnt
                             from
                                 (
@@ -505,17 +514,24 @@ export class ProfileRepository extends Repository<Profile> {
               , year
               , prov_count
               , prov_bene_count
+              , total_org_providers
+			  , total_bene_count
+              , (prov_count::float / total_org_providers::float)*100 as prov_pct
+		      , (prov_bene_count::float / total_bene_count::float)*100 as bene_pct
               , percent_rank() over (order by prov_count) as pct_rank
             from
                 (select *
                 ,sum(bene_cnt) over (partition by icd_code) prov_bene_count
                 ,count(provider_npi) over (partition by icd_code) prov_count
+                ,p.total_providers as total_org_providers
+                ,sum(bene_cnt) over () total_bene_count
                 from
                     (select distinct provider_npi,
                                   provider_name,
                                   provider_specialty,
                                   provider_state,
                                   region,
+                                  contract_org,
                                   icd.year,
                                   icd.icd_code,
                                   icd.icd_desc,
@@ -536,6 +552,8 @@ export class ProfileRepository extends Repository<Profile> {
                               and icd.year  <= '2019'
                               and ($6::integer is null or year = $6::integer)
                     ) b
+                    inner join view_provider_count p 
+                        on b.contract_org = p.contract_org
                  ) c
              ) d
             where pct_rank >= 0.10
@@ -567,16 +585,23 @@ export class ProfileRepository extends Repository<Profile> {
               , year
               , prov_count
               , prov_bene_count
+              , total_org_providers
+			  , total_bene_count
+              , (prov_count::float / total_org_providers::float)*100 as prov_pct
+		      , (prov_bene_count::float / total_bene_count::float)*100 as bene_pct
               , percent_rank() over (order by prov_count) as pct_rank
             from
                 (select *
                 ,sum(bene_cnt) over (partition by icd_code) prov_bene_count
                 ,count(provider_npi) over (partition by icd_code) prov_count
+                ,p.total_providers as total_org_providers
+                ,sum(bene_cnt) over () total_bene_count
                 from
                     (select distinct provider_npi,
                                   provider_name,
                                   provider_specialty,
                                   region,
+                                  contract_org,
                                   icd.year,
                                   icd.icd_code,
                                   icd.icd_desc,
@@ -597,6 +622,8 @@ export class ProfileRepository extends Repository<Profile> {
                               and icd.year <= '2019'
                               and ($6::integer is null or year = $6::integer)
                     ) b
+                    inner join view_provider_count p 
+                        on b.contract_org = p.contract_org
                  ) c
              ) d
             where pct_rank >= 0.10
@@ -635,7 +662,7 @@ export class ProfileRepository extends Repository<Profile> {
                 ) f
             order by prov_count desc
             )g)
-            where icd_code not in (select icd_code from overcoded_icds)
+            and icd_code not in (select icd_code from overcoded_icds)
             order by ${order} ${orderBy} nulls last
             limit 15
             offset ${page-1} * 15`,
