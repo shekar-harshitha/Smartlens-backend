@@ -25,9 +25,10 @@ export class ProfileRepository extends Repository<Profile> {
                                         , CAST(stddev_pop(avg_hcc_score) OVER (partition by provider_specialty) as DECIMAL(18, 10)) AS stddev
                                         , p.total_providers as total_org_providers
                                         from
-                                    view_zscores a, view_provider_count p 
+                                    view_zscores a 
+                                    inner join view_provider_count p 
+										on a.contract_org = p.contract_org
                                     where a.contract_org = $1
-                                    and a.contract_org = p.contract_org
                                     and ($2::text is null or contract_id = $2::text)
                                     and ($3::text is null or provider_specialty = $3::text)
                                     and ($4::text is null or region = $4::text)
@@ -550,8 +551,9 @@ export class ProfileRepository extends Repository<Profile> {
                                 where year <= '2019')
                               and icd.year  <= '2019'
                               and ($6::integer is null or year = $6::integer)
-                    ) b, view_provider_count p 
-                    where b.contract_org = p.contract_org
+                    ) b
+                    inner join view_provider_count p 
+                        on b.contract_org = p.contract_org
                  ) c
              ) d
             where pct_rank >= 0.10
@@ -619,8 +621,9 @@ export class ProfileRepository extends Repository<Profile> {
                                 where year <= '2019')
                               and icd.year <= '2019'
                               and ($6::integer is null or year = $6::integer)
-                    ) b, view_provider_count p 
-                    where b.contract_org = p.contract_org
+                    ) b
+                    inner join view_provider_count p 
+                        on b.contract_org = p.contract_org
                  ) c
              ) d
             where pct_rank >= 0.10
