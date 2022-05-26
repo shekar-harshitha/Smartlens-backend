@@ -37,6 +37,40 @@ export class ProfileRepository extends Repository<Profile> {
                                 order by netZScore
                             ) c`;
 
+    getHccInnerQuery(version, isPeer, clientName) {
+        const otherFilters =  `and ($2::text is null or provider_specialty = $2::text)
+and ($3::text is null or region = $3::text)
+and ($4::text is null or provider_state = $4::text)
+and ($5::integer is null or hcc.year = $5::integer)
+and ($6::text is null or is_pcp = $6::boolean)
+and ($7::text is null or is_specialist = $7::boolean)`
+        const contractFilter = `and ($1::text is null or contract_id = $1::text)`;
+
+        const filters = isPeer ? otherFilters : `${contractFilter}
+${otherFilters}`;
+
+        return `select distinct provider_npi,
+                    ${!isPeer ? 'icd.bene_cnt' : '0 as bene_cnt'},
+                    ${!isPeer ? '0 as bene_cnt_peer' : 'icd.bene_cnt as bene_cnt_peer'},
+                    ${version} as hcc_version,
+                    hcc.year as hccYear,
+                    hcc.hcc_description as description
+            from view_zscores a
+            JOIN icd_npi_network icd
+            on a.provider_npi = icd.fk_provider_id
+            and icd.icd_code is not null
+            and icd_desc is not null
+            and icd.year  <= '2019'
+            JOIN medicare_model_mapping hcc
+            on icd.icd_code = hcc.diagnosis_code
+            and hcc.diagnosis_code is not null
+            and ${version} is not null
+            and hcc.year  <= '2019'
+            where contract_org  = '${clientName}'
+            ${filters}
+           `        
+    } 
+
     findDistinctContractsByClient(clientName) {
         return this.query(
             `SELECT DISTINCT ON (contract_id) contract_id as contractId, contract_name as contractName from profile_v6 inner join specialty_v6 as specialty on "specialtyId" = specialty.id
@@ -681,64 +715,39 @@ export class ProfileRepository extends Repository<Profile> {
         orderBy: string,
         isPCP: string, 
         isSpecialist: string,
-        version: string) {
+        version: string,
+        peerName: string) {
         return this.query(
-            `select max(hcc) hcc
-            , max(hccYear) hccYear
-            , max(${version}) as hcc_vcount
-            , max(pct_rank) pct_rank
-            , max(description) description
+            `select *
             , count(*) over () as total
             from
             (select *
-            , percent_rank() over (order by ${version}) pct_rank
+            , case 
+             when
+             sum(hcc_vcount) over () != 0
+             then percent_rank() over (order by hcc_vcount)
+             else percent_rank() over (order by hcc_vcount_peer)
+             end as pct_rank
             from
-            (select distinct
-            hcc_v21 as hcc
-            ,case
-             when ${version} is not null
-             then sum(bene_cnt) over (partition by ${version})
-             else 0
-             end as ${version}
-            ,hccYear
-            ,description
+            (select distinct hcc_version as hcc
+                 ,sum(bene_cnt) over (partition by hcc_version) as hcc_vcount
+                 ,sum(bene_cnt_peer) over (partition by hcc_version) as hcc_vcount_peer
+                ,hccYear
+                ,description
             from
-                (select distinct provider_npi,
-                              icd.bene_cnt,
-                               hcc.hcc_v21,
-                               hcc.hcc_v22,
-                               hcc.hcc_v23,
-                               hcc.hcc_v24,
-                               hcc.year as hccYear,
-                               hcc.hcc_description as description
-                  from view_zscores a
-                  JOIN icd_npi_network icd
-                      on a.provider_npi = icd.fk_provider_id
-                       and icd.icd_code is not null
-                      and icd_desc is not null
-                      and icd.year  <= '2019'
-                  JOIN medicare_model_mapping hcc
-                       on icd.icd_code = hcc.diagnosis_code
-                      and hcc.diagnosis_code is not null
-                      and hcc.hcc_v21 is not null
-                       and hcc.year  <= '2019'
-                  where contract_org = $1
-                       and ($2::text is null or contract_id = $2::text)
-                       and ($3::text is null or provider_specialty = $3::text)
-                       and ($4::text is null or region = $4::text)
-                       and ($5::text is null or provider_state = $5::text)
-                       and ($6::integer is null or hcc.year = $6::integer)
-                       and ($7::text is null or is_pcp = $7::boolean)
-                       and ($8::text is null or is_specialist = $8::boolean)
+                (
+                    ${this.getHccInnerQuery(version, false, clientName)}
+                    ${peerName ? `union
+                        ${this.getHccInnerQuery(version, true, peerName) }` : ''}
                 ) b
               ) c
+             order by pct_rank desc
             ) d
             where pct_rank >= 0.60
-            group by hcc, hccYear
             order by ${order} ${orderBy}, hcc nulls last
             limit 15
             offset ${page-1} * 15`,
-            [clientName, contractId, providerSpecialty, region, providerState, year,  isPCP, isSpecialist]
+            [contractId, providerSpecialty, region, providerState, year,  isPCP, isSpecialist]
         )
     }
 

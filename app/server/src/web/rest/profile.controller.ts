@@ -207,7 +207,8 @@ export class ProfileController {
           , req.query.orderBy
           , req.query.isPCP
           , req.query.isSpecialist
-          , req.query.version  )
+          , req.query.version
+          , req.query.peerName  )
       }
     
       @Get('/reports/icd/auditrisk/findOne')
