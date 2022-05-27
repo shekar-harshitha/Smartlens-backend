@@ -722,18 +722,32 @@ ${otherFilters}`;
             , count(*) over () as total
             from
             (select *
-            , case 
-             when
-             sum(hcc_vcount) over () != 0
-             then percent_rank() over (order by hcc_vcount)
-             else percent_rank() over (order by hcc_vcount_peer)
-             end as pct_rank
-            from
-            (select distinct hcc_version as hcc
-                 ,sum(bene_cnt) over (partition by hcc_version) as hcc_vcount
-                 ,sum(bene_cnt_peer) over (partition by hcc_version) as hcc_vcount_peer
-                ,hccYear
-                ,description
+                , case
+                 when 
+                 tot_bene_cnt != 0
+                 then (hcc_vcount::float/tot_bene_cnt::float) * 100
+                 else 0
+                 end as hcc_vcount_pct
+                , case
+                 when 
+                 tot_bene_cnt_peer != 0
+                 then (hcc_vcount_peer::float/tot_bene_cnt_peer::float) * 100
+                 else 0
+                 end as hcc_vcount_peer_pct
+                , case 
+                 when
+                 sum(hcc_vcount) over () != 0
+                 then percent_rank() over (order by hcc_vcount)
+                 else percent_rank() over (order by hcc_vcount_peer)
+                 end as pct_rank
+                from
+                (select distinct hcc_version as hcc
+                     ,sum(bene_cnt) over (partition by hcc_version) as hcc_vcount
+                     ,sum(bene_cnt_peer) over (partition by hcc_version) as hcc_vcount_peer
+                      ,sum(bene_cnt) over () as tot_bene_cnt
+                      ,sum(bene_cnt_peer) over () as tot_bene_cnt_peer
+                    ,hccYear
+                    ,description
             from
                 (
                     ${this.getHccInnerQuery(version, false, clientName)}
