@@ -23,11 +23,8 @@ export class ProfileRepository extends Repository<Profile> {
                                     select *
                                         , CAST(avg(avg_hcc_score) OVER (partition by provider_specialty) as DECIMAL(18, 10)) as mean
                                         , CAST(stddev_pop(avg_hcc_score) OVER (partition by provider_specialty) as DECIMAL(18, 10)) AS stddev
-                                        , p.total_providers as total_org_providers
                                         from
-                                    view_zscores a 
-                                    inner join view_provider_count p 
-										on a.contract_org = p.contract_org
+                                    view_zscores a
                                     where a.contract_org = $1
                                     and ($2::text is null or contract_id = $2::text)
                                     and ($3::text is null or provider_specialty = $3::text)
@@ -483,8 +480,9 @@ ${otherFilters}`;
           from
               (select f.*
               ,sum(bene_cnt) over () total_bene_count
-              ,sum(bene_cnt) over (partition by icd_code) prov_bene_count
-              ,count(provider_npi) over (partition by icd_code) prov_count
+              ,sum(bene_cnt) over (partition by icd_code, year) prov_bene_count
+              ,count(provider_npi) over (partition by icd_code, year) prov_count
+              ,count(provider_npi) over () total_org_providers
                 from
                 (select distinct provider_npi,
                         provider_name,
@@ -494,7 +492,6 @@ ${otherFilters}`;
                         icd.year,
                         icd.icd_code,
                         icd.icd_desc,
-                        e.total_org_providers,
                            icd.bene_cnt
                             from
                                 (
@@ -555,10 +552,10 @@ ${otherFilters}`;
               , percent_rank() over (order by prov_count) as pct_rank
             from
                 (select *
-                ,sum(bene_cnt) over (partition by icd_code) prov_bene_count
-                ,count(provider_npi) over (partition by icd_code) prov_count
-                ,p.total_providers as total_org_providers
                 ,sum(bene_cnt) over () total_bene_count
+                ,sum(bene_cnt) over (partition by icd_code, year) prov_bene_count
+                ,count(provider_npi) over (partition by icd_code, year) prov_count
+                ,count(provider_npi) over () total_org_providers
                 from
                     (select distinct provider_npi,
                                   provider_name,
@@ -586,8 +583,6 @@ ${otherFilters}`;
                               and icd.year  <= '2019'
                               and ($6::integer is null or year = $6::integer)
                     ) b
-                    inner join view_provider_count p 
-                        on b.contract_org = p.contract_org
                  ) c
              ) d
             where pct_rank >= 0.10
@@ -626,10 +621,10 @@ ${otherFilters}`;
               , percent_rank() over (order by prov_count) as pct_rank
             from
                 (select *
-                ,sum(bene_cnt) over (partition by icd_code) prov_bene_count
-                ,count(provider_npi) over (partition by icd_code) prov_count
-                ,p.total_providers as total_org_providers
-                ,sum(bene_cnt) over () total_bene_count
+                    ,sum(bene_cnt) over () total_bene_count
+                    ,sum(bene_cnt) over (partition by icd_code, year) prov_bene_count
+                    ,count(provider_npi) over (partition by icd_code, year) prov_count
+                    ,count(provider_npi) over () total_org_providers
                 from
                     (select distinct provider_npi,
                                   provider_name,
@@ -656,8 +651,6 @@ ${otherFilters}`;
                               and icd.year <= '2019'
                               and ($6::integer is null or year = $6::integer)
                     ) b
-                    inner join view_provider_count p 
-                        on b.contract_org = p.contract_org
                  ) c
              ) d
             where pct_rank >= 0.10
