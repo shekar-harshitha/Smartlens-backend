@@ -4932,14 +4932,6 @@
             }
           },
           {
-            "name": "clientName",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
             "name": "contractId",
             "in": "query",
             "required": true,
@@ -5210,7 +5202,6 @@
           },
           "requestParameters": {
             "integration.request.header.Authorization": "method.request.header.Authorization",
-            "integration.request.querystring.clientName": "method.request.querystring.clientName",
             "integration.request.querystring.contractId": "method.request.querystring.contractId",
             "integration.request.querystring.specialty": "method.request.querystring.specialty",
             "integration.request.querystring.region": "method.request.querystring.region",
