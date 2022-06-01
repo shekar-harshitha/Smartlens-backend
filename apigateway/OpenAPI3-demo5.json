@@ -4932,6 +4932,14 @@
             }
           },
           {
+            "name": "clientName",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "contractId",
             "in": "query",
             "required": true,
@@ -5013,6 +5021,14 @@
           },
           {
             "name": "version",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "peerName",
             "in": "query",
             "required": true,
             "schema": {
@@ -5202,6 +5218,7 @@
           },
           "requestParameters": {
             "integration.request.header.Authorization": "method.request.header.Authorization",
+            "integration.request.querystring.clientName": "method.request.querystring.clientName",
             "integration.request.querystring.contractId": "method.request.querystring.contractId",
             "integration.request.querystring.specialty": "method.request.querystring.specialty",
             "integration.request.querystring.region": "method.request.querystring.region",
@@ -5212,7 +5229,8 @@
             "integration.request.querystring.orderBy": "method.request.querystring.orderBy",
             "integration.request.querystring.isPCP": "method.request.querystring.isPCP",
             "integration.request.querystring.isSpecialist": "method.request.querystring.isSpecialist",
-            "integration.request.querystring.version": "method.request.querystring.version"
+            "integration.request.querystring.version": "method.request.querystring.version",
+            "integration.request.querystring.peerName": "method.request.querystring.peerName"
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
