@@ -82,7 +82,7 @@ ${otherFilters}`;
 
     findDistinctContractsByClientUsingView(clientName) {
         return this.query(
-            `SELECT contract_id as contractId, contract_name as contractName, logo from view_client_contracts
+            `SELECT contract_id as contractId, contract_name as contractName, encode(logo, 'base64') as logo from view_client_contracts
                 where contract_org = $1 `
             , [clientName]
         )
