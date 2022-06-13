@@ -91,7 +91,9 @@ export class ProfileService {
         providerNpi: string,
         orderBy: string,
         order: string,
-        page: number): Promise<any> {
+        page: number,
+        isPCP: string, 
+        isSpecialist: string): Promise<any> {
         const result = await this.profileRepository.getAudIcdReportsData(
             clientName,
             contractId,
@@ -102,7 +104,9 @@ export class ProfileService {
             providerNpi,
             orderBy,
             order,
-            page
+            page,
+            isPCP,
+            isSpecialist
         );
         return result;
     }
@@ -116,7 +120,9 @@ export class ProfileService {
         year: string,
         orderBy: string,
         order: string,
-        page: number
+        page: number,
+        isPCP: string, 
+        isSpecialist: string
     ): Promise<any> {
         const result = await this.profileRepository.getAllNetworkReportIcds(
             clientName,
@@ -127,7 +133,9 @@ export class ProfileService {
             year,
             orderBy,
             order,
-            page
+            page,
+            isPCP,
+            isSpecialist
         );
         return result;
     }
@@ -197,7 +205,9 @@ export class ProfileService {
         providerState: string,
         year: string,
         icdCode: string,
-        page: number): Promise<any> {
+        page: number,
+        isPCP: string, 
+        isSpecialist: string): Promise<any> {
         const result = await this.profileRepository.getOneAudIcd(
             clientName,
             contractId,
@@ -206,7 +216,9 @@ export class ProfileService {
             providerState,
             year,
             icdCode,
-            page
+            page,
+            isPCP,
+            isSpecialist
         );
         return result;
     }
@@ -219,7 +231,9 @@ export class ProfileService {
         providerState: string,
         year: string,
         icdCode: string,
-        page: number): Promise<any> {
+        page: number,
+        isPCP: string, 
+        isSpecialist: string): Promise<any> {
         const result = await this.profileRepository.getOneIcdfromAllNetworks(
             clientName,
             contractId,
@@ -228,7 +242,9 @@ export class ProfileService {
             providerState,
             year,
             icdCode,
-            page
+            page,
+            isPCP,
+            isSpecialist
         );
         return result;
     }
@@ -242,7 +258,9 @@ export class ProfileService {
         year: string,
         page: number,
         order: string,
-        orderBy: string): Promise<any> {
+        orderBy: string,
+        isPCP: string, 
+        isSpecialist: string): Promise<any> {
         const result = await this.profileRepository.getProvOverlap(
             clientName,
             contractId,
@@ -252,7 +270,9 @@ export class ProfileService {
             year,
             page,
             order,
-            orderBy
+            orderBy,
+            isPCP,
+            isSpecialist
         );
         return result;
     }
@@ -265,7 +285,9 @@ export class ProfileService {
         providerState: string,
         year: string,
         providerNpi: string,
-        page: number): Promise<any> {
+        page: number,
+        isPCP: string, 
+        isSpecialist: string): Promise<any> {
         const result = await this.profileRepository.getProvOverlapIcds(
             clientName,
             contractId,
@@ -274,7 +296,9 @@ export class ProfileService {
             providerState,
             year,
             providerNpi,
-            page
+            page,
+            isPCP,
+            isSpecialist
         );
         return result;
     }
