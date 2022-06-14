@@ -150,7 +150,9 @@ export class ProfileController {
         , req.query.providerNpi
         , req.query.orderBy
         , req.query.order
-        , req.query.page)
+        , req.query.page
+        , req.query.isPCP
+        , req.query.isSpecialist)
     }
 
     @Get('/reports/icd/client/all')
@@ -168,7 +170,9 @@ export class ProfileController {
         , req.query.year
         , req.query.orderBy
         , req.query.order
-        , req.query.page )
+        , req.query.page
+        , req.query.isPCP
+        , req.query.isSpecialist )
     }
 
     @Get('/reports/icd/bottom')
@@ -225,7 +229,9 @@ export class ProfileController {
           , req.query.state
           , req.query.year
           , req.query.icdCode
-          , req.query.page)
+          , req.query.page
+          , req.query.isPCP
+          , req.query.isSpecialist )
       }
 
       @Get('/reports/icd/client/findOne')
@@ -242,7 +248,9 @@ export class ProfileController {
           , req.query.state
           , req.query.year
           , req.query.icdCode
-          , req.query.page)
+          , req.query.page
+          , req.query.isPCP
+          , req.query.isSpecialist)
       }
 
     @Get('/reports/overlap/provider')
@@ -260,7 +268,9 @@ export class ProfileController {
         , req.query.year
         , req.query.page
         , req.query.order
-        , req.query.orderBy   )
+        , req.query.orderBy
+        , req.query.isPCP
+        , req.query.isSpecialist   )
     }
 
     @Get('/reports/overlap/provider/icds')
@@ -278,7 +288,9 @@ export class ProfileController {
         , req.query.state
         , req.query.year
         , req.query.providerNpi
-        , req.query.page )
+        , req.query.page
+        , req.query.isPCP
+        , req.query.isSpecialist )
     }
 
     @Get('/reports/heatmap/auditRisk')

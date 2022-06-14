@@ -463,7 +463,9 @@ ${otherFilters}`;
         providerNpi: string,
         orderBy: string,
         order: string,
-        page: number) {
+        page: number,
+        isPCP: string, 
+        isSpecialist: string) {
         return this.query(
           `select *, count(*) over () as total
           from
@@ -511,10 +513,12 @@ ${otherFilters}`;
                                     where year <= '2019')
                                 and year  <= '2019'
                                 and ($6::integer is null or year = $6::integer)
+                                and ($7::text is null or is_pcp = $7::boolean)
+                                and ($8::text is null or is_specialist = $8::boolean)
                  ) f
                 order by prov_count desc
               )g
-              where ($7::bigint is null or provider_npi = $7::bigint)
+              where ($9::bigint is null or provider_npi = $9::bigint)
           ) h
           where pct_rank >= 0.10
           and icd_code not in (select icd_code from overcoded_icds)
@@ -522,7 +526,7 @@ ${otherFilters}`;
           limit 15
           offset ${page-1} * 15
           `,
-          [clientName, contractId, providerSpecialty, region, providerState, year, providerNpi]
+          [clientName, contractId, providerSpecialty, region, providerState, year, isPCP, isSpecialist, providerNpi]
         ); 
     }
 
@@ -536,6 +540,8 @@ ${otherFilters}`;
         orderBy: string,
         order: string,
         page: number,
+        isPCP: string, 
+        isSpecialist: string
     ) {
         return this.query(
             `select *, count(*) over () as total
@@ -582,6 +588,8 @@ ${otherFilters}`;
                                 where year <= '2019')
                               and icd.year  <= '2019'
                               and ($6::integer is null or year = $6::integer)
+                              and ($7::text is null or is_pcp = $7::boolean)
+                              and ($8::text is null or is_specialist = $8::boolean)
                     ) b
                  ) c
              ) d
@@ -591,7 +599,7 @@ ${otherFilters}`;
             limit 15
             offset ${page-1} * 15;
             `
-            ,[clientName, contractId, providerSpecialty, region, providerState, year]
+            ,[clientName, contractId, providerSpecialty, region, providerState, year, isPCP, isSpecialist]
         )
     }
 
@@ -766,7 +774,9 @@ ${otherFilters}`;
         region: string,
         year: string,
         icdCode: string,
-        page: number) {
+        page: number,
+        isPCP: string, 
+        isSpecialist: string) {
         return this.query(
           `select *, count(*) over () as total
           from
@@ -804,6 +814,8 @@ ${otherFilters}`;
                                     where year <= '2019')
                                 and year  <= '2019'
                                 and ($6::integer is null or year = $6::integer)
+                                and ($7::text is null or is_pcp = $7::boolean)
+                                and ($8::text is null or is_specialist = $8::boolean)
                  ) f
                 order by prov_count desc
               )g
@@ -814,7 +826,7 @@ ${otherFilters}`;
           limit 15
           offset ${page-1} * 15
           `,
-          [clientName, contractId, providerSpecialty, region, providerState, year]
+          [clientName, contractId, providerSpecialty, region, providerState, year, isPCP, isSpecialist]
         ); 
     }
 
@@ -826,7 +838,9 @@ ${otherFilters}`;
         region: string,
         year: string,
         icdCode: string,
-        page: number
+        page: number,
+        isPCP: string, 
+        isSpecialist: string
     ) {
         return this.query(
             `select *, count(*) over () as total
@@ -862,6 +876,8 @@ ${otherFilters}`;
                                 where year <= '2019')
                               and icd.year  <= '2019'
                               and ($6::integer is null or year = $6::integer)
+                              and ($7::text is null or is_pcp = $7::boolean)
+                              and ($8::text is null or is_specialist = $8::boolean)
                     ) b
                  ) c
              ) d
@@ -871,7 +887,7 @@ ${otherFilters}`;
             limit 15
             offset ${page-1} * 15;
             `
-            ,[clientName, contractId, providerSpecialty, region, providerState, year]
+            ,[clientName, contractId, providerSpecialty, region, providerState, year, isPCP, isSpecialist]
         )
     }
 
@@ -884,7 +900,9 @@ ${otherFilters}`;
         year: string,
         page: number,
         order: string,
-        orderBy: string
+        orderBy: string,
+        isPCP: string, 
+        isSpecialist: string
     ) {
         return this.query(
             `select *, count(*) over () as total
@@ -927,6 +945,8 @@ ${otherFilters}`;
                                         where year <= '2019')
                                     and year  <= '2019'
                                     and ($6::integer is null or year = $6::integer)
+                              and ($7::text is null or is_pcp = $7::boolean)
+                              and ($8::text is null or is_specialist = $8::boolean)
                      ) f
                     order by prov_count desc
                   )g
@@ -936,7 +956,7 @@ ${otherFilters}`;
             order by ${order} ${orderBy}, provider_name nulls last
             limit 15
             offset ${page-1} * 15`,
-            [clientName, contractId, providerSpecialty, region, providerState, year]
+            [clientName, contractId, providerSpecialty, region, providerState, year, isPCP, isSpecialist]
         )
     }
 
@@ -948,7 +968,9 @@ ${otherFilters}`;
         region: string,
         year: string,
         providerNpi: string,
-        page: number
+        page: number,
+        isPCP: string, 
+        isSpecialist: string
     ) {
         return this.query(
             `select *, count(*) over () as total
@@ -962,6 +984,8 @@ ${otherFilters}`;
               where contract_org != $1 
               and ($6::integer is null or year = $6::integer)
               and ($7::bigint is null or provider_npi = $7::bigint)
+              and ($8::text is null or is_pcp = $8::boolean)
+              and ($9::text is null or is_specialist = $9::boolean)
               and icd_code not in
               (select distinct icd_code
                 from
@@ -998,6 +1022,8 @@ ${otherFilters}`;
                                           where year <= '2019')
                                       and year  <= '2019'
                                       and ($6::integer is null or year = $6::integer)
+                                      and ($8::text is null or is_pcp = $8::boolean)
+                                      and ($9::text is null or is_specialist = $9::boolean)
                        ) f
                       order by prov_count desc
                     )g
@@ -1011,7 +1037,7 @@ ${otherFilters}`;
           limit 15
           offset ${page-1} * 15
           `,
-            [clientName, contractId, providerSpecialty, region, providerState, year, providerNpi]
+            [clientName, contractId, providerSpecialty, region, providerState, year, providerNpi, isPCP, isSpecialist]
         )
     }
 
