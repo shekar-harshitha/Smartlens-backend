@@ -705,7 +705,7 @@ ${otherFilters}`;
             order by ${order} ${orderBy} nulls last
             limit 15
             offset ${page-1} * 15`,
-            [clientName, contractId, providerSpecialty, region, providerState, year, isPCP, isSpecialist, ]
+            [clientName, contractId, providerSpecialty, region, providerState, year, isPCP, isSpecialist ]
         )
     }
 
