@@ -149,7 +149,9 @@ export class ProfileService {
         year: string,
         page: number,
         order: string,
-        orderBy: string
+        orderBy: string,
+        isPCP: string, 
+        isSpecialist: string
         ): Promise<any> {
         const result = await this.profileRepository.getTopIcdsNotInBottom25(
             clientName,
@@ -160,7 +162,9 @@ export class ProfileService {
             year,
             page,
             order,
-            orderBy
+            orderBy,
+            isPCP,
+            isSpecialist
         );
         return result;
     }

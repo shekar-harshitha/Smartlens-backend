@@ -613,6 +613,8 @@ ${otherFilters}`;
         page: number,
         order: string,
         orderBy: string,
+        isPCP: string, 
+        isSpecialist: string
     ) {
         return this.query(
             `select *, count(*) over () as total
@@ -658,6 +660,8 @@ ${otherFilters}`;
                                 where year <= '2019')
                               and icd.year <= '2019'
                               and ($6::integer is null or year = $6::integer)
+                              and ($7::text is null or is_pcp = $7::boolean)
+                              and ($8::text is null or is_specialist = $8::boolean)
                     ) b
                  ) c
              ) d
@@ -701,7 +705,7 @@ ${otherFilters}`;
             order by ${order} ${orderBy} nulls last
             limit 15
             offset ${page-1} * 15`,
-            [clientName, contractId, providerSpecialty, region, providerState, year]
+            [clientName, contractId, providerSpecialty, region, providerState, year, isPCP, isSpecialist, ]
         )
     }
 
