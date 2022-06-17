@@ -190,7 +190,10 @@ export class ProfileController {
         , req.query.year
         , req.query.page
         , req.query.order
-        , req.query.orderBy )
+        , req.query.orderBy
+        , req.query.isPCP
+        , req.query.isSpecialist
+        )
     }
 
     @Get('/reports/hcc/report')
