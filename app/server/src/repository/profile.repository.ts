@@ -4,47 +4,94 @@ import { Profile } from '../domain/profile.entity';
 @EntityRepository(Profile)
 export class ProfileRepository extends Repository<Profile> {
 
-    readonly innerQuery = `select c.*
-                                ,percent_rank () over (order by netZScore) as pct_rank
-                                ,percent_rank () over (order by globZScore) as glob_pct_rank
-                            from
-                            (
-                                select b.*
-                                ,case 
-                                    when stddev = 0 then 0
-                                    else CAST((avg_hcc_score - mean)/stddev as DECIMAL(18, 10)) 
-                                end as netZScore
-                                ,case
-                                    when glstddevpop = 0. then 0
-                                    else CAST((avg_hcc_score - glavg)/glstddevpop as DECIMAL(18, 10)) 
-                                end as globZScore
-                                from
-                                (
-                                    select *
-                                        , CAST(avg(avg_hcc_score) OVER (partition by provider_specialty) as DECIMAL(18, 10)) as mean
-                                        , CAST(stddev_pop(avg_hcc_score) OVER (partition by provider_specialty) as DECIMAL(18, 10)) AS stddev
-                                        from
-                                    view_zscores a
-                                    where a.contract_org = $1
-                                    and ($2::text is null or contract_id = $2::text)
-                                    and ($3::text is null or provider_specialty = $3::text)
-                                    and ($4::text is null or region = $4::text)
-                                    and ($5::text is null or provider_state = $5::text)
-                                ) b
-                                order by netZScore
-                            ) c`;
+    readonly reportSelectCols = `select distinct icd_code
+                                , icd_desc
+                                , year
+                                , prov_count
+                                , prov_bene_count
+                                , prov_count_peer
+                                , prov_bene_count_peer
+                                , total_org_providers
+                                , total_bene_count
+                                , total_org_providers_peer
+                                , total_bene_count_peer
+                                , case
+                                    when total_org_providers > 0 
+                                    then (prov_count::float / total_org_providers::float)*100
+                                    else 0
+                                    end as prov_pct
+                                , case 
+                                    when total_org_providers_peer > 0
+                                    then (prov_count_peer::float / total_org_providers_peer::float)*100 
+                                    else 0
+                                    end as prov_pct_peer
+                                , case 
+                                    when total_bene_count > 0 
+                                    then (prov_bene_count::float / total_bene_count::float)*100
+                                    else 0
+                                    end as bene_pct
+                                , case
+                                    when total_bene_count_peer > 0 
+                                    then (prov_bene_count_peer::float / total_bene_count_peer::float)*100
+                                    else 0
+                                    end as bene_pct_peer
+                                , percent_rank() over (order by prov_count) as pct_rank`;
 
-    getHccInnerQuery(version, isPeer, clientName) {
+    readonly otherFilters = `and ($2::text is null or provider_specialty = $2::text)
+                            and ($3::text is null or region = $3::text)
+                            and ($4::text is null or provider_state = $4::text)
+                            and ($6::text is null or is_pcp = $6::boolean)
+                            and ($7::text is null or is_specialist = $7::boolean)`;
+
+    readonly contractFilter = `and ($1::text is null or contract_id = $1::text)`;
+
+    innerQuery(isPeer: boolean, clientName: string) {
+
+        const filters = isPeer ? this.otherFilters : `${this.contractFilter}
+        ${this.otherFilters}`;
+
+        const orgFilters = `where contract_org = '${clientName}'
+                            ${filters}`;
+
+        return `select c.*
+                    ,percent_rank () over (order by netZScore) as pct_rank
+                    ,percent_rank () over (order by globZScore) as glob_pct_rank
+                from
+                (
+                    select b.*
+                    ,case 
+                        when stddev = 0 then 0
+                        else CAST((avg_hcc_score - mean)/stddev as DECIMAL(18, 10)) 
+                    end as netZScore
+                    ,case
+                        when glstddevpop = 0. then 0
+                        else CAST((avg_hcc_score - glavg)/glstddevpop as DECIMAL(18, 10)) 
+                    end as globZScore
+                    from
+                    (
+                        select *
+                            , CAST(avg(avg_hcc_score) OVER (partition by provider_specialty) as DECIMAL(18, 10)) as mean
+                            , CAST(stddev_pop(avg_hcc_score) OVER (partition by provider_specialty) as DECIMAL(18, 10)) AS stddev
+                            from
+                        view_zscores a
+                        ${orgFilters}
+                    ) b
+                    order by netZScore
+                ) c`;
+    }
+
+    getHccInnerQuery(version: string, isPeer: boolean, clientName: string) {
         const otherFilters =  `and ($2::text is null or provider_specialty = $2::text)
-and ($3::text is null or region = $3::text)
-and ($4::text is null or provider_state = $4::text)
-and ($5::integer is null or hcc.year = $5::integer)
-and ($6::text is null or is_pcp = $6::boolean)
-and ($7::text is null or is_specialist = $7::boolean)`
+                                and ($3::text is null or region = $3::text)
+                                and ($4::text is null or provider_state = $4::text)
+                                and ($5::integer is null or hcc.year = $5::integer)
+                                and ($6::text is null or is_pcp = $6::boolean)
+                                and ($7::text is null or is_specialist = $7::boolean)`
         const contractFilter = `and ($1::text is null or contract_id = $1::text)`;
 
         const filters = isPeer ? otherFilters : `${contractFilter}
-${otherFilters}`;
+                                                ${otherFilters}`;
+
 
         return `select distinct provider_npi,
                     ${!isPeer ? 'icd.bene_cnt' : '0 as bene_cnt'},
@@ -67,6 +114,54 @@ ${otherFilters}`;
             ${filters}
            `        
     } 
+
+    getIcdInnerQuery(isPeer: boolean, clientName: string, isAllNet: boolean, isTop25: boolean) {
+        const filters = isPeer ? this.otherFilters : `${this.contractFilter}
+                        ${this.otherFilters}`;
+
+        const orgFilters = `where contract_org = '${clientName}'
+                            ${filters}`;
+
+        const zscoresTable = `(
+                select d.*
+                from
+                    (
+                    ${this.innerQuery(isPeer, clientName)}
+                    ) d
+                where pct_rank ${isTop25? `>=0.75` : `<=0.25`}
+                ) e`;
+
+        const icdTableJoin = `JOIN icd_npi_network icd
+                                on e.provider_npi = icd.fk_provider_id
+                                and icd.icd_code is not null
+                                and icd_desc is not null
+                                and icd_code in (
+                                select distinct diagnosis_code from medicare_model_mapping
+                                where year <= '2019')
+                                and icd.year  <= '2019'`;
+
+        return `select distinct 
+                    ${!isPeer ? 'provider_npi' : 'null::float as provider_npi'},
+                    ${!isPeer ? 'null::float as provider_npi_peer' : 'provider_npi as provider_npi_peer'},
+                    provider_name,
+                    provider_specialty,
+                    provider_state,
+                    region,
+                    contract_org,
+                    year,
+                    icd_code,
+                    icd_desc,
+                    ${!isPeer ? 'bene_cnt' : '0 as bene_cnt'},
+                    ${!isPeer ? '0 as bene_cnt_peer' : 'bene_cnt as bene_cnt_peer'}
+            from ${isAllNet ? `view_zscores e
+                ${icdTableJoin}
+                ${orgFilters}
+                and ($5::integer is null or year = $5::integer)`
+                : `${zscoresTable}
+                ${icdTableJoin}
+                and ($5::integer is null or year = $5::integer)`}`
+    }
+
 
     findDistinctContractsByClient(clientName) {
         return this.query(
@@ -465,68 +560,40 @@ ${otherFilters}`;
         order: string,
         page: number,
         isPCP: string, 
-        isSpecialist: string) {
+        isSpecialist: string,
+        peerName: string,
+        ) {
         return this.query(
           `select *, count(*) over () as total
           from
-          (select distinct icd_code
-            , icd_desc
-            , year
-            , prov_count
-            , total_org_providers
-            , total_bene_count
-            , prov_bene_count
-            , (prov_count::float / total_org_providers::float)*100 as prov_pct
-		    , (prov_bene_count::float / total_bene_count::float)*100 as bene_pct
-            , percent_rank() over (order by prov_count) as pct_rank
+          (
+              ${this.reportSelectCols}
           from
-              (select f.*
-              ,sum(bene_cnt) over () total_bene_count
-              ,sum(bene_cnt) over (partition by icd_code, year) prov_bene_count
-              ,count(provider_npi) over (partition by icd_code, year) prov_count
-              ,count(provider_npi) over () total_org_providers
+            (select *
+                ,sum(bene_cnt) over () total_bene_count
+                ,sum(bene_cnt) over (partition by icd_code, year) prov_bene_count
+                ,sum(bene_cnt_peer) over () total_bene_count_peer
+                ,sum(bene_cnt_peer) over (partition by icd_code, year) prov_bene_count_peer
+                ,count(provider_npi) over (partition by icd_code, year) as prov_count
+                ,count(provider_npi) over () as total_org_providers
+                ,count(provider_npi_peer) over (partition by icd_code, year) as prov_count_peer
+                ,count(provider_npi_peer) over () as total_org_providers_peer
                 from
-                (select distinct provider_npi,
-                        provider_name,
-                        provider_specialty,
-                        provider_state,
-                        region,
-                        icd.year,
-                        icd.icd_code,
-                        icd.icd_desc,
-                           icd.bene_cnt
-                            from
-                                (
-                                    select d.*
-                                    from
-                                (
-                                   ${this.innerQuery}
-                                ) d
-                            where pct_rank >= 0.75
-                            ) e
-                            JOIN icd_npi_network icd
-                                on e.provider_npi = icd.fk_provider_id
-                                where icd.icd_code is not null
-                                and icd_desc is not null
-                                and icd_code in (
-                                    select distinct diagnosis_code from medicare_model_mapping
-                                    where year <= '2019')
-                                and year  <= '2019'
-                                and ($6::integer is null or year = $6::integer)
-                                and ($7::text is null or is_pcp = $7::boolean)
-                                and ($8::text is null or is_specialist = $8::boolean)
-                 ) f
-                order by prov_count desc
-              )g
-              where ($9::bigint is null or provider_npi = $9::bigint)
-          ) h
+                (
+                    ${this.getIcdInnerQuery(false, clientName, false, true)}
+                    ${peerName ? `union
+                    ${this.getIcdInnerQuery(true, peerName, false, true) }` : ''}
+                ) f
+               ) g
+               where ($8::bigint is null or provider_npi = $8::bigint)
+              ) h
           where pct_rank >= 0.10
           and icd_code not in (select icd_code from overcoded_icds)
           order by ${order} ${orderBy} nulls last
           limit 15
           offset ${page-1} * 15
           `,
-          [clientName, contractId, providerSpecialty, region, providerState, year, isPCP, isSpecialist, providerNpi]
+          [contractId, providerSpecialty, region, providerState, year, isPCP, isSpecialist, providerNpi]
         ); 
     }
 
@@ -541,55 +608,27 @@ ${otherFilters}`;
         order: string,
         page: number,
         isPCP: string, 
-        isSpecialist: string
+        isSpecialist: string,
+        peerName: string,
     ) {
         return this.query(
             `select *, count(*) over () as total
             from
-            (select distinct icd_code
-              , icd_desc
-              , year
-              , prov_count
-              , prov_bene_count
-              , total_org_providers
-			  , total_bene_count
-              , (prov_count::float / total_org_providers::float)*100 as prov_pct
-		      , (prov_bene_count::float / total_bene_count::float)*100 as bene_pct
-              , percent_rank() over (order by prov_count) as pct_rank
+            (${this.reportSelectCols}
             from
                 (select *
                 ,sum(bene_cnt) over () total_bene_count
                 ,sum(bene_cnt) over (partition by icd_code, year) prov_bene_count
-                ,count(provider_npi) over (partition by icd_code, year) prov_count
-                ,count(provider_npi) over () total_org_providers
+                ,sum(bene_cnt_peer) over () total_bene_count_peer
+                ,sum(bene_cnt_peer) over (partition by icd_code, year) prov_bene_count_peer
+                ,count(provider_npi) over (partition by icd_code, year) as prov_count
+                ,count(provider_npi) over () as total_org_providers
+                ,count(provider_npi_peer) over (partition by icd_code, year) as prov_count_peer
+                ,count(provider_npi_peer) over () as total_org_providers_peer
                 from
-                    (select distinct provider_npi,
-                                  provider_name,
-                                  provider_specialty,
-                                  provider_state,
-                                  region,
-                                  contract_org,
-                                  icd.year,
-                                  icd.icd_code,
-                                  icd.icd_desc,
-                                  icd.bene_cnt
-                      from view_zscores a
-                      JOIN icd_npi_network icd
-                              on a.provider_npi = icd.fk_provider_id
-                              where contract_org = $1
-                               and ($2::text is null or contract_id = $2::text)
-                              and ($3::text is null or provider_specialty = $3::text)
-                              and ($4::text is null or region = $4::text)
-                              and ($5::text is null or provider_state = $5::text)
-                              and icd.icd_code is not null
-                              and icd_desc is not null
-                              and icd_code in (
-                                select distinct diagnosis_code from medicare_model_mapping
-                                where year <= '2019')
-                              and icd.year  <= '2019'
-                              and ($6::integer is null or year = $6::integer)
-                              and ($7::text is null or is_pcp = $7::boolean)
-                              and ($8::text is null or is_specialist = $8::boolean)
+                    (${this.getIcdInnerQuery(false, clientName, true, false)}
+                    ${peerName ? `union
+                        ${this.getIcdInnerQuery(true, peerName, true, false) }` : ''}
                     ) b
                  ) c
              ) d
@@ -599,7 +638,7 @@ ${otherFilters}`;
             limit 15
             offset ${page-1} * 15;
             `
-            ,[clientName, contractId, providerSpecialty, region, providerState, year, isPCP, isSpecialist]
+            ,[contractId, providerSpecialty, region, providerState, year, isPCP, isSpecialist]
         )
     }
 
@@ -614,54 +653,27 @@ ${otherFilters}`;
         order: string,
         orderBy: string,
         isPCP: string, 
-        isSpecialist: string
+        isSpecialist: string,
+        peerName: string,
     ) {
         return this.query(
             `select *, count(*) over () as total
             from
-            (select distinct icd_code
-              , icd_desc
-              , year
-              , prov_count
-              , prov_bene_count
-              , total_org_providers
-			  , total_bene_count
-              , (prov_count::float / total_org_providers::float)*100 as prov_pct
-		      , (prov_bene_count::float / total_bene_count::float)*100 as bene_pct
-              , percent_rank() over (order by prov_count) as pct_rank
+            (select * from
+            (${this.reportSelectCols}
             from
                 (select *
                     ,sum(bene_cnt) over () total_bene_count
                     ,sum(bene_cnt) over (partition by icd_code, year) prov_bene_count
-                    ,count(provider_npi) over (partition by icd_code, year) prov_count
-                    ,count(provider_npi) over () total_org_providers
+                    ,sum(bene_cnt_peer) over () total_bene_count_peer
+                    ,sum(bene_cnt_peer) over (partition by icd_code, year) prov_bene_count_peer
+                    ,count(provider_npi) over (partition by icd_code, year) as prov_count
+                    ,count(provider_npi) over () as total_org_providers
+                    ,count(provider_npi_peer) over (partition by icd_code, year) as prov_count_peer
+                    ,count(provider_npi_peer) over () as total_org_providers_peer
                 from
-                    (select distinct provider_npi,
-                                  provider_name,
-                                  provider_specialty,
-                                  region,
-                                  contract_org,
-                                  icd.year,
-                                  icd.icd_code,
-                                  icd.icd_desc,
-                                  icd.bene_cnt
-                      from view_zscores a
-                      JOIN icd_npi_network icd
-                              on a.provider_npi = icd.fk_provider_id
-                              where contract_org = $1
-                              and ($2::text is null or contract_id = $2::text)
-                              and ($3::text is null or provider_specialty = $3::text)
-                              and ($4::text is null or region = $4::text)
-                              and ($5::text is null or provider_state = $5::text)
-                              and icd.icd_code is not null
-                              and icd_desc is not null
-                              and icd_code in (
-                                select distinct diagnosis_code from medicare_model_mapping
-                                where year <= '2019')
-                              and icd.year <= '2019'
-                              and ($6::integer is null or year = $6::integer)
-                              and ($7::text is null or is_pcp = $7::boolean)
-                              and ($8::text is null or is_specialist = $8::boolean)
+                    (
+                      ${this.getIcdInnerQuery(false, clientName, true, false)}
                     ) b
                  ) c
              ) d
@@ -673,39 +685,50 @@ ${otherFilters}`;
             ,sum(bene_cnt) over (partition by icd_code) prov_bene_count
             ,count(provider_npi) over (partition by icd_code) prov_count
             from
-                (select distinct provider_npi,
-                    provider_name,
-                    provider_specialty,
-                    region,
-                    icd.year,
-                    icd.icd_code,
-                    icd.icd_desc,
-                    icd.bene_cnt
-                from
-                    (
-                      select d.*
-                      from
-                        (
-                          ${this.innerQuery}
-                        ) d
-                    where pct_rank <= 0.25
-                    ) e
-                JOIN icd_npi_network icd
-                on e.provider_npi = icd.fk_provider_id
-                where icd.icd_code is not null
-                and icd.icd_desc is not null
-                and icd_code in (
-                    select distinct diagnosis_code from medicare_model_mapping
-                    where year <= '2019')
-                and icd.year <= '2019'
+                (
+                  ${this.getIcdInnerQuery(false, clientName, false, false)}
                 ) f
             order by prov_count desc
             )g)
             and icd_code not in (select icd_code from overcoded_icds)
+            ${peerName ? `union
+            select * from
+            (${this.reportSelectCols}
+            from
+                (select *
+                    ,sum(bene_cnt) over () total_bene_count
+                    ,sum(bene_cnt) over (partition by icd_code, year) prov_bene_count
+                    ,sum(bene_cnt_peer) over () total_bene_count_peer
+                    ,sum(bene_cnt_peer) over (partition by icd_code, year) prov_bene_count_peer
+                    ,count(provider_npi) over (partition by icd_code, year) as prov_count
+                    ,count(provider_npi) over () as total_org_providers
+                    ,count(provider_npi_peer) over (partition by icd_code, year) as prov_count_peer
+                    ,count(provider_npi_peer) over () as total_org_providers_peer
+                from
+                    (
+                      ${this.getIcdInnerQuery(true, peerName, true, false)}
+                    ) b
+                 ) c
+             ) d
+            where pct_rank >= 0.10
+            and icd_code not in
+            (select distinct icd_code
+            from
+            (select f.*
+            ,sum(bene_cnt) over (partition by icd_code) prov_bene_count
+            ,count(provider_npi) over (partition by icd_code) prov_count
+            from
+                (
+                  ${this.getIcdInnerQuery(true, peerName, false, false)}
+                ) f
+            order by prov_count desc
+            )g)
+            and icd_code not in (select icd_code from overcoded_icds)` : ''}
+            ) q1
             order by ${order} ${orderBy} nulls last
             limit 15
             offset ${page-1} * 15`,
-            [clientName, contractId, providerSpecialty, region, providerState, year, isPCP, isSpecialist ]
+            [contractId, providerSpecialty, region, providerState, year, isPCP, isSpecialist ]
         )
     }
 
@@ -791,35 +814,8 @@ ${otherFilters}`;
               ,bene_cnt as prov_bene_count
               ,count(provider_npi) over (partition by icd_code) prov_count
                 from
-                (select distinct provider_npi,
-                        provider_name,
-                        provider_specialty,
-                        provider_state,
-                        region,
-                        icd.year,
-                        icd.icd_code,
-                        icd.icd_desc,
-                           icd.bene_cnt
-                            from
-                                (
-                                    select d.*
-                                    from
-                                (
-                                    ${this.innerQuery}
-                                ) d
-                            where pct_rank >= 0.75
-                            ) e
-                            JOIN icd_npi_network icd
-                                on e.provider_npi = icd.fk_provider_id
-                                where icd.icd_code is not null
-                                and icd_desc is not null
-                                and icd_code in (
-                                    select distinct diagnosis_code from medicare_model_mapping
-                                    where year <= '2019')
-                                and year  <= '2019'
-                                and ($6::integer is null or year = $6::integer)
-                                and ($7::text is null or is_pcp = $7::boolean)
-                                and ($8::text is null or is_specialist = $8::boolean)
+                (
+                    ${this.getIcdInnerQuery(false, clientName, false, true)}  
                  ) f
                 order by prov_count desc
               )g
@@ -830,7 +826,7 @@ ${otherFilters}`;
           limit 15
           offset ${page-1} * 15
           `,
-          [clientName, contractId, providerSpecialty, region, providerState, year, isPCP, isSpecialist]
+          [contractId, providerSpecialty, region, providerState, year, isPCP, isSpecialist]
         ); 
     }
 
@@ -856,32 +852,8 @@ ${otherFilters}`;
                 ,bene_cnt as prov_bene_count
                 ,count(provider_npi) over (partition by icd_code) prov_count
                 from
-                    (select distinct provider_npi,
-                                  provider_name,
-                                  provider_specialty,
-                                  provider_state,
-                                  region,
-                                  icd.year,
-                                  icd.icd_code,
-                                  icd.icd_desc,
-                                  icd.bene_cnt
-                      from view_zscores a
-                      JOIN icd_npi_network icd
-                              on a.provider_npi = icd.fk_provider_id
-                              where contract_org = $1
-                               and ($2::text is null or contract_id = $2::text)
-                              and ($3::text is null or provider_specialty = $3::text)
-                              and ($4::text is null or region = $4::text)
-                              and ($5::text is null or provider_state = $5::text)
-                              and icd.icd_code is not null
-                              and icd_desc is not null
-                              and icd_code in (
-                                select distinct diagnosis_code from medicare_model_mapping
-                                where year <= '2019')
-                              and icd.year  <= '2019'
-                              and ($6::integer is null or year = $6::integer)
-                              and ($7::text is null or is_pcp = $7::boolean)
-                              and ($8::text is null or is_specialist = $8::boolean)
+                    (
+                      ${this.getIcdInnerQuery(false, clientName, true, false)} 
                     ) b
                  ) c
              ) d
@@ -891,7 +863,7 @@ ${otherFilters}`;
             limit 15
             offset ${page-1} * 15;
             `
-            ,[clientName, contractId, providerSpecialty, region, providerState, year, isPCP, isSpecialist]
+            ,[contractId, providerSpecialty, region, providerState, year, isPCP, isSpecialist]
         )
     }
 
@@ -922,35 +894,8 @@ ${otherFilters}`;
                   ,sum(bene_cnt) over (partition by icd_code) prov_bene_count
                   ,count(provider_npi) over (partition by icd_code) prov_count
                     from
-                    (select distinct provider_npi,
-                            provider_name,
-                            provider_specialty,
-                            provider_state,
-                            region,
-                            icd.year,
-                            icd.icd_code,
-                            icd.icd_desc,
-                               icd.bene_cnt
-                                from
-                                    (
-                                        select d.*
-                                        from
-                                    (
-                                      ${this.innerQuery}
-                                    ) d
-                                where pct_rank >= 0.75
-                                ) e
-                                JOIN icd_npi_network icd
-                                    on e.provider_npi = icd.fk_provider_id
-                                    where icd.icd_code is not null
-                                    and icd_desc is not null
-                                    and icd_code in (
-                                        select distinct diagnosis_code from medicare_model_mapping
-                                        where year <= '2019')
-                                    and year  <= '2019'
-                                    and ($6::integer is null or year = $6::integer)
-                              and ($7::text is null or is_pcp = $7::boolean)
-                              and ($8::text is null or is_specialist = $8::boolean)
+                    (
+                        ${this.getIcdInnerQuery(false, clientName, false, true)}
                      ) f
                     order by prov_count desc
                   )g
@@ -960,7 +905,7 @@ ${otherFilters}`;
             order by ${order} ${orderBy}, provider_name nulls last
             limit 15
             offset ${page-1} * 15`,
-            [clientName, contractId, providerSpecialty, region, providerState, year, isPCP, isSpecialist]
+            [contractId, providerSpecialty, region, providerState, year, isPCP, isSpecialist]
         )
     }
 
@@ -985,11 +930,11 @@ ${otherFilters}`;
               , contract_org
               , sum(bene_cnt) over (partition by icd_code, icd_desc, year) bene_cnt 
               from vw_contract_icds
-              where contract_org != $1 
-              and ($6::integer is null or year = $6::integer)
-              and ($7::bigint is null or provider_npi = $7::bigint)
-              and ($8::text is null or is_pcp = $8::boolean)
-              and ($9::text is null or is_specialist = $9::boolean)
+              where contract_org != '${clientName}' 
+              and ($8::bigint is null or provider_npi = $8::bigint)
+              and ($5::integer is null or year = $5::integer)
+              and ($6::text is null or is_pcp = $6::boolean)
+              and ($7::text is null or is_specialist = $7::boolean)
               and icd_code not in
               (select distinct icd_code
                 from
@@ -1000,38 +945,12 @@ ${otherFilters}`;
                     (select f.*
                     ,count(provider_npi) over (partition by icd_code) prov_count
                       from
-                      (select distinct provider_npi,
-                              provider_name,
-                              provider_specialty,
-                              provider_state,
-                              region,
-                              icd.year,
-                              icd.icd_code,
-                              icd.icd_desc
-                                  from
-                                      (
-                                          select d.*
-                                          from
-                                      (
-                                        ${this.innerQuery}
-                                      ) d
-                                  where pct_rank >= 0.75
-                                  ) e
-                                  JOIN icd_npi_network icd
-                                      on e.provider_npi = icd.fk_provider_id
-                                      where icd.icd_code is not null
-                                      and icd_desc is not null
-                                      and icd_code in (
-                                          select distinct diagnosis_code from medicare_model_mapping
-                                          where year <= '2019')
-                                      and year  <= '2019'
-                                      and ($6::integer is null or year = $6::integer)
-                                      and ($8::text is null or is_pcp = $8::boolean)
-                                      and ($9::text is null or is_specialist = $9::boolean)
+                      (
+                        ${this.getIcdInnerQuery(false, clientName, false, true)}
                        ) f
                       order by prov_count desc
                     )g
-                  where ($7::bigint is null or provider_npi = $7::bigint)
+                  where ($8::bigint is null or provider_npi = $8::bigint)
                 ) h
                 where pct_rank >= 0.10
               ) 
@@ -1041,7 +960,7 @@ ${otherFilters}`;
           limit 15
           offset ${page-1} * 15
           `,
-            [clientName, contractId, providerSpecialty, region, providerState, year, providerNpi, isPCP, isSpecialist]
+            [contractId, providerSpecialty, region, providerState, year, isPCP, isSpecialist, providerNpi]
         )
     }
 

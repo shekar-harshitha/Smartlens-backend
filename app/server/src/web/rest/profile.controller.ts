@@ -152,7 +152,8 @@ export class ProfileController {
         , req.query.order
         , req.query.page
         , req.query.isPCP
-        , req.query.isSpecialist)
+        , req.query.isSpecialist
+        , req.query.peerName)
     }
 
     @Get('/reports/icd/client/all')
@@ -172,7 +173,8 @@ export class ProfileController {
         , req.query.order
         , req.query.page
         , req.query.isPCP
-        , req.query.isSpecialist )
+        , req.query.isSpecialist
+        , req.query.peerName )
     }
 
     @Get('/reports/icd/bottom')
@@ -193,7 +195,7 @@ export class ProfileController {
         , req.query.orderBy
         , req.query.isPCP
         , req.query.isSpecialist
-        )
+        , req.query.peerName)
     }
 
     @Get('/reports/hcc/report')
