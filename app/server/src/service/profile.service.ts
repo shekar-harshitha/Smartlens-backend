@@ -93,7 +93,8 @@ export class ProfileService {
         order: string,
         page: number,
         isPCP: string, 
-        isSpecialist: string): Promise<any> {
+        isSpecialist: string,
+        peerName: string): Promise<any> {
         const result = await this.profileRepository.getAudIcdReportsData(
             clientName,
             contractId,
@@ -106,7 +107,8 @@ export class ProfileService {
             order,
             page,
             isPCP,
-            isSpecialist
+            isSpecialist,
+            peerName
         );
         return result;
     }
@@ -122,7 +124,8 @@ export class ProfileService {
         order: string,
         page: number,
         isPCP: string, 
-        isSpecialist: string
+        isSpecialist: string,
+        peerName: string
     ): Promise<any> {
         const result = await this.profileRepository.getAllNetworkReportIcds(
             clientName,
@@ -135,7 +138,8 @@ export class ProfileService {
             order,
             page,
             isPCP,
-            isSpecialist
+            isSpecialist,
+            peerName
         );
         return result;
     }
@@ -151,7 +155,8 @@ export class ProfileService {
         order: string,
         orderBy: string,
         isPCP: string, 
-        isSpecialist: string
+        isSpecialist: string,
+        peerName: string
         ): Promise<any> {
         const result = await this.profileRepository.getTopIcdsNotInBottom25(
             clientName,
@@ -164,7 +169,8 @@ export class ProfileService {
             order,
             orderBy,
             isPCP,
-            isSpecialist
+            isSpecialist,
+            peerName
         );
         return result;
     }
