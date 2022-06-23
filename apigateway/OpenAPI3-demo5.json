@@ -4006,6 +4006,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "peerName",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -4201,7 +4209,8 @@
             "integration.request.querystring.order": "method.request.querystring.order",
             "integration.request.querystring.page": "method.request.querystring.page",
             "integration.request.querystring.isPCP": "method.request.querystring.isPCP",
-            "integration.request.querystring.isSpecialist": "method.request.querystring.isSpecialist"
+            "integration.request.querystring.isSpecialist": "method.request.querystring.isSpecialist",
+            "integration.request.querystring.peerName": "method.request.querystring.peerName"
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
@@ -5455,14 +5464,6 @@
             "schema": {
               "type": "string"
             }
-          },
-          {
-            "name": "peerName",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
           }
         ],
         "responses": {
@@ -5656,8 +5657,7 @@
             "integration.request.querystring.icdCode": "method.request.querystring.icdCode",
             "integration.request.querystring.page": "method.request.querystring.page",
             "integration.request.querystring.isPCP": "method.request.querystring.isPCP",
-            "integration.request.querystring.isSpecialist": "method.request.querystring.isSpecialist",
-            "integration.request.querystring.peerName": "method.request.querystring.peerName"
+            "integration.request.querystring.isSpecialist": "method.request.querystring.isSpecialist"
           },
           "passthroughBehavior": "when_no_match",
           "connectionType": "VPC_LINK",
