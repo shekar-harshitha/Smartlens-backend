@@ -13,6 +13,23 @@ pipeline {
                 sh 'docker push $AWS_ACCOUNT.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO:$IMAGE_TAG'
             }
         }
+        stage('Code Quality Check via SonarQube') {
+            steps {
+               script {
+                def scannerHome = tool 'SonarScanner';
+                withSonarQubeEnv('SonarCloud') { 
+                   sh """${scannerHome}/bin/sonar-scanner \
+                   -Dsonar.host.url=${env.HOST_URL_SONAR} \
+                   -Dsonar.login=${env.SONAR_TOKEN_SMARTLENS_BACKEND} \
+                   -Dsonar.organization=${env.ORGANIZATION} \
+                   -Dsonar.projectVersion=${env.BUILD_NUMBER} \
+                   -Dsonar.projectKey=${env.PROJECT_KEY_SMARTLENS_BACKEND} \
+                   -Dsonar.projectName=${env.PROJECT_NAME_SMARTLENS_BACKEND} \
+                   -Dsonar.sources=. """
+                }
+            }
+        }
+    }
         stage('Deploy') {
             steps {
             	echo "Deploying"
