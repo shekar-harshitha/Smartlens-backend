@@ -185,10 +185,11 @@ export class ProfileRepository extends Repository<Profile> {
 
     findAllClients() {
         return this.query(
-            `SELECT DISTINCT ON (contract_org) contract_org as contractOrg from profile_v6 
-                inner join specialty_v6 as specialty on "specialtyId" = specialty.id
-                WHERE specialty.acceptable = true
-                AND contract_org IS NOT NULL`
+            `SELECT DISTINCT ON (contract_org) contract_org as contractOrg from view_zscores`
+            // `SELECT DISTINCT ON (contract_org) contract_org as contractOrg from profile_v6 
+            //     inner join specialty_v6 as specialty on "specialtyId" = specialty.id
+            //     WHERE specialty.acceptable = true
+            //     AND contract_org IS NOT NULL`
             , []
         )
     }
