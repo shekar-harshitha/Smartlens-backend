@@ -1,21 +1,21 @@
 kind: Deployment
 apiVersion: apps/v1
 metadata:
-  name: smartlens-backend-deployment
+  name: smartlens-microservice-deployment
 spec:
   replicas: 1
   selector:
     matchLabels:
-      component: smartlens-backend-pod
+      component: smartlens-microservice-pod
   strategy:
     type: Recreate
   template:
     metadata:
       labels:
-        component: smartlens-backend-pod
+        component: smartlens-microservice-pod
     spec:
       containers:
-      - name: smartlens-backend-container
+      - name: smartlens-microservice-container
         image: <ACCOUNT>.dkr.ecr.<REGION>.amazonaws.com/<REPO>:<TAG>
         ports:
           - containerPort: 8080
@@ -42,5 +42,5 @@ spec:
             memory: "8Gi"
             cpu: "4"
           requests:
-            memory: "4Gi"
+            memory: "3Gi"
             cpu: "2"

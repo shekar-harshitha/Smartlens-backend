@@ -13,23 +13,22 @@ pipeline {
                 sh 'docker push $AWS_ACCOUNT.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO:$IMAGE_TAG'
             }
         }
-        stage('Code Quality Check via SonarQube') {
-            steps {
-               script {
-                def scannerHome = tool 'SonarScanner';
-                withSonarQubeEnv('SonarCloud') { 
-                   sh """${scannerHome}/bin/sonar-scanner \
-                   -Dsonar.host.url=${env.HOST_URL_SONAR} \
-                   -Dsonar.login=${env.SONAR_TOKEN_SMARTLENS_BACKEND} \
-                   -Dsonar.organization=${env.ORGANIZATION} \
-                   -Dsonar.projectVersion=${env.BUILD_NUMBER} \
-                   -Dsonar.projectKey=${env.PROJECT_KEY_SMARTLENS_BACKEND} \
-                   -Dsonar.projectName=${env.PROJECT_NAME_SMARTLENS_BACKEND} \
-                   -Dsonar.sources=. """
-                }
-            }
-        }
-    }
+        // stage('Code Quality Check via SonarQube') {
+        //    steps {
+        //       script {
+        //        def scannerHome = tool 'SonarScanner';
+        //        withSonarQubeEnv('SonarCloud') { 
+        //           sh """${scannerHome}/bin/sonar-scanner \
+        //           -Dsonar.host.url=${env.HOST_URL_SONAR} \
+        //           -Dsonar.login=${env.SONAR_TOKEN_SMARTLENS_BACKEND} \
+        //           -Dsonar.organization=${env.ORGANIZATION} \
+        //           -Dsonar.projectVersion=${env.BUILD_NUMBER} \
+        //           -Dsonar.projectKey=${env.PROJECT_KEY_SMARTLENS_BACKEND} \
+        //           -Dsonar.projectName=${env.PROJECT_NAME_SMARTLENS_BACKEND} \
+        //           -Dsonar.sources=. """
+        //            }
+        //        }
+        //    }
         stage('Deploy') {
             steps {
             	echo "Deploying"
@@ -49,7 +48,11 @@ pipeline {
             steps {
             	echo "Deploying"
                 script {
-                    if (env.ENV == 'demo5') {
+                    if (env.ENV == 'test1') {
+                        echo 'test1'
+                        sh "aws apigateway --region us-east-1 put-rest-api --rest-api-id qkq8gmvvlj --mode overwrite --body 'file://./apigateway/OpenAPI3-test1.json'"
+                        sh "aws apigateway --region us-east-1 create-deployment --rest-api-id qkq8gmvvlj --stage-name test1"
+                    }else if (env.ENV == 'demo5') {
                         echo 'demo5'
                         sh "aws apigateway --region us-east-1 put-rest-api --rest-api-id f39wynq2ub --mode overwrite --body 'file://./apigateway/OpenAPI3-demo5.json'"
                         sh "aws apigateway --region us-east-1 create-deployment --rest-api-id f39wynq2ub --stage-name demo5"

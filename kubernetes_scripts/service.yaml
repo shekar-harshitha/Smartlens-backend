@@ -1,7 +1,7 @@
 kind: Service
 apiVersion: v1
 metadata:
-  name: smartlens-backend
+  name: smartlens-microservice
   annotations:
     service.beta.kubernetes.io/aws-load-balancer-type: nlb
     service.beta.kubernetes.io/aws-load-balancer-internal: 0.0.0.0/0
@@ -12,6 +12,6 @@ spec:
     - name: tcp
       port: 8080
       #targetPort: 8080
-      nodePort: 30010
+      nodePort: 30011
   selector:
-    component: smartlens-backend-pod
+    component: smartlens-microservice-pod
