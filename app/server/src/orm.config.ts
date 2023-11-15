@@ -8,7 +8,7 @@ function ormConfig(): TypeOrmModuleOptions {
         CLI: {
             migrationsDir: 'src/migrations',
         },
-        MIGRATIONS_RUN: true,
+        MIGRATIONS_RUN: false,
     };
 
     let ormconfig: TypeOrmModuleOptions = {
@@ -32,7 +32,7 @@ function ormConfig(): TypeOrmModuleOptions {
             username: process.env.POSTGRES_USER,
             password: process.env.POSTGRES_PASSWORD,
             logging: true,
-            synchronize: true, // create tables
+            synchronize: false, // create tables
             entities: commonConf.ENTITIES,
             migrations: commonConf.MIGRATIONS,
             cli: commonConf.CLI,
@@ -65,7 +65,7 @@ function ormConfig(): TypeOrmModuleOptions {
             database: ':memory:',
             keepConnectionAlive: true,
             logging: true,
-            synchronize: true,
+            synchronize: false,
             entities: commonConf.ENTITIES,
             migrations: commonConf.MIGRATIONS,
             cli: commonConf.CLI,

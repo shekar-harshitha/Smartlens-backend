@@ -1,0 +1,11 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name: smartlens-microservice
+spec:
+  type: ClusterIP
+  ports:
+    - name: tcp
+      port: 8080
+  selector:
+    component: smartlens-microservice-pod

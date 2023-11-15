@@ -1,0 +1,70 @@
+kind: Deployment
+apiVersion: apps/v1
+metadata:
+  name: smartlens-microservice-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      component: smartlens-microservice-pod
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        component: smartlens-microservice-pod
+      annotations:
+        dapr.io/enabled: "true"
+        dapr.io/app-id: "smartlens-microservice"
+        dapr.io/app-port: "8080"
+        dapr.io/log-level: "debug"    
+        dapr.io/sidecar-liveness-probe-delay-seconds: '120'
+        dapr.io/sidecar-readiness-probe-delay-seconds: '90'
+        dapr.io/sidecar-readiness-probe-timeout-seconds: '10'
+        dapr.io/sidecar-readiness-probe-threshold: '5'
+        dapr.io/sidecar-cpu-limit: '500m'
+        dapr.io/sidecar-memory-limit: '1000Mi'
+        dapr.io/sidecar-cpu-request:  '100m'
+        dapr.io/sidecar-memory-request: '100Mi' 
+    spec:
+      containers:
+      - name: smartlens-microservice-container
+        image: __ACR_ACCOUNT__.azurecr.io/__ACR_REPO__:__IMAGE_TAG__
+        ports:
+          - containerPort: 8080
+        env:
+            - name: POSTGRES_HOST
+              value: postgresql.__NAMESPACE__.svc.cluster.local
+            - name: POSTGRES_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: postgres-config
+                  key: POSTGRES_DB
+            - name: POSTGRES_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: postgres-config
+                  key: POSTGRES_DB
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                configMapKeyRef:
+                  name: postgres-config
+                  key: POSTGRES_PASSWORD
+        resources:
+          limits:
+            memory: "6Gi"
+            cpu: "1.8"
+          requests:
+            memory: "2Gi"
+            cpu: "1"
+        livenessProbe:
+          exec:
+            command:
+            - ls
+          initialDelaySeconds: 5
+          periodSeconds: 5
+      tolerations:
+      - key: "tier"
+        operator: "Equal"
+        value: "for_smartlensms"
+        effect: "NoSchedule"

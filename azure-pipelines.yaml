@@ -1,0 +1,266 @@
+trigger:
+  branches:
+    include:
+      - main
+      - develop
+      - release/*
+      - refs/heads/release/*
+  paths:
+    exclude:
+      - README.md
+      - azure-pipelines.yaml
+
+pr:
+  branches:
+    include:
+      - refs/pull/*
+  paths:
+    exclude:
+      - README.md
+      - azure-pipelines.yaml
+
+variables:
+  - group: 'SECURITY-TOOLS'
+  - name: tag
+    value: '$(Build.BuildId)'
+    # TODO: Add these three variables in the CI pipeline's variable area.
+    # NAMESPACE: 
+    # ACR_REPO: 
+    # DTRACK-PROJECT-ID: 
+    # ReleaseVersion: <leave value blank> # When manually triggering this build, you may hard code the release version, i.e. 1.0.2
+  - name: isRelease
+    value: $[contains(variables['Build.SourceBranch'], 'refs/heads/release/')]
+  - name: branchReleaseVersion
+    value: $[format(replace(replace(eq(variables['isRelease'], True), True, '{0}'), False, '{1}'), variables['Build.SourceBranchName'], '')]
+    # Triggered by creation of branch refs/heads/release/1.0.2
+    # Build.SourceBranch contains refs/heads/release/ ? Build.SourceBranchName (i.e. 1.0.2) : '' (null string)
+  - name: imageTagSansBuildId
+    value: $[coalesce(variables['ReleaseVersion'], variables['branchReleaseVersion'], variables['Build.BuildId'], variables['Build.SourceBranchName'])]
+  # coalesce order:
+  #    Passed in version number
+  #    Branch name after /release/  i.e /release/1.0.2
+  #    Develop branch will have Build.BuildId value
+  #    defaults to SourceBranchName  i.e. main when refs/heads/main
+  - name: IMAGE_TAG
+    value: $[format('{0}.{1}', variables['imageTagSansBuildId'], variables['Build.BuildId'])]
+  # Tag 1.0.2 will not automatically redeploy to K8S without tacking on the build id and being a unique image tag.
+  # You can use imagePullPolicy: Always, yet that's not what we desire as that too has its own baggage.
+  # New image tag will be 1.0.2.12345
+
+stages:
+  # - stage: CodeCoverage
+  #   displayName: Code Coverage
+  #   jobs:
+  #     - job: CodeCoverage
+  #       pool:
+  #         vmImage: 'ubuntu-latest'
+
+  #       steps:
+  #         - task: Bash@3
+  #           displayName: 'Visually Verify Variable Values'
+  #           inputs:
+  #             targetType: 'inline'
+  #             script: |
+  #               echo NAMESPACE is $(NAMESPACE)
+  #               echo ACR_REPO is $(ACR_REPO)
+  #               echo ReleaseVersion is $(ReleaseVersion)
+  #               echo isRelease is $(isRelease)
+  #               echo branchReleaseVersion is $(branchReleaseVersion)
+  #               echo IMAGE_TAG is $(IMAGE_TAG)
+
+  #         - task: qetza.replacetokens.replacetokens-task.replacetokens@5
+  #           displayName: Replace tokens
+  #           inputs:
+  #             targetFiles: |
+  #               **/main.ts
+  #               **/package.json
+  #             encoding: 'auto'
+  #             tokenPattern: 'rm'
+  #             writeBOM: true
+  #             actionOnMissing: 'warn'
+  #             keepToken: false
+  #             actionOnNoFiles: 'continue'
+  #             enableTransforms: false
+  #             enableRecursion: false
+  #             useLegacyPattern: false
+  #             enableTelemetry: true
+
+  #         - task: NodeTool@0
+  #           inputs:
+  #             versionSource: 'spec'
+  #             versionSpec: '>=16.18.1'
+  #           displayName: 'Install Node.js'
+
+  #         - task: NodeAndNpmTool@1
+  #           inputs:
+  #             versionSpec: '>=8.19.2'
+
+  #         - task: SonarCloudPrepare@1
+  #           inputs:
+  #             SonarCloud: 'sonarcloud-svc'
+  #             organization: 'newwaveio'
+  #             scannerMode: 'CLI'
+  #             configMode: 'file'
+
+  #         - task: Bash@3
+  #           displayName: 'npm install/lint/build/test:cov'
+  #           inputs:
+  #             targetType: 'inline'
+  #             script: |
+  #               npm cache verify
+  #               npm install
+  #               npm run lint
+  #               npm run build
+  #               npm run test:cov
+
+  #         - task: SonarCloudAnalyze@1
+  #           displayName: 'Run Sonar Cloud Analyze'
+
+  #         - task: SonarCloudPublish@1
+  #           displayName: 'Publish Sonar Cloud Analyze'
+  #           inputs:
+  #             pollingTimeoutSec: '300'
+
+  - stage: SecurityScan
+    # condition: and(succeeded(), eq(variables['Build.Reason'], 'PullRequest'))
+    displayName: Security Scan
+    jobs:
+      - job: SecurityScan
+        pool:
+          vmImage: 'ubuntu-latest'
+
+        steps:
+          - task: Bash@3
+            displayName: Hard code image tag version number
+            inputs:
+              targetType: 'inline'
+              workingDirectory: '$(System.DefaultWorkingDirectory)/app/'
+              script: |
+                echo "##vso[task.setvariable variable=IMAGE_TAG]1.1.1"
+
+          - task: qetza.replacetokens.replacetokens-task.replacetokens@5
+            displayName: Replace tokens
+            inputs:
+              targetFiles: |
+                **/main.ts
+                **/package.json
+              encoding: 'auto'
+              tokenPattern: 'rm'
+              writeBOM: true
+              actionOnMissing: 'warn'
+              keepToken: false
+              actionOnNoFiles: 'continue'
+              enableTransforms: false
+              enableRecursion: false
+              useLegacyPattern: false
+              enableTelemetry: true
+
+          - task: Bash@3
+            displayName: 'npm install @cyclonedx/cyclonedx-npm'
+            inputs:
+              targetType: 'inline'
+              workingDirectory: '$(System.DefaultWorkingDirectory)/app/'
+              script: |
+                npm install
+                npm install -g @cyclonedx/cyclonedx-npm
+                npm i @cyclonedx/bom
+
+          - task: Bash@3
+            displayName: 'Create cyclonedx-npm BOM'
+            inputs:
+              targetType: 'inline'
+              workingDirectory: '$(System.DefaultWorkingDirectory)/app/'
+              script: |
+                cyclonedx-npm --version
+                cyclonedx-npm --output-file '$(Agent.TempDirectory)/bom.xml'
+
+          - task: upload-bom-dtrack-task@1
+            displayName: 'cyclonedx-npm BOM upload to Dependency Track'
+            timeoutInMinutes: 5
+            inputs:
+              thresholdAction: 'warn'
+              thresholdCritical: '0'
+              thresholdHigh: '1'
+              thresholdMedium: '-1'
+              thresholdLow: '-1'
+              bomFilePath: '$(Agent.TempDirectory)/bom.xml'
+              dtrackProjId: $(DTRACK-PROJECT-ID)
+              dtrackAPIKey: $(DTRACK-TOKEN)
+              dtrackURI: $(DTRACK-URL)
+
+          - task: dependency-check-build-task@6
+            displayName: 'Dependency Check Scan'
+            inputs:
+              projectName: 'DCheck'
+              scanPath: '**/*.*'
+              format: 'HTML, JUNIT'
+              reportsDirectory: 'reports'
+              enableVerbose: true
+
+          - task: publishhtmlreport@1
+            displayName: 'Publish Dependency Check Report'
+            inputs:
+              htmlType: 'genericHTML'
+              htmlPath: '$(System.DefaultWorkingDirectory)/reports/dependency-check-report.html'
+
+  - stage: Build
+    #condition: and(not(or(failed(), canceled())), ne(variables['Build.Reason'], 'PullRequest'))
+    displayName: Build
+    jobs:
+      - job: Build
+        pool:
+          vmImage: 'ubuntu-latest'
+
+        steps:
+          - task: Bash@3
+            displayName: 'Create custom build variables json file.'
+            inputs:
+              targetType: 'inline'
+              script: |
+                echo $(jq -n --arg imageTag "$(IMAGE_TAG)" --arg namespace "$(NAMESPACE)" --arg acrRepo "$(ACR_REPO)" '{IMAGE_TAG: $imageTag, NAMESPACE: $namespace, ACR_REPO: $acrRepo}') > $(Build.ArtifactStagingDirectory)/variables.json
+
+          - task: qetza.replacetokens.replacetokens-task.replacetokens@5
+            displayName: Replace tokens
+            inputs:
+              targetFiles: |
+                **/main.ts
+                **/package.json
+              encoding: 'auto'
+              tokenPattern: 'rm'
+              writeBOM: true
+              actionOnMissing: 'warn'
+              keepToken: false
+              actionOnNoFiles: 'continue'
+              enableTransforms: false
+              enableRecursion: false
+              useLegacyPattern: false
+              enableTelemetry: true
+
+          - task: PublishBuildArtifacts@1
+            inputs:
+              PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+              ArtifactName: 'buildVariables'
+              publishLocation: 'Container'
+
+          - task: Docker@2
+            displayName: 'Build Docker Image'
+            inputs:
+              containerRegistry: 'iQuarticACR-SC'
+              repository: '$(ACR_REPO)'
+              command: 'buildAndPush'
+              Dockerfile: 'Dockerfile'
+              tags: '$(IMAGE_TAG)'
+
+          - task: CopyFiles@2
+            inputs:
+              SourceFolder: '$(Build.SourcesDirectory)/manifests'
+              Contents: '**'
+              TargetFolder: '$(Build.ArtifactStagingDirectory)'
+              CleanTargetFolder: true
+              OverWrite: true
+
+          - task: PublishBuildArtifacts@1
+            inputs:
+              PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+              ArtifactName: 'manifests'
+              publishLocation: 'Container'
